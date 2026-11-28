@@ -1,0 +1,67 @@
+IMPORTA ANGOLA
+==============================
+
+Proprietário:
+António Mbuita Júnior Cachama
+
+Marca:
+Zungueiro D'Benguela
+
+Email de suporte:
+aj6169905@gmail.com
+
+Idioma:
+Português
+
+Mercados:
+China
+Dubai
+Estados Unidos
+Europa
+
+FUNCIONALIDADES INICIAIS
+==============================
+
+- Autenticação de utilizadores.
+- Calculadora de importação.
+- Histórico de cálculos.
+- Diretório de fornecedores.
+- IMPORTA AI.
+- Área Premium.
+- Perfil do utilizador.
+
+BASE DE DADOS
+==============================
+
+Plataforma: Supabase.
+
+A chave pública do Supabase está
+configurada no ficheiro index.html.
+
+Nunca adicionar chaves secretas
+ou service_role ao frontend.
+
+IMPORTA AI
+==============================
+
+Limite gratuito:
+10 consultas por utilizador por dia.
+
+A integração com o motor de IA
+necessita de um servidor seguro.
+
+PAGAMENTOS
+==============================
+
+Multicaixa Express.
+Transferência bancária.
+
+A integração de pagamentos
+ainda necessita de implementação.
+
+DESENVOLVIMENTO
+==============================
+
+Aplicação web progressiva (PWA).
+
+Preparação futura para Android APK/AAB.
