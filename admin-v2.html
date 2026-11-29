@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101d35">
+
+<title>Administração | IMPORTA ANGOLA</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f2f4f8;
+    color: #17243b;
+}
+
+header {
+    background: #101d35;
+    color: white;
+    padding: 24px 20px;
+}
+
+header h1 {
+    color: #e6b94f;
+    font-size: 25px;
+}
+
+header p {
+    margin-top: 8px;
+    color: #d6dce7;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 18px;
+}
+
+.status {
+    padding: 15px;
+    background: #fff2ce;
+    border-radius: 9px;
+    margin-bottom: 18px;
+    font-size: 14px;
+}
+
+.error {
+    background: #ffe5e5;
+    color: #a00000;
+}
+
+.success {
+    background: #dcf8e7;
+    color: #176534;
+}
+
+#adminContent {
+    display: none;
+}
+
+.welcome {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+.welcome h2 {
+    margin-bottom: 8px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.card {
+    background: white;
+    padding: 18px;
+    border-radius: 12px;
+    border-left: 4px solid #d6a638;
+}
+
+.card h3 {
+    color: #718096;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.card strong {
+    font-size: 25px;
+}
+
+.menu {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.menu button {
+    border: none;
+    padding: 15px 8px;
+    border-radius: 9px;
+    background: #101d35;
+    color: white;
+    font-weight: bold;
+}
+
+.menu button.active {
+    background: #d6a638;
+    color: #101d35;
+}
+
+.panel {
+    background: white;
+    padding: 18px;
+    border-radius: 12px;
+    min-height: 200px;
+    overflow-x: auto;
+}
+
+.panel h2 {
+    margin-bottom: 16px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+th, td {
+    padding: 11px 8px;
+    text-align: left;
+    border-bottom: 1px solid #e5e8ee;
+    word-break: break-word;
+}
+
+th {
+    background: #f2f4f8;
+}
+
+.logout {
+    margin-top: 20px;
+    padding: 13px 22px;
+    border: none;
+    border-radius: 8px;
+    background: #b72d35;
+    color: white;
+    font-weight: bold;
+}
+
+.refresh {
+    margin-bottom: 15px;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 7px;
+    background: #e9b94f;
+    color: #101d35;
+    font-weight: bold;
+}
+
+footer {
+    text-align: center;
+    padding: 30px 15px;
+    color: #788397;
+    font-size: 12px;
+}
+
+@media (min-width: 700px) {
+    .cards {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .menu {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>IMPORTA ANGOLA</h1>
+    <p>Painel de Administração</p>
+</header>
+
+<main class="container">
+
+    <div id="status" class="status">
+        A verificar autorização...
+    </div>
+
+    <section id="adminContent">
+
+        <div class="welcome">
+            <h2>Centro de Administração</h2>
+            <p>Conta: <strong id="adminEmail"></strong></p>
+            <p style="margin-top:8px">
+                Bem-vindo ao centro de controlo do IMPORTA ANGOLA.
+            </p>
+        </div>
+
+        <div class="cards">
+
+            <div class="card">
+                <h3>Utilizadores</h3>
+                <strong id="usersCount">—</strong>
+            </div>
+
+            <div class="card">
+                <h3>Fornecedores</h3>
+                <strong id="suppliersCount">—</strong>
+            </div>
+
+            <div class="card">
+                <h3>Pagamentos</h3>
+                <strong id="paymentsCount">—</strong>
+            </div>
+
+            <div class="card">
+                <h3>Cálculos</h3>
+                <strong id="calculationsCount">—</strong>
+            </div>
+
+        </div>
+
+        <nav class="menu">
+
+            <button class="active"
+                onclick="showSection('dashboard',this)">
+                Dashboard
+            </button>
+
+            <button
+                onclick="showSection('profiles',this)">
+                Utilizadores
+            </button>
+
+            <button
+                onclick="showSection('suppliers',this)">
+                Fornecedores
+            </button>
+
+            <button
+                onclick="showSection('payment_requests',this)">
+                Pagamentos
+            </button>
+
+            <button
+                onclick="showSection('calculation_history',this)">
+                Histórico
+            </button>
+
+        </nav>
+
+        <section class="panel">
+
+            <h2 id="sectionTitle">Dashboard</h2>
+
+            <button class="refresh" onclick="loadCounts()">
+                Atualizar indicadores
+            </button>
+
+            <div id="sectionContent">
+                <p>O painel administrativo está disponível.</p>
+                <p style="margin-top:10px">
+                    Seleciona uma área para consultar os dados.
+                </p>
+            </div>
+
+        </section>
+
+        <button class="logout" onclick="logout()">
+            Terminar sessão
+        </button>
+
+    </section>
+
+</main>
+
+<footer>
+    IMPORTA ANGOLA © 2026<br>
+    Administração — Zungueiro D'Benguela
+</footer>
+
+<script>
+
+const SUPABASE_URL =
+'https://zekadwhbimucaabrdsqb.supabase.co';
+
+const SUPABASE_KEY =
+'sb_publishable_I71iSvZxMqs3YDEKj4GihQ_Db73rQXU';
+
+const sb = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const statusBox = document.getElementById('status');
+const adminContent = document.getElementById('adminContent');
+
+function showError(message) {
+    statusBox.className = 'status error';
+    statusBox.textContent = message;
+}
+
+async function initialize() {
+
+    try {
+
+        const { data: sessionData, error: sessionError } =
+            await sb.auth.getSession();
+
+        if (sessionError) throw sessionError;
+
+        const session = sessionData.session;
+
+        if (!session) {
+            showError(
+                'Não existe sessão ativa. Entra primeiro na aplicação IMPORTA ANGOLA.'
+            );
+            return;
+        }
+
+        document.getElementById('adminEmail').textContent =
+            session.user.email || '';
+
+        const { data: isAdmin, error: roleError } =
+            await sb.rpc('is_current_user_admin');
+
+        if (roleError) throw roleError;
+
+        if (isAdmin !== true) {
+            showError(
+                'Acesso recusado. Esta conta não possui autorização administrativa.'
+            );
+            return;
+        }
+
+        statusBox.className = 'status success';
+        statusBox.textContent =
+            'Autorização administrativa confirmada.';
+
+        adminContent.style.display = 'block';
+
+        await loadCounts();
+
+    } catch (error) {
+
+        showError(
+            'Não foi possível carregar o painel: ' + error.message
+        );
+
+    }
+
+}
+
+async function countRows(table, elementId) {
+
+    const element = document.getElementById(elementId);
+
+    element.textContent = '...';
+
+    const { count, error } = await sb
+        .from(table)
+        .select('*', {
+            count: 'exact',
+            head: true
+        });
+
+    element.textContent =
+        error ? 'N/D' : count;
+
+}
+
+async function loadCounts() {
+
+    await Promise.all([
+
+        countRows('profiles', 'usersCount'),
+
+        countRows('suppliers', 'suppliersCount'),
+
+        countRows('payment_requests', 'paymentsCount'),
+
+        countRows('calculation_history', 'calculationsCount')
+
+    ]);
+
+}
+
+const sectionNames = {
+
+    profiles: 'Utilizadores',
+
+    suppliers: 'Fornecedores',
+
+    payment_requests: 'Pedidos de pagamento',
+
+    calculation_history: 'Histórico de cálculos'
+
+};
+
+function escapeHTML(value) {
+
+    return String(value).replace(/[&<>"']/g, char => ({
+
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+
+    })[char]);
+
+}
+
+async function showSection(table, button) {
+
+    document.querySelectorAll('.menu button')
+        .forEach(item => item.classList.remove('active'));
+
+    button.classList.add('active');
+
+    const title = document.getElementById('sectionTitle');
+
+    const content = document.getElementById('sectionContent');
+
+    if (table === 'dashboard') {
+
+        title.textContent = 'Dashboard';
+
+        content.innerHTML = `
+            <p>Bem-vindo ao centro de controlo do IMPORTA ANGOLA.</p>
+            <p style="margin-top:10px">
+                Seleciona uma área para consultar os dados.
+            </p>
+        `;
+
+        return;
+
+    }
+
+    title.textContent = sectionNames[table];
+
+    content.textContent = 'A carregar informações...';
+
+    try {
+
+        const { data, error } = await sb
+            .from(table)
+            .select('*')
+            .limit(50);
+
+        if (error) throw error;
+
+        if (!data || data.length === 0) {
+
+            content.textContent =
+                'Não existem registos disponíveis ou visíveis nesta área.';
+
+            return;
+
+        }
+
+        const columns = Object.keys(data[0]);
+
+        let html = '<table><thead><tr>';
+
+        columns.forEach(column => {
+
+            html += '<th>' + escapeHTML(column) + '</th>';
+
+        });
+
+        html += '</tr></thead><tbody>';
+
+        data.forEach(row => {
+
+            html += '<tr>';
+
+            columns.forEach(column => {
+
+                let value = row[column];
+
+                if (value === null || value === undefined) {
+
+                    value = '—';
+
+                } else if (typeof value === 'object') {
+
+                    value = JSON.stringify(value);
+
+                }
+
+                html += '<td>' +
+                    escapeHTML(String(value)) +
+                    '</td>';
+
+            });
+
+            html += '</tr>';
+
+        });
+
+        html += '</tbody></table>';
+
+        content.innerHTML = html;
+
+    } catch (error) {
+
+        content.innerHTML =
+            '<div class="status error">' +
+            'Não foi possível consultar esta área: ' +
+            escapeHTML(error.message) +
+            '</div>';
+
+    }
+
+}
+
+async function logout() {
+
+    const { error } = await sb.auth.signOut();
+
+    if (error) {
+        showError(error.message);
+        return;
+    }
+
+    window.location.href = 'index.html';
+
+}
+
+initialize();
+
+</script>
+
+</body>
+  </html>
