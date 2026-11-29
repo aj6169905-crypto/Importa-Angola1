@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administração - Importa Angola</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f1f3f7;
+    color: #17233b;
+}
+header {
+    background: #101e3a;
+    color: white;
+    padding: 22px;
+}
+header h2 { color: #e2b84b; }
+main {
+    max-width: 650px;
+    margin: 25px auto;
+    padding: 15px;
+}
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    margin-bottom: 15px;
+}
+input {
+    width: 100%;
+    padding: 13px;
+    margin: 8px 0;
+    box-sizing: border-box;
+}
+button {
+    background: #c69a35;
+    border: 0;
+    padding: 13px 20px;
+    border-radius: 7px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.hidden { display: none; }
+#status { margin-top: 15px; }
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>IMPORTA ANGOLA</h2>
+Painel de Administração
+</header>
+
+<main>
+
+<div class="card" id="login">
+<h3>Acesso administrativo</h3>
+
+<input id="email" type="email"
+placeholder="Email">
+
+<input id="password" type="password"
+placeholder="Palavra-passe">
+
+<button onclick="entrar()">Entrar</button>
+
+<p id="status"></p>
+</div>
+
+<div class="card hidden" id="painel">
+<h2>Bem-vindo ao painel!</h2>
+<p>Autorização administrativa confirmada.</p>
+<p id="conta"></p>
+
+<button onclick="sair()">Terminar sessão</button>
+</div>
+
+</main>
+
+<script>
+const URL = "https://zekadwhbimucaabrdsqb.supabase.co";
+
+const KEY = "sb_publishable_I71iSvZxMqs3YDEKj4GihQ_Db73rQXU";
+
+const supabaseClient =
+window.supabase.createClient(URL, KEY);
+
+async function verificar() {
+
+document.getElementById("status").textContent =
+"Verificando autorização...";
+
+const { data: { session }, error: sessionError } =
+await supabaseClient.auth.getSession();
+
+if (sessionError || !session) {
+document.getElementById("login").classList.remove("hidden");
+document.getElementById("painel").classList.add("hidden");
+document.getElementById("status").textContent =
+"Entra com a tua conta.";
+return;
+}
+
+const { data, error } =
+await supabaseClient.rpc("admin_access_check");
+
+if (error) {
+document.getElementById("status").textContent =
+"Erro RPC: " + error.message;
+return;
+}
+
+if (data !== true) {
+document.getElementById("status").textContent =
+"A conta não tem autorização administrativa.";
+return;
+}
+
+document.getElementById("login").classList.add("hidden");
+document.getElementById("painel").classList.remove("hidden");
+
+document.getElementById("conta").textContent =
+"Administrador: " + session.user.email;
+}
+
+async function entrar() {
+
+const email = document.getElementById("email").value.trim();
+const password = document.getElementById("password").value;
+
+document.getElementById("status").textContent =
+"A iniciar sessão...";
+
+const { error } =
+await supabaseClient.auth.signInWithPassword({
+email,
+password
+});
+
+if (error) {
+document.getElementById("status").textContent =
+"Erro de autenticação: " + error.message;
+return;
+}
+
+await verificar();
+}
+
+async function sair() {
+await supabaseClient.auth.signOut();
+location.reload();
+}
+
+verificar();
+</script>
+
+</body>
+</html>
