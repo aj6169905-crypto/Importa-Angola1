@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Administração | Importa Angola</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f4f8;font-family:Arial,sans-serif;color:#17233b}
+header{background:#101e3a;color:white;padding:22px}
+header h1{margin:0;color:#e2b84b}
+header p{margin:7px 0 0}
+main{padding:20px;max-width:1000px;margin:auto}
+.card{background:white;padding:20px;border-radius:12px;margin-bottom:15px;box-shadow:0 3px 12px #00000010}
+h2{margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.stat{font-size:25px;font-weight:bold;color:#bd902b}
+button{border:0;padding:12px 17px;border-radius:7px;background:#14294d;color:white;font-weight:bold}
+button.gold{background:#c69a35;color:#17233b}
+button:disabled{opacity:.5}
+input{width:100%;padding:12px;margin:8px 0;border:1px solid #ccd2dc;border-radius:7px}
+.hidden{display:none}
+.message{padding:12px;background:#fff3cd;border-radius:7px;margin:10px 0}
+.success{background:#d9f5e4}
+.error{background:#ffe0e0}
+small{color:#65718a}
+</style>
+</head>
+<body>
+
+<header>
+<h1>IMPORTA ANGOLA</h1>
+<p>Painel de Administração</p>
+</header>
+
+<main>
+<div id="loading" class="card">A verificar a sessão e as permissões...</div>
+
+<div id="login" class="card hidden">
+<h2>Entrar no painel</h2>
+<p>Inicia sessão com a tua conta de administrador.</p>
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Palavra-passe">
+<button class="gold" onclick="login()">Entrar</button>
+<div id="loginMessage"></div>
+</div>
+
+<div id="denied" class="card hidden">
+<h2>Acesso não autorizado</h2>
+<p>Esta conta não tem permissões de administrador.</p>
+<button onclick="logout()">Terminar sessão</button>
+</div>
+
+<section id="dashboard" class="hidden">
+<div class="card">
+<h2>Bem-vindo ao painel administrativo</h2>
+<p id="adminEmail"></p>
+<div class="message success">Permissão de administrador confirmada.</div>
+<button onclick="logout()">Terminar sessão</button>
+</div>
+
+<div class="grid">
+<div class="card">
+<h2>Utilizadores</h2>
+<div class="stat">A configurar</div>
+<small>Depende da exposição da tabela profiles.</small>
+</div>
+
+<div class="card">
+<h2>Fornecedores</h2>
+<div class="stat">A configurar</div>
+<small>Depende da exposição da tabela suppliers.</small>
+</div>
+
+<div class="card">
+<h2>Pagamentos</h2>
+<div class="stat">A configurar</div>
+<small>Depende da exposição da tabela payment_requests.</small>
+</div>
+
+<div class="card">
+<h2>Histórico</h2>
+<div class="stat">A configurar</div>
+<small>Depende da exposição da tabela calculation_history.</small>
+</div>
+</div>
+
+<div class="card">
+<h2>Gestão do Importa Angola</h2>
+<p>O acesso administrativo está ativo. As áreas de gestão serão ativadas à medida que configurarmos as permissões e a exposição das tabelas.</p>
+</div>
+</section>
+</main>
+
+<script>
+const SUPABASE_URL = "https://zekadwhbimucaabrdsqb.supabase.co";
+const SUPABASE_KEY = "sb_publishable_I71iSvZxMqs3YDEKj4GihQ_Db73rQXU";
+
+const sb = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const $ = id => document.getElementById(id);
+
+function show(id){
+["loading","login","denied","dashboard"].forEach(x=>$(x).classList.add("hidden"));
+$(id).classList.remove("hidden");
+}
+
+async function verifyAdmin(){
+show("loading");
+
+const {data:{session},error:sessionError}=await sb.auth.getSession();
+
+if(sessionError || !session){
+show("login");
+return;
+}
+
+const user=session.user;
+
+const {data,error}=await sb
+.from("user_roles")
+.select("role")
+.eq("user_id",user.id)
+.eq("role","admin")
+.maybeSingle();
+
+if(error){
+show("denied");
+$("denied").insertAdjacentHTML("beforeend",
+'<div class="message error">Erro ao verificar permissões: '+escapeHTML(error.message)+'</div>');
+return;
+}
+
+if(!data){
+show("denied");
+return;
+}
+
+$("adminEmail").textContent="Conta: "+user.email;
+show("dashboard");
+}
+
+function escapeHTML(value){
+return String(value).replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+async function login(){
+const email=$("email").value.trim();
+const password=$("password").value;
+
+$("loginMessage").textContent="A entrar...";
+
+const {error}=await sb.auth.signInWithPassword({email,password});
+
+if(error){
+$("loginMessage").innerHTML='<div class="message error">'+escapeHTML(error.message)+'</div>';
+return;
+}
+
+await verifyAdmin();
+}
+
+async function logout(){
+await sb.auth.signOut();
+show("login");
+}
+
+sb.auth.onAuthStateChange(()=>{
+setTimeout(verifyAdmin,300);
+});
+
+verifyAdmin();
+</script>
+
+</body>
+</html>
