@@ -1,0 +1,331 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IMPORTA ANGOLA | Administração</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#081426;--panel:#11233d;--gold:#d5ad58;--muted:#9eafc4;--line:#293d57}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+.login{max-width:430px;margin:65px auto;padding:25px;background:var(--panel);border:1px solid var(--gold);border-radius:16px}
+h1,h2,h3{margin-top:0}
+.gold{color:var(--gold)}
+label{display:block;margin:17px 0 7px;color:var(--gold)}
+input{width:100%;padding:13px;background:#09182c;color:white;border:1px solid var(--line);border-radius:8px}
+.primary{width:100%;padding:14px;background:var(--gold);color:#081426;border:0;border-radius:8px;font-weight:bold;margin-top:20px}
+#loginMsg{color:#ffb4a8;font-size:14px;white-space:pre-wrap}
+#app{display:none}
+header{padding:17px 20px;background:#10233d;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-size:20px;font-weight:bold;color:var(--gold)}
+header small{display:block;color:var(--muted);margin-top:5px}
+.logout{background:transparent;color:white;border:1px solid var(--gold);padding:9px 13px;border-radius:7px}
+.layout{display:flex;min-height:calc(100vh - 75px)}
+nav{width:220px;padding:18px 12px;background:#0c1c32;border-right:1px solid var(--line);flex-shrink:0}
+nav button{display:block;width:100%;padding:13px;text-align:left;margin-bottom:7px;border:0;border-radius:8px;background:transparent;color:#dce6f2}
+nav button.active,nav button:hover{background:#203b5c;color:var(--gold)}
+main{padding:24px;width:100%;max-width:1250px;margin:auto}
+.welcome{color:var(--muted);margin-top:-8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:13px;margin:22px 0}
+.card{background:var(--panel);padding:18px;border:1px solid var(--line);border-radius:12px;min-height:105px}
+.card small{color:var(--muted)}
+.number{font-size:27px;font-weight:bold;color:var(--gold);margin-top:12px}
+.panel{background:var(--panel);border:1px solid var(--line);padding:18px;border-radius:12px;margin-top:16px}
+.section{display:none}
+.section.active{display:block}
+.action{background:#203b5c;color:white;border:1px solid var(--line);padding:10px 14px;border-radius:7px;margin:5px 5px 5px 0}
+.action:hover{border-color:var(--gold)}
+.status{color:var(--muted);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#dce6f2;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tablewrap{overflow-x:auto}
+.notice{padding:12px;background:#182e49;border-radius:8px;color:#dce6f2;font-size:13px;line-height:1.5}
+@media(max-width:650px){
+.layout{display:block}
+nav{width:100%;display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);gap:5px}
+nav button{white-space:nowrap;width:auto;margin:0}
+main{padding:16px}
+.login{margin:35px 15px}
+}
+</style>
+</head>
+<body>
+
+<div id="login" class="login">
+<h1 class="gold">IMPORTA ANGOLA</h1>
+<p>Centro de Administração</p>
+<label for="email">Email administrativo</label>
+<input id="email" type="email" value="zungueirobenguela@gmail.com">
+<label for="password">Palavra-passe</label>
+<input id="password" type="password" placeholder="Introduz a tua palavra-passe">
+<button class="primary" id="loginBtn" onclick="entrar()">ENTRAR NO PAINEL</button>
+<p id="loginMsg"></p>
+</div>
+
+<div id="app">
+<header>
+<div>
+<div class="brand">IMPORTA ANGOLA</div>
+<small>Centro de Administração · <span id="adminEmail"></span></small>
+</div>
+<button class="logout" onclick="sair()">Terminar sessão</button>
+</header>
+
+<div class="layout">
+<nav>
+<button class="active" data-page="inicio" onclick="abrir('inicio',this)">⌂ Visão geral</button>
+<button data-page="utilizadores" onclick="abrir('utilizadores',this)">♙ Utilizadores</button>
+<button data-page="fornecedores" onclick="abrir('fornecedores',this)">▣ Fornecedores</button>
+<button data-page="pagamentos" onclick="abrir('pagamentos',this)">▤ Pagamentos</button>
+<button data-page="ia" onclick="abrir('ia',this)">✦ IMPORTA AI</button>
+<button data-page="calculos" onclick="abrir('calculos',this)">▧ Cálculos</button>
+</nav>
+
+<main>
+<section id="inicio" class="section active">
+<h2>Visão geral</h2>
+<p class="welcome">Bem-vindo ao centro de controlo da tua plataforma.</p>
+<div class="cards">
+<div class="card"><small>Utilizadores</small><div class="number" id="nProfiles">—</div></div>
+<div class="card"><small>Fornecedores</small><div class="number" id="nSuppliers">—</div></div>
+<div class="card"><small>Pagamentos</small><div class="number" id="nPayments">—</div></div>
+<div class="card"><small>Registos IMPORTA AI</small><div class="number" id="nAI">—</div></div>
+<div class="card"><small>Cálculos guardados</small><div class="number" id="nCalculations">—</div></div>
+</div>
+<div class="panel">
+<h3>Estado da plataforma</h3>
+<p id="connection" class="status">A verificar ligação...</p>
+<button class="action" onclick="atualizar()">Atualizar estatísticas</button>
+</div>
+<div class="panel">
+<h3>Informações</h3>
+<div class="notice">Esta versão consulta os dados existentes. As ações de editar, aprovar pagamentos, bloquear contas e gerir Premium serão acrescentadas depois de validarmos cada operação e as respetivas permissões.</div>
+</div>
+</section>
+
+<section id="utilizadores" class="section">
+<h2>Gestão de utilizadores</h2>
+<p class="welcome">Registos de perfis existentes.</p>
+<div class="panel">
+<button class="action" onclick="carregar('profiles','usersData')">Consultar utilizadores</button>
+<div id="usersData" class="status">Clica para consultar.</div>
+</div>
+</section>
+
+<section id="fornecedores" class="section">
+<h2>Fornecedores</h2>
+<p class="welcome">Consulta dos fornecedores registados.</p>
+<div class="panel">
+<button class="action" onclick="carregar('suppliers','suppliersData')">Consultar fornecedores</button>
+<div id="suppliersData" class="status">Clica para consultar.</div>
+</div>
+</section>
+
+<section id="pagamentos" class="section">
+<h2>Pagamentos e Premium</h2>
+<p class="welcome">Pedidos de pagamento registados.</p>
+<div class="panel">
+<button class="action" onclick="carregar('payment_requests','paymentsData')">Consultar pagamentos</button>
+<div id="paymentsData" class="status">Clica para consultar.</div>
+</div>
+</section>
+
+<section id="ia" class="section">
+<h2>IMPORTA AI</h2>
+<p class="welcome">Consulta dos registos de utilização diária.</p>
+<div class="panel">
+<button class="action" onclick="carregar('ai_daily_usage','aiData')">Consultar utilização</button>
+<div id="aiData" class="status">Clica para consultar.</div>
+</div>
+</section>
+
+<section id="calculos" class="section">
+<h2>Histórico de cálculos</h2>
+<p class="welcome">Consulta dos cálculos guardados na plataforma.</p>
+<div class="panel">
+<button class="action" onclick="carregar('calculation_history','calculationsData')">Consultar cálculos</button>
+<div id="calculationsData" class="status">Clica para consultar.</div>
+</div>
+</section>
+
+</main>
+</div>
+</div>
+
+<script>
+const SUPABASE_URL="https://cebzzqhdhwftoremfyys.supabase.co";
+const SUPABASE_KEY="sb_publishable_PV9_3L9seUsNaGFYlQ_pBg_TpBuAajv";
+const ADMIN_ID="688b468d-8d2b-4bfd-b59c-f140cb322a0c";
+
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+function mensagem(texto){
+document.getElementById("loginMsg").textContent=texto;
+}
+
+function mostrarPainel(user){
+document.getElementById("login").style.display="none";
+document.getElementById("app").style.display="block";
+document.getElementById("adminEmail").textContent=user.email||"Administrador";
+document.getElementById("connection").textContent="Autenticação confirmada. A carregar estatísticas...";
+atualizar();
+}
+
+async function verificarUtilizador(user){
+if(!user || user.id!==ADMIN_ID || user.app_metadata?.role!=="admin"){
+await db.auth.signOut();
+throw new Error("Esta conta não tem autorização administrativa.");
+}
+return true;
+}
+
+async function entrar(){
+const btn=document.getElementById("loginBtn");
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+if(!email||!password){mensagem("Preenche o email e a palavra-passe.");return;}
+
+btn.disabled=true;
+btn.textContent="A autenticar...";
+mensagem("");
+
+try{
+const {data,error}=await db.auth.signInWithPassword({email,password});
+if(error)throw error;
+await verificarUtilizador(data.user);
+mostrarPainel(data.user);
+document.getElementById("password").value="";
+}catch(e){
+mensagem(e.message||"Não foi possível iniciar sessão.");
+}finally{
+btn.disabled=false;
+btn.textContent="ENTRAR NO PAINEL";
+}
+}
+
+async function sair(){
+await db.auth.signOut();
+document.getElementById("app").style.display="none";
+document.getElementById("login").style.display="block";
+mensagem("Sessão terminada.");
+}
+
+function abrir(id,botao){
+document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+botao.classList.add("active");
+}
+
+async function contar(tabela,elemento){
+const el=document.getElementById(elemento);
+const {count,error}=await db.from(tabela).select("*",{count:"exact",head:true});
+if(error){
+el.textContent="—";
+return {ok:false,error:error.message};
+}
+el.textContent=count??0;
+return {ok:true,count:count??0};
+}
+
+async function atualizar(){
+document.getElementById("connection").textContent="A consultar as tabelas...";
+const tabelas=[
+["profiles","nProfiles"],
+["suppliers","nSuppliers"],
+["payment_requests","nPayments"],
+["ai_daily_usage","nAI"],
+["calculation_history","nCalculations"]
+];
+const resultados=await Promise.all(tabelas.map(x=>contar(x[0],x[1])));
+const falhas=resultados.filter(x=>!x.ok);
+document.getElementById("connection").textContent=
+falhas.length===0
+?"Ligação autenticada. As cinco tabelas responderam corretamente."
+:"Ligação autenticada. Algumas tabelas não puderam ser consultadas: "+falhas.length+". Verifica as permissões RLS e a exposição da API.";
+}
+
+async function carregar(tabela,elemento){
+const el=document.getElementById(elemento);
+el.textContent="A consultar...";
+const {data,error}=await db.from(tabela).select("*").limit(50);
+
+if(error){
+el.textContent="Não foi possível consultar "+tabela+".\n"+
+"Detalhe: "+error.message+
+"\n\nIsto pode dever-se às permissões de acesso ou à configuração da API.";
+return;
+}
+
+if(!data||data.length===0){
+el.textContent="Nenhum registo encontrado ou disponível para esta conta.";
+return;
+}
+
+const tabelaHTML=document.createElement("div");
+tabelaHTML.className="tablewrap";
+const tabelaEl=document.createElement("table");
+const cabecalho=document.createElement("tr");
+
+Object.keys(data[0]).forEach(chave=>{
+const th=document.createElement("th");
+th.textContent=chave;
+cabecalho.appendChild(th);
+});
+const thead=document.createElement("thead");
+thead.appendChild(cabecalho);
+tabelaEl.appendChild(thead);
+
+const tbody=document.createElement("tbody");
+data.forEach(linha=>{
+const tr=document.createElement("tr");
+Object.keys(data[0]).forEach(chave=>{
+const td=document.createElement("td");
+const valor=linha[chave];
+td.textContent=valor===null?"—":
+typeof valor==="object"?JSON.stringify(valor):
+String(valor);
+tr.appendChild(td);
+});
+tbody.appendChild(tr);
+});
+tabelaEl.appendChild(tbody);
+tabelaHTML.appendChild(tabelaEl);
+el.replaceChildren(tabelaHTML);
+
+const nota=document.createElement("p");
+nota.className="status";
+nota.textContent="A mostrar até 50 registos.";
+el.appendChild(nota);
+}
+
+async function iniciar(){
+const {data,error}=await db.auth.getSession();
+if(error)return;
+const user=data.session?.user;
+if(!user)return;
+try{
+await verificarUtilizador(user);
+mostrarPainel(user);
+}catch(e){
+mensagem(e.message);
+}
+}
+
+iniciar();
+
+db.auth.onAuthStateChange((event,session)=>{
+if(event==="SIGNED_OUT"){
+document.getElementById("app").style.display="none";
+document.getElementById("login").style.display="block";
+}
+});
+</script>
+</body>
+  </html>
+  
