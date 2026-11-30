@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin V7 | Importa Angola</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f1f3f7;color:#17233b}
+header{background:#101e3a;color:white;padding:22px}
+header h2{color:#e2b84b}
+main{max-width:650px;margin:25px auto;padding:15px}
+.card{background:white;padding:22px;border-radius:12px;margin-bottom:15px}
+input{width:100%;padding:14px;margin:9px 0;border:1px solid #ccc;border-radius:7px}
+button{background:#c69a35;border:0;padding:14px;border-radius:7px;width:100%;font-weight:bold}
+#status{padding:13px;background:#eee;border-radius:7px;margin-top:15px;overflow-wrap:anywhere}
+.hidden{display:none}
+.success{background:#d9f5e4!important}
+.error{background:#ffe0e0!important}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>IMPORTA ANGOLA</h2>
+Painel administrativo V7
+</header>
+
+<main>
+
+<div class="card" id="login">
+<h3>Acesso administrativo</h3>
+
+<input id="email" type="email"
+value="zungueirobenguela@gmail.com"
+placeholder="Email">
+
+<input id="password" type="password"
+placeholder="Palavra-passe">
+
+<button id="btn" onclick="entrar()">Entrar</button>
+
+<div id="status">Aguardando autenticação.</div>
+</div>
+
+<div class="card hidden" id="dashboard">
+<h2>Bem-vindo ao painel administrativo!</h2>
+<p class="success">Administrador autenticado com sucesso.</p>
+<p id="account"></p>
+<button onclick="sair()">Terminar sessão</button>
+</div>
+
+</main>
+
+<script>
+const SUPABASE_URL =
+"https://zekadwhbimucaabrdsqb.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_I71iSvZxMqs3YDEKj4GihQ_Db73rQXU";
+
+let accessToken = null;
+
+const statusBox = document.getElementById("status");
+
+function mensagem(texto,tipo=""){
+    statusBox.textContent=texto;
+    statusBox.className=tipo;
+}
+
+async function pedido(url,opcoes,tempo=20000){
+
+    const controller = new AbortController();
+
+    const timer = setTimeout(
+        ()=>controller.abort(),
+        tempo
+    );
+
+    try{
+        return await fetch(url,{
+            ...opcoes,
+            signal:controller.signal
+        });
+    }finally{
+        clearTimeout(timer);
+    }
+}
+
+async function entrar(){
+
+    const email =
+    document.getElementById("email").value.trim();
+
+    const password =
+    document.getElementById("password").value;
+
+    const btn=document.getElementById("btn");
+
+    if(!email || !password){
+        mensagem("Preenche o email e a palavra-passe.","error");
+        return;
+    }
+
+    btn.disabled=true;
+
+    try{
+
+        mensagem("ETAPA 1: A contactar a autenticação Supabase...");
+
+        const resposta=await pedido(
+            SUPABASE_URL+"/auth/v1/token?grant_type=password",
+            {
+                method:"POST",
+                headers:{
+                    "Content-Type":"application/json",
+                    "apikey":SUPABASE_KEY
+                },
+                body:JSON.stringify({
+                    email:email,
+                    password:password
+                })
+            }
+        );
+
+        const dados=await resposta.json();
+
+        if(!resposta.ok){
+            throw new Error(
+                dados.msg || dados.message ||
+                dados.error_description ||
+                "Erro HTTP "+resposta.status
+            );
+        }
+
+        if(!dados.access_token || !dados.user){
+            throw new Error("O Supabase não devolveu uma sessão válida.");
+        }
+
+        accessToken=dados.access_token;
+
+        mensagem("ETAPA 2: Autenticação concluída. A verificar administrador...");
+
+        const funcao=dados.user.app_metadata?.role;
+
+        if(funcao!=="admin"){
+            accessToken=null;
+            throw new Error(
+                "A autenticação funcionou, mas o token não contém a função admin. Termina e inicia novamente a sessão depois de atualizar os metadados."
+            );
+        }
+
+        mensagem("ETAPA 3: Acesso administrativo autorizado!","success");
+
+        document.getElementById("login").classList.add("hidden");
+        document.getElementById("dashboard").classList.remove("hidden");
+
+        document.getElementById("account").textContent=
+            "Administrador: "+dados.user.email;
+
+    }catch(erro){
+
+        if(erro.name==="AbortError"){
+            mensagem("O pedido excedeu 20 segundos. Verifica a ligação à internet.","error");
+        }else{
+            mensagem("Erro: "+erro.message,"error");
+        }
+
+    }finally{
+
+        btn.disabled=false;
+
+    }
+}
+
+function sair(){
+
+    accessToken=null;
+
+    document.getElementById("dashboard").classList.add("hidden");
+    document.getElementById("login").classList.remove("hidden");
+
+    document.getElementById("password").value="";
+
+    mensagem("Sessão terminada.");
+
+}
+</script>
+
+</body>
+</html>
