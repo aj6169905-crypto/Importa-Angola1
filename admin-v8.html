@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMPORTA ANGOLA - Administração</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#081426;color:white;font-family:Arial,sans-serif}
+.container{max-width:480px;margin:35px auto;background:#11233d;padding:24px;border-radius:16px;border:1px solid #c49a42}
+h1{text-align:center;color:#e5bd65}
+p{text-align:center;color:#cbd5e1}
+label{display:block;margin:18px 0 7px;color:#e5bd65}
+input{width:100%;padding:14px;border:1px solid #52647d;border-radius:8px;background:#09182c;color:white;font-size:16px}
+button{width:100%;margin-top:22px;padding:15px;border:0;border-radius:8px;background:#d4aa50;color:#081426;font-weight:bold;font-size:16px}
+#resultado{display:none;margin-top:20px;padding:14px;background:#09182c;border-radius:8px;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;font-size:13px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>IMPORTA ANGOLA</h1>
+<p>Painel de administração — V8</p>
+
+<label>Email</label>
+<input id="email" type="email" value="zungueirobenguela@gmail.com">
+
+<label>Palavra-passe</label>
+<input id="password" type="password" placeholder="A tua palavra-passe">
+
+<button id="entrar" onclick="entrar()">ENTRAR NO PAINEL</button>
+
+<div id="resultado">
+<strong id="titulo"></strong>
+<pre id="detalhes"></pre>
+</div>
+</div>
+
+<script>
+const URL="https://cebzzqhdhwftoremfyys.supabase.co";
+const KEY="sb_publishable_PV9_3L9seUsNaGFYlQ_pBg_TpBuAajv";
+
+function mostrar(titulo,detalhes){
+document.getElementById("resultado").style.display="block";
+document.getElementById("titulo").textContent=titulo;
+document.getElementById("detalhes").textContent=detalhes;
+}
+
+async function entrar(){
+const botao=document.getElementById("entrar");
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+
+if(!email||!password){
+mostrar("Dados em falta","Preenche o email e a palavra-passe.");
+return;
+}
+
+botao.disabled=true;
+botao.textContent="A AUTENTICAR...";
+
+try{
+const resposta=await fetch(
+URL+"/auth/v1/token?grant_type=password",
+{
+method:"POST",
+headers:{
+"Content-Type":"application/json",
+"apikey":KEY
+},
+body:JSON.stringify({email,password})
+}
+);
+
+const dados=await resposta.json();
+
+if(!resposta.ok){
+mostrar("Erro de autenticação",
+dados.msg||dados.message||dados.error_description||"Não foi possível entrar.");
+return;
+}
+
+if(dados.user.id!=="688b468d-8d2b-4bfd-b59c-f140cb322a0c"){
+mostrar("Conta diferente",
+"O email autenticado não corresponde ao ID administrativo confirmado.");
+return;
+}
+
+const role=dados.user.app_metadata?.role;
+
+if(role!=="admin"){
+mostrar("Acesso ainda não autorizado",
+"Conta reconhecida, mas o Supabase ainda não devolveu a função admin. Não alterámos os teus dados.");
+return;
+}
+
+mostrar("Acesso administrativo confirmado",
+"Bem-vindo ao IMPORTA ANGOLA. A conta foi reconhecida como administrador.");
+
+}catch(erro){
+mostrar("Erro de ligação",erro.message);
+}finally{
+botao.disabled=false;
+botao.textContent="ENTRAR NO PAINEL";
+}
+}
+</script>
+</body>
+</html>
