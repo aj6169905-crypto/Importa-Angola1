@@ -1,0 +1,277 @@
+
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101d35">
+<title>IMPORTA ANGOLA</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101d35;color:#fff;font-family:Arial,sans-serif}
+header{padding:22px;background:#172944;text-align:center;border-bottom:2px solid #c69b35}
+h1{color:#e5bd58;margin:0}
+main{max-width:480px;margin:25px auto;padding:18px}
+.card{background:#1b2e49;padding:22px;border-radius:14px;margin-bottom:18px}
+input{width:100%;padding:14px;margin:8px 0;border:1px solid #52647c;border-radius:8px;background:#fff;color:#111}
+button{width:100%;padding:14px;margin-top:10px;border:0;border-radius:8px;background:#d6aa43;color:#101d35;font-weight:bold;font-size:15px}
+button.secondary{background:#344966;color:white}
+#appView{display:none}
+#status{font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+nav button{margin:0}
+</style>
+</head>
+<body>
+
+<header>
+<h1>IMPORTA ANGOLA</h1>
+<p>Aprende, calcula e importa.</p>
+</header>
+
+<main>
+<section id="authView" class="card">
+<h2>A tua conta</h2>
+<input id="email" type="email" placeholder="O teu email">
+<input id="password" type="password" placeholder="A tua palavra-passe">
+<button onclick="signIn()">Entrar</button>
+<button class="secondary" onclick="signUp()">Criar conta</button>
+<p id="status">A preparar ligação segura...</p>
+</section>
+
+<section id="appView">
+<div class="card">
+<h2>Bem-vindo ao IMPORTA ANGOLA!</h2>
+<p id="userEmail"></p>
+<nav>
+<button onclick="showSection('home')">Início</button>
+<button onclick="showSection('ai')">IMPORTA AI</button>
+<button onclick="showSection('calculator')">Calculadora</button>
+<button onclick="showSection('suppliers')">Fornecedores</button>
+<button onclick="showSection('premium')">Premium</button>
+<button onclick="showSection('history')">Histórico</button>
+<button onclick="showSection('profile')">Perfil</button>
+</nav>
+</div>
+
+<div id="home" class="card">
+<h2>Painel principal</h2>
+<p>A tua plataforma de importação começa aqui.</p>
+</div>
+
+<div id="ai" class="card" hidden>
+<h2>IMPORTA AI</h2>
+<p>Assistente inteligente para importadores.</p>
+<input id="aiQuestion" placeholder="Escreve a tua pergunta">
+<button onclick="askAI()">Consultar IMPORTA AI</button>
+<p id="aiAnswer"></p>
+</div>
+
+<div id="calculator" class="card" hidden>
+<h2>Calculadora de importação</h2>
+<input id="goods" type="number" placeholder="Custo dos produtos (Kz)">
+<input id="freight" type="number" placeholder="Frete (Kz)">
+<input id="other" type="number" placeholder="Outros custos (Kz)">
+<input id="margin" type="number" value="30" placeholder="Margem de lucro (%)">
+<button onclick="calculate()">Calcular</button>
+<p id="calcResult"></p>
+</div>
+
+<div id="suppliers" class="card" hidden>
+<h2>Fornecedores</h2>
+<p id="supplierStatus">Aguardando consulta.</p>
+</div>
+
+<div id="premium" class="card" hidden>
+<h2>IMPORTA ANGOLA Premium</h2>
+<p>Mais ferramentas e vantagens para o teu negócio.</p>
+</div>
+
+<div id="history" class="card" hidden>
+<h2>Histórico</h2>
+<p id="historyStatus">Histórico de cálculos.</p>
+</div>
+
+<div id="profile" class="card" hidden>
+<h2>O meu perfil</h2>
+<p id="profileStatus"></p>
+<button class="secondary" onclick="signOut()">Terminar sessão</button>
+</div>
+</section>
+</main>
+
+<script>
+const SUPABASE_URL = 'https://cebzzqhdhwftoremfyys.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_PV9_3L9seUsNaGFYlQ_pBg_TpBuAajv';
+
+const sb = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+let currentUser = null;
+
+function message(text){
+  document.getElementById('status').textContent = text;
+}
+
+async function signIn(){
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+
+  if(!email || !password){
+    message('Preenche o email e a palavra-passe.');
+    return;
+  }
+
+  message('A entrar...');
+
+  const {data,error} = await sb.auth.signInWithPassword({
+    email,password
+  });
+
+  if(error){
+    message('Erro: '+error.message);
+    return;
+  }
+
+  enterApp(data.user);
+}
+
+async function signUp(){
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+
+  if(!email || !password){
+    message('Preenche o email e a palavra-passe.');
+    return;
+  }
+
+  if(password.length < 6){
+    message('A palavra-passe deve ter pelo menos 6 caracteres.');
+    return;
+  }
+
+  message('A criar conta...');
+
+  const {data,error} = await sb.auth.signUp({
+    email,password
+  });
+
+  if(error){
+    message('Erro: '+error.message);
+    return;
+  }
+
+  message(data.session
+    ? 'Conta criada com sucesso!'
+    : 'Conta criada. Verifica o teu email para confirmar o registo.');
+}
+
+function enterApp(user){
+  currentUser = user;
+  document.getElementById('authView').style.display='none';
+  document.getElementById('appView').style.display='block';
+  document.getElementById('userEmail').textContent=user.email || '';
+  showSection('home');
+}
+
+function showSection(id){
+  ['home','ai','calculator','suppliers','premium','history','profile']
+  .forEach(name=>{
+    document.getElementById(name).hidden = name !== id;
+  });
+
+  if(id==='profile'){
+    document.getElementById('profileStatus').textContent =
+      currentUser ? currentUser.email : '';
+  }
+}
+
+async function askAI(){
+  const question=document.getElementById('aiQuestion').value.trim();
+  const output=document.getElementById('aiAnswer');
+
+  if(!question){
+    output.textContent='Escreve primeiro a tua pergunta.';
+    return;
+  }
+
+  output.textContent='A consultar IMPORTA AI...';
+
+  try{
+    const {data,error}=await sb.functions.invoke('importa-ai',{
+      body:{message:question}
+    });
+
+    if(error) throw error;
+
+    output.textContent =
+      data?.response || data?.text || data?.answer ||
+      'A função respondeu, mas não devolveu texto reconhecido.';
+
+  }catch(error){
+    console.error(error);
+    output.textContent='Não foi possível consultar a IA: '+error.message;
+  }
+}
+
+function calculate(){
+  const goods=Number(document.getElementById('goods').value)||0;
+  const freight=Number(document.getElementById('freight').value)||0;
+  const other=Number(document.getElementById('other').value)||0;
+  const margin=Number(document.getElementById('margin').value)||0;
+
+  const total=goods+freight+other;
+  const profit=total*margin/100;
+  const price=total+profit;
+
+  document.getElementById('calcResult').textContent=
+    'Custo total: '+total.toLocaleString('pt-AO')+' Kz | '+
+    'Lucro estimado: '+profit.toLocaleString('pt-AO')+' Kz | '+
+    'Preço sugerido: '+price.toLocaleString('pt-AO')+' Kz';
+}
+
+async function signOut(){
+  const {error}=await sb.auth.signOut();
+
+  if(error){
+    alert('Erro ao terminar sessão: '+error.message);
+    return;
+  }
+
+  currentUser=null;
+  document.getElementById('appView').style.display='none';
+  document.getElementById('authView').style.display='block';
+  message('Sessão terminada.');
+}
+
+async function initializeApp(){
+  message('A verificar ligação ao Supabase...');
+
+  try{
+    const {data,error}=await sb.auth.getSession();
+    if(error) throw error;
+
+    if(data.session){
+      enterApp(data.session.user);
+    }else{
+      message('Ligação estabelecida. Entra ou cria a tua conta.');
+    }
+  }catch(error){
+    message('Erro de ligação: '+error.message);
+  }
+}
+
+sb.auth.onAuthStateChange((event,session)=>{
+  if(session?.user){
+    currentUser=session.user;
+  }
+});
+
+initializeApp();
+</script>
+</body>
+</html>
+  
