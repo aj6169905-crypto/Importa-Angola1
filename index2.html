@@ -200,10 +200,22 @@ async function askAI(){
 
   output.textContent = 'A consultar IMPORTA AI...';
 
+  let timeoutId;
+
   try {
-    const {data, error} = await sb.functions.invoke('importa-ai', {
+    const request = sb.functions.invoke('importa-ai', {
       body: {message: question}
     });
+
+    const timeout = new Promise((_, reject) => {
+      timeoutId = setTimeout(() => {
+        reject(new Error('A consulta ultrapassou 30 segundos. Verifica os registos da Edge Function.'));
+      }, 30000);
+    });
+
+    const {data, error} = await Promise.race([request, timeout]);
+
+    clearTimeout(timeoutId);
 
     if(error){
       let details = error.message;
@@ -211,10 +223,8 @@ async function askAI(){
       if(error.context){
         try {
           const response = await error.context.clone().text();
-          if(response) details += '\nDetalhes do servidor: ' + response;
-        } catch(e) {
-          details += '\nNão foi possível ler a resposta do servidor.';
-        }
+          if(response) details += '\nDetalhes: ' + response;
+        } catch(e) {}
       }
 
       throw new Error(details);
@@ -225,11 +235,10 @@ async function askAI(){
       JSON.stringify(data);
 
   } catch(error) {
+    clearTimeout(timeoutId);
     console.error('Erro IMPORTA AI:', error);
     output.textContent = 'ERRO IMPORTA AI:\n' + error.message;
-  }
-}
-  
+  } 
 }
 
 function calculate(){
