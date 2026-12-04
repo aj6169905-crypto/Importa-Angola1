@@ -190,31 +190,46 @@ function showSection(id){
 }
 
 async function askAI(){
-  const question=document.getElementById('aiQuestion').value.trim();
-  const output=document.getElementById('aiAnswer');
+  const question = document.getElementById('aiQuestion').value.trim();
+  const output = document.getElementById('aiAnswer');
 
   if(!question){
-    output.textContent='Escreve primeiro a tua pergunta.';
+    output.textContent = 'Escreve primeiro a tua pergunta.';
     return;
   }
 
-  output.textContent='A consultar IMPORTA AI...';
+  output.textContent = 'A consultar IMPORTA AI...';
 
-  try{
-    const {data,error}=await sb.functions.invoke('importa-ai',{
-      body:{message:question}
+  try {
+    const {data, error} = await sb.functions.invoke('importa-ai', {
+      body: {message: question}
     });
 
-    if(error) throw error;
+    if(error){
+      let details = error.message;
+
+      if(error.context){
+        try {
+          const response = await error.context.clone().text();
+          if(response) details += '\nDetalhes do servidor: ' + response;
+        } catch(e) {
+          details += '\nNão foi possível ler a resposta do servidor.';
+        }
+      }
+
+      throw new Error(details);
+    }
 
     output.textContent =
       data?.response || data?.text || data?.answer ||
-      'A função respondeu, mas não devolveu texto reconhecido.';
+      JSON.stringify(data);
 
-  }catch(error){
-    console.error(error);
-    output.textContent='Não foi possível consultar a IA: '+error.message;
+  } catch(error) {
+    console.error('Erro IMPORTA AI:', error);
+    output.textContent = 'ERRO IMPORTA AI:\n' + error.message;
   }
+}
+  
 }
 
 function calculate(){
