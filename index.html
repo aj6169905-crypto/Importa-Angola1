@@ -13,840 +13,690 @@
 
 <style>
 :root {
---navy:#101d35;
---navy2:#192b4b;
---gold:#d8ad4b;
---bg:#f3f5f8;
---ink:#172033;
---muted:#697386;
---white:#fff;
---line:#e4e8ef;
+  --navy:#101d35;
+  --navy2:#1b3154;
+  --gold:#d8ad4b;
+  --bg:#f3f5f8;
+  --text:#172033;
+  --muted:#697386;
+  --line:#e3e8ef;
 }
-
-* { box-sizing:border-box; }
-
+* {box-sizing:border-box}
 body {
-margin:0;
-background:var(--bg);
-font-family:Arial,sans-serif;
-color:var(--ink);
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
 }
-
-button,input,textarea { font:inherit; }
-
+button,input,textarea {font:inherit}
 button {
-cursor:pointer;
-border:0;
-border-radius:12px;
-padding:12px 16px;
-font-weight:bold;
+  border:0;
+  border-radius:11px;
+  padding:13px 16px;
+  font-weight:bold;
+  cursor:pointer;
 }
-
-button:disabled {
-opacity:.6;
-cursor:wait;
+button:disabled {opacity:.6;cursor:wait}
+.hidden {display:none!important}
+header {
+  background:linear-gradient(135deg,var(--navy),var(--navy2));
+  color:white;
+  padding:25px 18px;
+  border-radius:0 0 22px 22px;
 }
-
-.hidden { display:none!important; }
-
-.top {
-background:linear-gradient(135deg,var(--navy),var(--navy2));
-color:white;
-padding:25px 18px;
-border-radius:0 0 24px 24px;
-}
-
-.brand {
-font-weight:900;
-letter-spacing:1.5px;
-font-size:23px;
-}
-
-.brand span { color:var(--gold); }
-
-.tag {
-color:#d8deea;
-font-size:12px;
-margin-top:5px;
-}
-
-.wrap {
-max-width:760px;
-margin:auto;
-padding:16px;
-}
-
+.logo {font-size:23px;font-weight:900;letter-spacing:1px}
+.logo span {color:var(--gold)}
+.tagline {font-size:12px;color:#d9e0eb;margin-top:5px}
+main {max-width:760px;margin:auto;padding:15px}
 .card {
-background:white;
-border:1px solid var(--line);
-border-radius:18px;
-padding:17px;
-margin:12px 0;
+  background:white;
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:17px;
+  margin:12px 0;
 }
-
-.title {
-font-size:20px;
-font-weight:850;
-margin:8px 0 12px;
-}
-
-.sub {
-font-size:13px;
-color:var(--muted);
-line-height:1.5;
-}
-
-.grid {
-display:grid;
-grid-template-columns:repeat(2,minmax(0,1fr));
-gap:10px;
-}
-
-.tile {
-background:white;
-border:1px solid var(--line);
-border-radius:16px;
-padding:16px;
-text-align:left;
-min-height:105px;
-color:var(--ink);
-}
-
-.tile b {
-display:block;
-margin:8px 0 3px;
-}
-
-.tile small { color:var(--muted); }
-
-.ico { font-size:23px; }
-
-.primary {
-background:var(--gold);
-color:#1c2433;
-}
-
-.dark {
-background:var(--navy);
-color:white;
-}
-
-.soft {
-background:#eef2f8;
-color:var(--navy);
-}
-
+.title {font-size:20px;font-weight:800;margin:8px 0 13px}
+.sub {font-size:13px;color:var(--muted);line-height:1.5}
+label {font-size:13px;font-weight:bold}
 input,textarea {
-width:100%;
-padding:13px;
-border:1px solid #d8deea;
-border-radius:11px;
-margin:6px 0 12px;
-background:white;
+  display:block;
+  width:100%;
+  border:1px solid #d6dce6;
+  border-radius:10px;
+  padding:13px;
+  margin:7px 0 13px;
+  background:white;
 }
-
-textarea {
-resize:vertical;
+textarea {resize:vertical}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
 }
-
-label {
-font-size:13px;
-font-weight:bold;
+.tile {
+  min-height:105px;
+  text-align:left;
+  background:white;
+  color:var(--text);
+  border:1px solid var(--line);
+  padding:15px;
 }
-
-.row {
-display:flex;
-gap:8px;
-align-items:center;
-}
-
-.row>* { flex:1; }
-
+.tile b {display:block;margin:8px 0 4px}
+.tile small {color:var(--muted)}
+.icon {font-size:23px}
+.primary {background:var(--gold);color:#172033}
+.dark {background:var(--navy);color:white}
+.soft {background:#edf1f6;color:var(--navy)}
+.row {display:flex;gap:9px;align-items:center}
+.row>* {flex:1;min-width:0}
 .notice {
-padding:12px;
-border-radius:12px;
-background:#fff7df;
-color:#634b10;
-font-size:13px;
-line-height:1.45;
+  background:#fff5d9;
+  color:#624b12;
+  border-radius:11px;
+  padding:12px;
+  font-size:13px;
+  line-height:1.5;
+  margin:10px 0;
 }
-
-.ok {
-background:#eaf7f0;
-color:#12633f;
-}
-
-.listitem {
-padding:12px 0;
-border-bottom:1px solid var(--line);
-}
-
+.success {background:#e9f7ef;color:#155d3c}
+.result {font-size:14px;line-height:1.7}
+.answer {white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+.item {padding:12px 0;border-bottom:1px solid var(--line)}
 .pill {
-display:inline-block;
-background:#f1f3f7;
-border-radius:20px;
-padding:4px 9px;
-font-size:11px;
+  display:inline-block;
+  padding:5px 10px;
+  background:#eef1f6;
+  border-radius:20px;
+  font-size:11px;
 }
-
-.answerText {
-white-space:pre-wrap;
-overflow-wrap:anywhere;
-line-height:1.6;
-font-size:14px;
-}
-
 .nav {
-position:sticky;
-bottom:0;
-background:white;
-border-top:1px solid var(--line);
-display:flex;
-justify-content:space-around;
-padding:8px 4px;
+  position:sticky;
+  bottom:0;
+  display:flex;
+  justify-content:space-around;
+  background:white;
+  border-top:1px solid var(--line);
+  padding:7px 2px;
 }
-
 .nav button {
-background:white;
-color:#5d6677;
-padding:8px 6px;
-font-size:11px;
+  background:white;
+  color:#606b7c;
+  padding:8px 5px;
+  font-size:11px;
 }
-
-.nav button.active {
-color:var(--navy);
-background:#f2f4f8;
-}
-
-.foot {
-text-align:center;
-color:var(--muted);
-font-size:11px;
-padding:18px;
-}
-
+.nav button.active {background:#eef1f6;color:var(--navy)}
+footer {text-align:center;padding:18px;color:var(--muted);font-size:11px}
 @media(max-width:360px) {
-.row { flex-wrap:wrap; }
-.row>* { min-width:100%; }
+  .row {flex-wrap:wrap}
 }
 </style>
 </head>
 
 <body>
 
-<header class="top">
-<div class="brand">IMPORTA <span>ANGOLA</span></div>
-<div class="tag">
-Aprende, calcula, importa e transforma oportunidades em negócios.
-</div>
+<header>
+  <div class="logo">IMPORTA <span>ANGOLA</span></div>
+  <div class="tagline">Aprende, calcula, importa e transforma oportunidades em negócios.</div>
 </header>
 
-<main class="wrap">
+<main>
 
 <section id="authView" class="card">
+  <div class="title">Bem-vindo ao IMPORTA ANGOLA</div>
+  <p class="sub">Entra na tua conta ou cria uma conta para começar.</p>
 
-<div class="title">Bem-vindo ao Importa Angola</div>
+  <div id="authMsg" class="notice hidden"></div>
 
-<p class="sub">
-Entra na tua conta ou cria uma conta para aceder às ferramentas.
-</p>
+  <label>Email</label>
+  <input id="email" type="email" autocomplete="email" placeholder="O teu email">
 
-<div id="authMsg" class="notice hidden"></div>
+  <label>Palavra-passe</label>
+  <input id="password" type="password" autocomplete="current-password" placeholder="Mínimo de 6 caracteres">
 
-<label>Email</label>
-<input id="email" type="email" placeholder="teuemail@exemplo.com">
-
-<label>Palavra-passe</label>
-<input id="password" type="password" placeholder="Mínimo de 6 caracteres">
-
-<div class="row">
-<button class="dark" onclick="signIn()">Entrar</button>
-<button class="primary" onclick="signUp()">Criar conta</button>
-</div>
-
-<p class="sub">
-Ao criares uma conta, poderás receber um email de confirmação.
-</p>
-
+  <div class="row">
+    <button id="loginBtn" class="dark" onclick="signIn()">Entrar</button>
+    <button id="registerBtn" class="primary" onclick="signUp()">Criar conta</button>
+  </div>
+  <p class="sub">Se a confirmação por email estiver ativa, confirma o teu endereço antes de entrar.</p>
 </section>
 
 <section id="appView" class="hidden">
 
-<div class="card">
-<div class="row">
-<div>
-<div class="sub">Olá, empreendedor(a) 👋</div>
-<div class="title" id="userEmail">A tua área de negócios</div>
-</div>
-<button class="soft" onclick="signOut()">Sair</button>
-</div>
-<div class="pill">ANGOLA • IMPORTAÇÃO</div>
-</div>
+  <div class="card">
+    <div class="row">
+      <div>
+        <div class="sub">Bem-vindo(a) ao teu espaço de negócios</div>
+        <strong id="userEmail"></strong>
+      </div>
+      <button class="soft" onclick="signOut()">Sair</button>
+    </div>
+    <p><span class="pill">IMPORTA ANGOLA</span></p>
+  </div>
 
-<section id="homePage">
+  <section id="homePage">
+    <div class="title">O que pretendes fazer hoje?</div>
+    <div class="grid">
+      <button class="tile" onclick="showPage('aiPage')">
+        <span class="icon">🤖</span>
+        <b>IMPORTA AI</b>
+        <small>Assistente inteligente</small>
+      </button>
+      <button class="tile" onclick="showPage('calcPage')">
+        <span class="icon">🧮</span>
+        <b>Calculadora</b>
+        <small>Calcular custos e lucros</small>
+      </button>
+      <button class="tile" onclick="showPage('supPage')">
+        <span class="icon">🌍</span>
+        <b>Fornecedores</b>
+        <small>Consultar fornecedores</small>
+      </button>
+      <button class="tile" onclick="showPage('premiumPage')">
+        <span class="icon">⭐</span>
+        <b>Premium</b>
+        <small>Funcionalidades exclusivas</small>
+      </button>
+      <button class="tile" onclick="showPage('historyPage')">
+        <span class="icon">📚</span>
+        <b>Histórico</b>
+        <small>Os teus cálculos</small>
+      </button>
+      <button class="tile" onclick="showPage('profilePage')">
+        <span class="icon">👤</span>
+        <b>Meu perfil</b>
+        <small>Dados da tua conta</small>
+      </button>
+    </div>
+    <div class="notice">Pesquisa sempre a reputação dos fornecedores antes de efectuares pagamentos.</div>
+  </section>
 
-<div class="title">O que pretendes fazer hoje?</div>
+  <section id="aiPage" class="hidden">
+    <button class="soft" onclick="showPage('homePage')">← Voltar</button>
+    <div class="title">🤖 IMPORTA AI</div>
+    <p class="sub">O teu assistente inteligente para importação, fornecedores, logística e negócios em Angola.</p>
 
-<div class="grid">
+    <div id="quotaMsg" class="notice">Tens até 10 consultas gratuitas por dia.</div>
 
-<button class="tile" onclick="showPage('aiPage')">
-<span class="ico">🤖</span>
-<b>IMPORTA AI</b>
-<small>Assistente de importação</small>
-</button>
+    <label>Escreve a tua pergunta</label>
+    <textarea id="aiQuestion" rows="4" placeholder="Ex.: Como importar produtos da China para Angola?"></textarea>
+    <button id="aiBtn" class="dark" onclick="askAI()">Enviar pergunta</button>
 
-<button class="tile" onclick="showPage('calcPage')">
-<span class="ico">🧮</span>
-<b>Calculadora</b>
-<small>Estimar custos</small>
-</button>
+    <div id="aiAnswer" class="card hidden">
+      <div class="title">Resposta do IMPORTA AI</div>
+      <div id="aiAnswerText" class="answer"></div>
+    </div>
+  </section>
 
-<button class="tile" onclick="showPage('supPage')">
-<span class="ico">🌍</span>
-<b>Fornecedores</b>
-<small>Mercados e contactos</small>
-</button>
+  <section id="calcPage" class="hidden">
+    <button class="soft" onclick="showPage('homePage')">← Voltar</button>
+    <div class="title">🧮 Calculadora de importação</div>
 
-<button class="tile" onclick="showPage('premiumPage')">
-<span class="ico">⭐</span>
-<b>Premium</b>
-<small>Planos e pagamentos</small>
-</button>
+    <label>Preço dos produtos (Kz)</label>
+    <input id="goods" type="number" min="0" placeholder="0">
 
-<button class="tile" onclick="showPage('historyPage')">
-<span class="ico">📚</span>
-<b>Histórico</b>
-<small>Os teus cálculos</small>
-</button>
+    <label>Frete internacional (Kz)</label>
+    <input id="freight" type="number" min="0" placeholder="0">
 
-<button class="tile" onclick="showPage('profilePage')">
-<span class="ico">👤</span>
-<b>Minha conta</b>
-<small>Perfil e suporte</small>
-</button>
+    <label>Outros custos (Kz)</label>
+    <input id="other" type="number" min="0" placeholder="0">
 
-</div>
+    <label>Margem de lucro (%)</label>
+    <input id="margin" type="number" min="0" value="30">
 
-<div class="notice">
-Antes de pagar a um fornecedor, confirma a reputação, as condições de envio e a política de reembolso.
-</div>
+    <button class="dark" onclick="calculate()">Calcular</button>
+    <div id="calcResult" class="card hidden"></div>
+  </section>
 
-</section>
+  <section id="supPage" class="hidden">
+    <button class="soft" onclick="showPage('homePage')">← Voltar</button>
+    <div class="title">🌍 Fornecedores</div>
+    <div id="supplierList" class="card">A carregar fornecedores...</div>
+  </section>
 
-<section id="aiPage" class="hidden">
+  <section id="premiumPage" class="hidden">
+    <button class="soft" onclick="showPage('homePage')">← Voltar</button>
+    <div class="title">⭐ IMPORTA ANGOLA PREMIUM</div>
+    <div class="card">
+      <p>O Premium foi pensado para oferecer ferramentas e vantagens adicionais aos empreendedores.</p>
+      <ul>
+        <li>Funcionalidades exclusivas;</li>
+        <li>Mais ferramentas para os teus negócios;</li>
+        <li>Possibilidade de acesso ampliado ao assistente inteligente.</li>
+      </ul>
+      <div class="notice">A integração de pagamentos Premium ainda não está activa nesta versão. Não efectues pagamentos por esta página.</div>
+    </div>
+  </section>
 
-<button class="soft" onclick="showPage('homePage')">← Voltar</button>
+  <section id="historyPage" class="hidden">
+    <button class="soft" onclick="showPage('homePage')">← Voltar</button>
+    <div class="title">📚 Histórico de cálculos</div>
+    <div id="historyList" class="card">A carregar histórico...</div>
+  </section>
 
-<div class="title">🤖 IMPORTA AI</div>
-
-<p class="sub">
-O teu assistente inteligente para importação e negócios em Angola.
-</p>
-
-<div id="quotaMsg" class="notice">
-Tens até 10 consultas gratuitas por dia.
-</div>
-
-<label>A tua pergunta</label>
-<textarea id="aiQuestion" rows="4"
-placeholder="Como importar produtos da China para Angola?"></textarea>
-
-<button id="aiSendBtn" class="dark" onclick="askAI()">
-Enviar pergunta
-</button>
-
-<div id="aiAnswer" class="card hidden">
-<div class="title">Resposta do IMPORTA AI</div>
-<div id="aiAnswerText" class="answerText"></div>
-</div>
-
-<p class="sub">
-As consultas são controladas de forma segura pelo servidor.
-</p>
-
-</section>
-
-<section id="calcPage" class="hidden">
-
-<button class="soft" onclick="showPage('homePage')">← Voltar</button>
-
-<div class="title">🧮 Calculadora de importação</div>
-
-<label>Preço dos produtos (Kz)</label>
-<input id="goods" type="number" min="0">
-
-<label>Frete internacional (Kz)</label>
-<input id="freight" type="number" min="0">
-
-<label>Outros custos (Kz)</label>
-<input id="other" type="number" min="0">
-
-<label>Margem de lucro (%)</label>
-<input id="margin" type="number" min="0" value="30">
-
-<button class="dark" onclick="calculate()">Calcular</button>
-
-<div id="calcResult" class="card hidden"></div>
-
-</section>
-
-<section id="supPage" class="hidden">
-
-<button class="soft" onclick="showPage('homePage')">← Voltar</button>
-
-<div class="title">🌍 Fornecedores</div>
-
-<div id="supplierList" class="card">A carregar...</div>
-
-</section>
-
-<section id="premiumPage" class="hidden">
-
-<button class="soft" onclick="showPage('homePage')">← Voltar</button>
-
-<div class="title">⭐ IMPORTA ANGOLA PREMIUM</div>
-
-<div class="card">
-<p>O Premium está previsto para oferecer consultas adicionais à IMPORTA AI e funcionalidades exclusivas.</p>
-
-<div class="notice">
-Os pagamentos ainda não estão integrados. Não efetues pagamentos através desta página.
-</div>
-</div>
+  <section id="profilePage" class="hidden">
+    <button class="soft" onclick="showPage('homePage')">← Voltar</button>
+    <div class="title">👤 Meu perfil</div>
+    <div class="card">
+      <p id="profileEmail" class="sub"></p>
+      <label>Nome completo</label>
+      <input id="fullName" placeholder="O teu nome completo">
+      <label>Telefone</label>
+      <input id="phone" placeholder="9XXXXXXXX">
+      <button class="dark" onclick="saveProfile()">Guardar perfil</button>
+      <p id="profileMsg" class="sub"></p>
+      <hr>
+      <p class="sub">Suporte: aj6169905@gmail.com</p>
+    </div>
+  </section>
 
 </section>
-
-<section id="historyPage" class="hidden">
-
-<button class="soft" onclick="showPage('homePage')">← Voltar</button>
-
-<div class="title">📚 Histórico de cálculos</div>
-
-<div id="historyList" class="card">A carregar...</div>
-
-</section>
-
-<section id="profilePage" class="hidden">
-
-<button class="soft" onclick="showPage('homePage')">← Voltar</button>
-
-<div class="title">👤 Minha conta</div>
-
-<div class="card">
-
-<p id="profileEmail"></p>
-
-<p class="sub">Suporte: aj6169905@gmail.com</p>
-
-<label>Nome completo</label>
-<input id="fullName" placeholder="O teu nome">
-
-<label>Telefone</label>
-<input id="phone" placeholder="9XXXXXXXX">
-
-<button class="dark" onclick="saveProfile()">Guardar perfil</button>
-
-<div id="profileMsg" class="sub"></div>
-
-</div>
-
-</section>
-
-</section>
-
 </main>
 
 <nav id="bottomNav" class="nav hidden">
-<button onclick="showPage('homePage')">⌂<br>Início</button>
-<button onclick="showPage('aiPage')">🤖<br>IA</button>
-<button onclick="showPage('calcPage')">🧮<br>Calcular</button>
-<button onclick="showPage('supPage')">🌍<br>Fornecedores</button>
+  <button data-page="homePage" onclick="showPage('homePage')">⌂<br>Início</button>
+  <button data-page="aiPage" onclick="showPage('aiPage')">🤖<br>AI</button>
+  <button data-page="calcPage" onclick="showPage('calcPage')">🧮<br>Calcular</button>
+  <button data-page="supPage" onclick="showPage('supPage')">🌍<br>Fornecedores</button>
 </nav>
 
-<div class="foot">
-IMPORTA ANGOLA • Zungueiro D'Benguela
-<br>Versão inicial
-</div>
+<footer>IMPORTA ANGOLA • Zungueiro D'Benguela</footer>
 
 <script>
-
+// ======================================
 // CONFIGURAÇÃO SUPABASE
-const SUPABASE_URL = 'https://cebzzqdhwhftoremfyys.supabase.co';
+// ======================================
+
+const SUPABASE_URL = 'https://cebzzqhdhwftoremfyys.supabase.co';
 
 const SUPABASE_ANON_KEY = 'sb_publishable_PV9_3L9seUsNaGFYlQ_pBg_TpBuAajv';
 
+if (!window.supabase) {
+  document.getElementById('authMsg').classList.remove('hidden');
+  document.getElementById('authMsg').textContent =
+    'A biblioteca Supabase não foi carregada. Verifica a ligação à internet.';
+  throw new Error('Supabase JS não carregado.');
+}
+
 const sb = window.supabase.createClient(
-SUPABASE_URL,
-SUPABASE_ANON_KEY
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY,
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true
+    }
+  }
 );
 
 let currentUser = null;
-
-function message(id,text,success=false) {
-const el=document.getElementById(id);
-el.textContent=text;
-el.className='notice';
-if(success) el.classList.add('ok');
-}
-
-async function signIn() {
-
-const {data,error}=await sb.auth.signInWithPassword({
-email:document.getElementById('email').value.trim(),
-password:document.getElementById('password').value
-});
-
-if(error) {
-message('authMsg',error.message);
-return;
-}
-
-enterApp(data.user);
-
-}
-
-async function signUp() {
-
-const email=document.getElementById('email').value.trim();
-const password=document.getElementById('password').value;
-
-if(password.length<6) {
-message('authMsg','A palavra-passe deve ter pelo menos 6 caracteres.');
-return;
-}
-
-const {data,error}=await sb.auth.signUp({
-email,
-password,
-options:{
-emailRedirectTo:window.location.origin
-}
-});
-
-if(error) {
-message('authMsg',error.message);
-return;
-}
-
-if(data.session) {
-enterApp(data.user);
-} else {
-message('authMsg','Conta criada! Confirma o teu email antes de iniciar sessão.');
-}
-
-}
-
-async function signOut() {
-await sb.auth.signOut();
-location.reload();
-}
-
-function enterApp(user) {
-
-currentUser=user;
-
-document.getElementById('authView').classList.add('hidden');
-document.getElementById('appView').classList.remove('hidden');
-document.getElementById('bottomNav').classList.remove('hidden');
-
-document.getElementById('userEmail').textContent=user.email;
-document.getElementById('profileEmail').textContent='Conta: '+user.email;
-
-loadProfile();
-
-}
-
-function showPage(id) {
-
-const pages=[
-'homePage','aiPage','calcPage',
-'supPage','premiumPage','historyPage','profilePage'
-];
-
-pages.forEach(page=>{
-document.getElementById(page).classList.toggle('hidden',page!==id);
-});
-
-if(id==='supPage') loadSuppliers();
-if(id==='historyPage') loadHistory();
-
-}
-
-async function askAI() {
-
-const question=document.getElementById('aiQuestion').value.trim();
-const sendButton=document.getElementById('aiSendBtn');
-const answerBox=document.getElementById('aiAnswer');
-const answerText=document.getElementById('aiAnswerText');
-
-if(!question) {
-message('quotaMsg','Escreve primeiro a tua pergunta.');
-return;
-}
-
-if(!currentUser) {
-message('quotaMsg','Inicia sessão para utilizar o IMPORTA AI.');
-return;
-}
-
-sendButton.disabled=true;
-sendButton.textContent='A consultar o IMPORTA AI...';
-
-answerBox.classList.add('hidden');
-answerText.textContent='';
-message('quotaMsg','A enviar a tua pergunta com segurança...');
-
-try {
-
-const {data,error}=await sb.functions.invoke('importa-ai',{
-body:{
-message:question
-}
-});
-
-if(error) {
-
-let details='';
-
-try {
-if(error.context) {
-const response=error.context;
-const errorData=await response.json();
-details=errorData.error||'';
-}
-} catch(e) {}
-
-if(error.context?.status===429) {
-message(
-'quotaMsg',
-details || 'Atingiste as 10 consultas gratuitas de hoje. Consulta as opções Premium.'
-);
-return;
-}
-
-if(error.context?.status===401) {
-message(
-'quotaMsg',
-'Não foi possível validar a tua sessão. Sai da conta e inicia sessão novamente.'
-);
-return;
-}
-
-throw new Error(details || error.message || 'Não foi possível contactar o servidor.');
-
-}
-
-if(!data || data.success!==true) {
-throw new Error(data?.error || 'O servidor não devolveu uma resposta válida.');
-}
-
-const answer=data.answer||data.response||data.reply;
-
-if(!answer) {
-throw new Error('O IMPORTA AI devolveu uma resposta vazia.');
-}
-
-answerText.textContent=answer;
-answerBox.classList.remove('hidden');
-
-message(
-'quotaMsg',
-'Consulta realizada com sucesso. Tens até 10 consultas gratuitas por dia.',
-true
-);
-
-document.getElementById('aiQuestion').value='';
-
-} catch(error) {
-
-console.error('Erro IMPORTA AI:',error);
-
-message(
-'quotaMsg',
-error.message || 'Ocorreu um erro. Tenta novamente.'
-);
-
-} finally {
-
-sendButton.disabled=false;
-sendButton.textContent='Enviar pergunta';
-
-}
-
-}
-
-function fmt(n) {
-return new Intl.NumberFormat('pt-AO').format(n);
-}
-
-async function calculate() {
-
-const g=Number(document.getElementById('goods').value)||0;
-const f=Number(document.getElementById('freight').value)||0;
-const o=Number(document.getElementById('other').value)||0;
-const m=Number(document.getElementById('margin').value)||0;
-
-if(g<0||f<0||o<0||m<0) {
-message('calcResult','Os valores não podem ser negativos.');
-return;
-}
-
-const total=g+f+o;
-const price=total*(1+m/100);
-
-const result=document.getElementById('calcResult');
-
-result.classList.remove('hidden');
-
-result.innerHTML=
-'<b>Custo total:</b> '+fmt(total)+' Kz<br>'+
-'<b>Preço de venda:</b> '+fmt(price)+' Kz<br>'+
-'<b>Lucro estimado:</b> '+fmt(price-total)+' Kz';
-
-if(currentUser) {
-
-const {error}=await sb.from('calculation_history').insert({
-user_id:currentUser.id,
-calculation_type:'importacao',
-input_data:{goods:g,freight:f,other:o,margin:m},
-result_data:{total,price,profit:price-total}
-});
-
-if(error) {
-console.error('Erro ao guardar cálculo:',error);
-}
-
-}
-
-}
-
-async function loadSuppliers() {
-
-const box=document.getElementById('supplierList');
-
-const {data,error}=await sb.from('suppliers')
-.select('name,country,platform,website,contact,description')
-.eq('is_active',true)
-.order('name');
-
-if(error) {
-box.textContent='Erro: '+error.message;
-return;
-}
-
-if(!data.length) {
-box.textContent='Ainda não existem fornecedores cadastrados.';
-return;
-}
-
-box.innerHTML=data.map(s=>
-'<div class="listitem"><b>'+escapeHTML(s.name)+'</b>'+
-'<div class="sub">'+escapeHTML(s.country||'')+'</div>'+
-'<div class="sub">'+escapeHTML(s.description||'')+'</div>'+
-(s.website?'<a href="'+escapeHTML(s.website)+'" target="_blank" rel="noopener noreferrer">Visitar site</a>':'')+
-'</div>'
-).join('');
-
-}
-
-async function loadHistory() {
-
-const box=document.getElementById('historyList');
-
-const {data,error}=await sb.from('calculation_history')
-.select('*')
-.order('created_at',{ascending:false})
-.limit(30);
-
-if(error) {
-box.textContent='Erro: '+error.message;
-return;
-}
-
-box.innerHTML=data.length?data.map(x=>
-'<div class="listitem"><b>Cálculo de importação</b>'+
-'<div class="sub">Custo: '+fmt(x.result_data?.total||0)+' Kz</div>'+
-'<div class="sub">Venda: '+fmt(x.result_data?.price||0)+' Kz</div></div>'
-).join(''):'Ainda não tens cálculos guardados.';
-
-}
-
-async function loadProfile() {
-
-const {data,error}=await sb.from('profiles')
-.select('full_name,phone')
-.eq('id',currentUser.id)
-.maybeSingle();
-
-if(error) {
-console.error('Erro ao carregar perfil:',error);
-return;
-}
-
-if(data) {
-document.getElementById('fullName').value=data.full_name||'';
-document.getElementById('phone').value=data.phone||'';
-}
-
-}
-
-async function saveProfile() {
-
-if(!currentUser) return;
-
-const {error}=await sb.from('profiles').upsert({
-id:currentUser.id,
-full_name:document.getElementById('fullName').value.trim(),
-phone:document.getElementById('phone').value.trim()
-});
-
-document.getElementById('profileMsg').textContent=
-error?'Erro: '+error.message:'Perfil guardado com sucesso.';
-
+let busy = false;
+
+// ======================================
+// FUNÇÕES AUXILIARES
+// ======================================
+
+function showMessage(id, text, success = false) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = text;
+  el.className = 'notice' + (success ? ' success' : '');
 }
 
 function escapeHTML(value) {
-return String(value??'').replace(/[&<>"']/g,char=>({
-'&':'&amp;',
-'<':'&lt;',
-'>':'&gt;',
-'"':'&quot;',
-"'":'&#39;'
-}[char]));
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#039;'
+  })[char]);
 }
 
-sb.auth.getSession().then(({data,error})=>{
-if(error) {
-console.error(error);
-return;
+function formatKz(value) {
+  return Number(value || 0).toLocaleString('pt-AO') + ' Kz';
 }
 
-if(data.session) {
-enterApp(data.session.user);
+// ======================================
+// LOGIN
+// ======================================
+
+async function signIn() {
+  if (busy) return;
+
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const btn = document.getElementById('loginBtn');
+
+  if (!email || !password) {
+    showMessage('authMsg', 'Preenche o email e a palavra-passe.');
+    return;
+  }
+
+  busy = true;
+  btn.disabled = true;
+  btn.textContent = 'A entrar...';
+
+  try {
+    const {data, error} = await sb.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) {
+      showMessage('authMsg', error.message);
+      return;
+    }
+
+    if (data.user) enterApp(data.user);
+
+  } catch (error) {
+    console.error(error);
+    showMessage('authMsg', 'Falha de ligação ao Supabase. Verifica a internet e tenta novamente.');
+  } finally {
+    busy = false;
+    btn.disabled = false;
+    btn.textContent = 'Entrar';
+  }
 }
-});
 
-sb.auth.onAuthStateChange((event,session)=>{
+// ======================================
+// REGISTO
+// ======================================
 
-if(session&&!currentUser) {
-enterApp(session.user);
+async function signUp() {
+  if (busy) return;
+
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const btn = document.getElementById('registerBtn');
+
+  if (!email || !password) {
+    showMessage('authMsg', 'Preenche o email e a palavra-passe.');
+    return;
+  }
+
+  if (password.length < 6) {
+    showMessage('authMsg', 'A palavra-passe deve ter pelo menos 6 caracteres.');
+    return;
+  }
+
+  busy = true;
+  btn.disabled = true;
+  btn.textContent = 'A criar conta...';
+
+  try {
+    const {data, error} = await sb.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: window.location.origin
+      }
+    });
+
+    if (error) {
+      showMessage('authMsg', error.message);
+      return;
+    }
+
+    if (data.session && data.user) {
+      enterApp(data.user);
+    } else {
+      showMessage('authMsg', 'Conta criada! Verifica o teu email para confirmar o registo.', true);
+    }
+
+  } catch (error) {
+    console.error(error);
+    showMessage('authMsg', 'Não foi possível contactar o servidor. Verifica a internet.');
+  } finally {
+    busy = false;
+    btn.disabled = false;
+    btn.textContent = 'Criar conta';
+  }
 }
 
-if(!session&&currentUser) {
-currentUser=null;
-location.reload();
+// ======================================
+// ABRIR A APLICAÇÃO
+// ======================================
+
+function enterApp(user) {
+  if (!user) return;
+
+  currentUser = user;
+
+  document.getElementById('authView').classList.add('hidden');
+  document.getElementById('appView').classList.remove('hidden');
+  document.getElementById('bottomNav').classList.remove('hidden');
+
+  document.getElementById('userEmail').textContent = user.email || '';
+  document.getElementById('profileEmail').textContent = 'Conta: ' + (user.email || '');
+
+  showPage('homePage');
+  loadProfile();
 }
 
-});
+// ======================================
+// SAIR
+// ======================================
 
-if('serviceWorker' in navigator) {
-window.addEventListener('load',()=>{
-navigator.serviceWorker.register('./sw.js').catch(console.error);
-});
+async function signOut() {
+  try {
+    const {error} = await sb.auth.signOut();
+
+    if (error) {
+      alert('Erro ao sair: ' + error.message);
+      return;
+    }
+
+    currentUser = null;
+    location.reload();
+
+  } catch (error) {
+    console.error(error);
+    alert('Não foi possível terminar a sessão. Tenta novamente.');
+  }
 }
 
-</script>
+// ======================================
+// NAVEGAÇÃO
+// ======================================
 
-</body>
-  </html>
-  
+function showPage(page) {
+  const pages = [
+    'homePage',
+    'aiPage',
+    'calcPage',
+    'supPage',
+    'premiumPage',
+    'historyPage',
+    'profilePage'
+  ];
+
+  if (!pages.includes(page)) return;
+
+  pages.forEach(id => {
+    document.getElementById(id).classList.toggle('hidden', id !== page);
+  });
+
+  document.querySelectorAll('.nav button').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.page === page);
+  });
+
+  if (page === 'supPage') loadSuppliers();
+  if (page === 'historyPage') loadHistory();
+}
+
+// ======================================
+// IMPORTA AI
+// ======================================
+
+async function askAI() {
+  const question = document.getElementById('aiQuestion').value.trim();
+  const btn = document.getElementById('aiBtn');
+  const answerBox = document.getElementById('aiAnswer');
+  const answerText = document.getElementById('aiAnswerText');
+
+  if (!question) {
+    showMessage('quotaMsg', 'Escreve a tua pergunta primeiro.');
+    return;
+  }
+
+  if (!currentUser) {
+    showMessage('quotaMsg', 'Inicia sessão para utilizar o IMPORTA AI.');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'A consultar...';
+  answerBox.classList.add('hidden');
+  answerText.textContent = '';
+  showMessage('quotaMsg', 'A processar a tua pergunta...');
+
+  try {
+    const {data, error} = await sb.functions.invoke('importa-ai', {
+      body: {message: question}
+    });
+
+    if (error) {
+      let detail = error.message || 'Erro ao contactar a função.';
+      let status = error.context?.status;
+
+      try {
+        if (error.context && typeof error.context.clone === 'function') {
+          const body = await error.context.clone().json();
+          detail = body.error || body.message || detail;
+        }
+      } catch (_) {}
+
+      if (status === 429) {
+        showMessage('quotaMsg', 'Atingiste o limite de 10 consultas gratuitas de hoje. Consulta as opções Premium.');
+        return;
+      }
+
+      if (status === 401) {
+        showMessage('quotaMsg', 'A tua sessão expirou. Sai da conta e entra novamente.');
+        return;
+      }
+
+      showMessage('quotaMsg', 'Não foi possível obter resposta: ' + detail);
+      return;
+    }
+
+    const answer = data?.answer || data?.response || data?.reply;
+
+    if (!answer) {
+      showMessage('quotaMsg', 'O servidor respondeu, mas não enviou uma resposta válida.');
+      return;
+    }
+
+    answerText.textContent = answer;
+    answerBox.classList.remove('hidden');
+    showMessage('quotaMsg', 'Resposta recebida com sucesso.', true);
+
+  } catch (error) {
+    console.error('IMPORTA AI:', error);
+    showMessage('quotaMsg', 'Falha de ligação ao IMPORTA AI. Verifica a internet e tenta novamente.');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Enviar pergunta';
+  }
+}
+
+// ======================================
+// CALCULADORA
+// ======================================
+
+async function calculate() {
+  const goods = Number(document.getElementById('goods').value);
+  const freight = Number(document.getElementById('freight').value);
+  const other = Number(document.getElementById('other').value);
+  const margin = Number(document.getElementById('margin').value);
+
+  if ([goods, freight, other, margin].some(n => !Number.isFinite(n) || n < 0)) {
+    alert('Introduz valores válidos e não negativos.');
+    return;
+  }
+
+  const total = goods + freight + other;
+  const profit = total * margin / 100;
+  const selling = total + profit;
+
+  const result = document.getElementById('calcResult');
+  result.classList.remove('hidden');
+  result.innerHTML = `
+    <div class="title">Resultado da importação</div>
+    <div class="result">
+      <b>Custo total:</b> ${formatKz(total)}<br>
+      <b>Lucro estimado:</b> ${formatKz(profit)}<br>
+      <b>Preço de venda sugerido:</b> ${formatKz(selling)}<br>
+      <b>Margem aplicada:</b> ${margin}%
+    </div>
+  `;
+
+  if (currentUser) {
+    try {
+      const {error} = await sb.from('calculation_history').insert({
+        user_id: currentUser.id,
+        goods_cost: goods,
+        freight_cost: freight,
+        other_cost: other,
+        margin_percent: margin,
+        total_cost: total,
+        estimated_profit: profit,
+        suggested_price: selling
+      });
+
+      if (error) console.error('Erro ao guardar cálculo:', error);
+
+    } catch (error) {
+      console.error(error);
+    }
+  }
+}
+
+// ======================================
+// FORNECEDORES
+// ======================================
+
+async function loadSuppliers() {
+  const box = document.getElementById('supplierList');
+  box.textContent = 'A carregar fornecedores...';
+
+  try {
+    const {data, error} = await sb
+      .from('suppliers')
+      .select('name,country,platform,website,contact,description')
+      .eq('is_active', true)
+      .order('name', {ascending:true});
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      box.textContent = 'Ainda não existem fornecedores disponíveis.';
+      return;
+    }
+
+    box.innerHTML = data.map(item => {
+      const website = item.website
+        ? `<p><a href="${escapeHTML(item.website)}" target="_blank" rel="noopener noreferrer">Visitar website</a></p>`
+        : '';
+
+      return `
+        <div class="item">
+          <strong>${escapeHTML(item.name)}</strong>
+          <p class="sub">${escapeHTML(item.country || '')}</p>
+          <p>${escapeHTML(item.platform || '')}</p>
+          <p>${escapeHTML(item.description || '')}</p>
+          <p>${escapeHTML(item.contact || '')}</p>
+          ${website}
+        </div>
+      `;
+    }).join('');
+
+  } catch (error) {
+    console.error('Fornecedores:', error);
+    box.textContent = 'Não foi possível carregar os fornecedores. Verifica as permissões da tabela suppliers.';
+  }
+}
+
+// ===
