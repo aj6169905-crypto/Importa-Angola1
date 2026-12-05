@@ -121,6 +121,7 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
       <button class="soft" onclick="document.getElementById('academyCheckout').classList.add('hidden')">Cancelar</button>
     </div>
     <div class="card"><div class="title">📚 A minha biblioteca e inscrições</div><div id="academyMyOrders">A carregar...</div></div>
+    <div id="academyLibrary" class="card hidden"><div class="title">Biblioteca de aprendizagem</div><div id="academyLibraryContent"></div></div>
   </section>
   <section id="historyPage" class="hidden"><button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">📚 Histórico de cálculos</div><div id="historyList" class="card">A carregar histórico...</div></section>
   <section id="profilePage" class="hidden">
@@ -407,11 +408,49 @@ async function submitAcademyOrder(){
 }
 async function loadAcademyMyOrders(){
  const box=document.getElementById('academyMyOrders');if(!box||!currentUser)return;box.textContent='A carregar...';
- const {data,error}=await sb.from('academy_orders').select('id,amount_kz,status,created_at,academy_products(title,product_type),academy_payment_requests(status)').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(50);
+ const {data,error}=await sb.from('academy_orders').select('id,product_id,amount_kz,status,created_at,academy_products(title,product_type,content_file_path),academy_payment_requests(status)').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(50);
  if(error){box.textContent='Não foi possível carregar: '+error.message;return;}
  if(!data?.length){box.textContent='Ainda não tens compras ou inscrições.';return;}
- box.innerHTML=data.map(o=>'<div class="item"><b>'+escapeHTML(o.academy_products?.title||'Produto')+'</b><p>'+formatKz(o.amount_kz)+' · '+(o.status==='paid'?'Pagamento confirmado':o.status==='pending'?'Pagamento em análise':o.status==='rejected'?'Pedido rejeitado':escapeHTML(o.status))+'</p><small class="sub">'+escapeHTML(new Date(o.created_at).toLocaleString('pt-AO'))+'</small></div>').join('');
+ box.innerHTML=data.map(o=>'<div class="item"><b>'+escapeHTML(o.academy_products?.title||'Produto')+'</b><p>'+formatKz(o.amount_kz)+' · '+(o.status==='paid'?'Pagamento confirmado':o.status==='pending'?'Pagamento em análise':o.status==='rejected'?'Pedido rejeitado':escapeHTML(o.status))+'</p><small class="sub">'+escapeHTML(new Date(o.created_at).toLocaleString('pt-AO'))+'</small>'+(o.status==='paid'?'<button class="dark" style="margin-top:8px" onclick="openAcademyLibrary(\''+o.product_id+'\')">Abrir conteúdo / certificado</button>':'')+'</div>').join('');
 }
+
+async function openAcademyLibrary(productId){
+ const box=document.getElementById('academyLibrary'),content=document.getElementById('academyLibraryContent');box.classList.remove('hidden');content.textContent='A abrir conteúdo...';box.scrollIntoView({behavior:'smooth',block:'start'});
+ try{
+  const order=await sb.from('academy_orders').select('id,product_id,academy_products(title,product_type,content_file_path)').eq('user_id',currentUser.id).eq('product_id',productId).eq('status','paid').limit(1).maybeSingle();
+  if(order.error)throw order.error;if(!order.data)throw new Error('Não existe uma compra confirmada para este conteúdo.');
+  const product=order.data.academy_products;let html='<h3>'+escapeHTML(product.title)+'</h3>';
+  if(product.product_type==='ebook'){
+   if(!product.content_file_path)html+='<p class="sub">O ficheiro deste e-book ainda não foi disponibilizado pela Academia.</p>';
+   else{const signed=await sb.storage.from('academy-private').createSignedUrl(product.content_file_path,900);if(signed.error)throw signed.error;html+='<p><a href="'+escapeHTML(signed.data.signedUrl)+'" target="_blank" rel="noopener noreferrer">Abrir / descarregar e-book</a></p>';}
+  }else if(product.product_type==='online_course'){
+   const modules=await sb.from('academy_course_modules').select('id,title,description,sort_order,academy_course_lessons(id,title,description,lesson_type,video_url,content_text,file_path,duration_seconds,sort_order,is_published)').eq('product_id',productId).order('sort_order');
+   if(modules.error)throw modules.error;
+   if(!modules.data?.length)html+='<p class="sub">As aulas deste curso ainda estão a ser preparadas.</p>';
+   for(const m of modules.data){
+    html+='<div class="item"><h3>'+escapeHTML(m.title)+'</h3>'+(m.description?'<p>'+escapeHTML(m.description)+'</p>':'');
+    for(const l of (m.academy_course_lessons||[]).filter(x=>x.is_published).sort((a,b)=>a.sort_order-b.sort_order)){
+     html+='<div class="item"><b>'+escapeHTML(l.title)+'</b>'+(l.description?'<p>'+escapeHTML(l.description)+'</p>':'');
+     if(l.lesson_type==='text')html+='<div class="answer">'+escapeHTML(l.content_text||'')+'</div>';
+     if(l.file_path){const signed=await sb.storage.from('academy-private').createSignedUrl(l.file_path,900);if(signed.error)throw signed.error;html+='<p><a href="'+escapeHTML(signed.data.signedUrl)+'" target="_blank" rel="noopener noreferrer">Abrir material da aula</a></p>';}
+     if(l.lesson_type==='video'&&l.file_path){const signed=await sb.storage.from('academy-private').createSignedUrl(l.file_path,900);if(signed.error)throw signed.error;html+='<video controls playsinline preload="metadata" style="width:100%;border-radius:10px" data-lesson="'+escapeHTML(l.id)+'"><source src="'+escapeHTML(signed.data.signedUrl)+'"></video>';}
+     if(l.lesson_type==='video'&&!l.file_path&&l.video_url)html+='<p class="sub">O vídeo desta aula ainda não está configurado num ficheiro privado.</p>';
+     html+='<button class="soft" onclick="markAcademyLessonComplete(\\''+l.id+'\\')">Marcar como concluída</button></div>';
+    }
+    html+='</div>';
+   }
+  }else{html+='<p class="sub">A inscrição presencial foi confirmada. A equipa da Academia partilhará as informações da formação.</p>';}
+  const cert=await sb.from('academy_certificates').select('certificate_code,recipient_name,issue_date,certificate_type,file_path,status').eq('user_id',currentUser.id).eq('product_id',productId).eq('status','issued').order('issue_date',{ascending:false});
+  if(cert.error)throw cert.error;
+  if(cert.data?.length){html+='<div class="item"><h3>Certificados</h3>'+await Promise.all(cert.data.map(async c=>{let link='';if(c.file_path){const signed=await sb.storage.from('academy-private').createSignedUrl(c.file_path,900);if(!signed.error)link='<p><a href="'+escapeHTML(signed.data.signedUrl)+'" target="_blank" rel="noopener noreferrer">Ver certificado</a></p>';}return '<p><b>'+escapeHTML(c.recipient_name)+'</b><br><span class="sub">Código: '+escapeHTML(c.certificate_code)+' · '+escapeHTML(c.issue_date)+' · '+escapeHTML(c.certificate_type)+'</span></p>'+link;})).then(x=>x.join(''))+'</div>';}
+  content.innerHTML=html;
+ }catch(e){console.error('Biblioteca Academia:',e);content.textContent='Não foi possível abrir este conteúdo: '+(e.message||'Erro de ligação.');}
+}
+async function markAcademyLessonComplete(lessonId){
+ const {error}=await sb.from('academy_lesson_progress').upsert({user_id:currentUser.id,lesson_id:lessonId,completed:true,last_position_seconds:0,updated_at:new Date().toISOString()},{onConflict:'user_id,lesson_id'});
+ if(error){alert('Não foi possível guardar o progresso: '+error.message);return;}alert('Aula marcada como concluída.');
+}
+
 async function loadProfile(){
   if(!currentUser)return;
   try{
