@@ -145,3 +145,13 @@ Estratégia provisória: não activar compras digitais na versão Play até esta
 6. Criar/verificar a conta Play Console pessoal e preparar a ficha da loja.
 7. Organizar 12 testadores reais para o teste fechado de 14 dias, quando a conta e a versão estiverem prontas.
 8. Executar testes exigidos pela Play Console e submeter para revisão.
+
+
+## Actualização de 05-12-2026
+
+- Arte original 1536 × 1536 recebida e convertida em PNG 192 × 192 e 512 × 512.
+- Pacote ZIP com PNGs e manifesto proposto criado fora do repositório para transferência do proprietário.
+- Workflow manual `.github/workflows/android-twa-build.yml` revisto para executar Bubblewrap a partir da pasta `android` e usar o `twa-manifest.json` presente nessa pasta.
+- A compilação ainda não pode ser executada: falta gerar/rever `android/twa-manifest.json` e configurar os quatro segredos de assinatura.
+- Os PNGs oficiais ainda não estão no repositório; o manifesto de produção não foi apontado para ficheiros inexistentes.
+- Digital Asset Links permanece bloqueado até existir o certificado SHA-256 real. Não foi criado fingerprint fictício.
