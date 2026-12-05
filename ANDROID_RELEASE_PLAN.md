@@ -57,7 +57,18 @@ Atenção à privacidade: a Google informa que, em contas pessoais, o nome legal
 
 A conta pessoal nova fica sujeita a teste fechado com pelo menos 12 testadores inscritos continuamente durante 14 dias antes de pedir acesso à produção. O proprietário deve organizar testadores reais e recolher feedback; não comprar inscrições nem simular actividade.
 
-## 6. TWA / assinatura — por fazer
+## 6. Verificação técnica da publicação web — 05-12-2026
+
+Verificação externa da produção Cloudflare:
+- A raiz da aplicação responde e apresenta o ecrã de autenticação.
+- /manifest.webmanifest está acessível e declara IMPORTA ANGOLA, pt-AO, modo standalone e orientação portrait.
+- O manifesto publicado ainda referencia apenas ícones SVG provisórios (192 e 512). Preparar PNGs raster adequados para a embalagem Android quando a arte original for recebida.
+- /.well-known/assetlinks.json ainda não está configurado: o pedido está a receber a página HTML da aplicação (fallback SPA), não um JSON Digital Asset Links. Não criar um ficheiro fictício nem publicar fingerprints inventados.
+- O manifesto na raiz do repositório difere do manifesto em public/; o Worker serve os recursos de public/. Manter esta distinção em futuras alterações para não editar o ficheiro errado.
+
+Conclusão: PWA publicada, mas a associação Android ainda não está verificada. Não existe AAB assinado nem pacote pronto para Play Store.
+
+## 7. TWA / assinatura — por fazer
 
 - Gerar projecto TWA com Bubblewrap usando o manifesto publicado e package name confirmado.
 - Configurar target SDK 36 ou superior.
@@ -69,7 +80,7 @@ A conta pessoal nova fica sujeita a teste fechado com pelo menos 12 testadores i
 - Testar em Android real: login, navegação, links externos, uploads de comprovativos, botão voltar, sessão, permissões e rede.
 - Confirmar TWA verificada; sem Digital Asset Links válidos, pode abrir como Custom Tab com interface do navegador.
 
-## 7. Privacidade e eliminação de conta
+## 8. Privacidade e eliminação de conta
 
 Página publicada: https://importa-angola1.aj6169905.workers.dev/delete-account
 
@@ -82,7 +93,7 @@ A página explica como iniciar um pedido por e-mail e declara que a abertura da 
 
 Não inventar prazos de retenção, entidades legais, partilha de dados ou garantias que ainda não foram confirmadas.
 
-## 8. Funcionalidades e pagamentos — validação antes da produção
+## 9. Funcionalidades e pagamentos — validação antes da produção
 
 A interface actual inclui autenticação, perfil, IMPORTA AI, calculadora, fornecedores, Premium, pedidos de pagamento, Academia, biblioteca, certificados e histórico. A presença de um ecrã não prova que o fluxo esteja operacional ou pronto para utilizadores públicos.
 
@@ -94,7 +105,7 @@ Antes de produção:
 - Confirmar acesso administrativo e suporte.
 - Testar eliminação efectiva dos dados de um utilizador de teste.
 
-## 9. Google Play — requisitos e dependências
+## 10. Google Play — requisitos e dependências
 
 - Conta Play Console pessoal verificada e taxa de registo aplicável.
 - Ficha da loja: descrição, categoria, contacto, screenshots, ícone e classificação de conteúdo.
@@ -108,14 +119,14 @@ Antes de activar compras digitais na versão Play, confirmar a disponibilidade e
 
 Estratégia provisória: não activar compras digitais na versão Play até esta análise estar concluída.
 
-## 10. Segurança operacional
+## 11. Segurança operacional
 
 - Nunca colocar chaves Supabase service-role, chaves de IA ou chaves privadas de assinatura no frontend ou no repositório.
 - Nunca publicar keystore, passwords ou AAB assinado no repositório público.
 - Não activar pagamentos reais sem confirmar beneficiário, instruções, comprovativos e reconciliação.
 - Não declarar a aplicação invulnerável; realizar testes de segurança e de ponta a ponta antes da produção.
 
-## 11. Próximos passos
+## 12. Próximos passos
 
 1. Receber a imagem original do ícone.
 2. Escolher o nome público do programador e ponderar a exposição de dados pessoais.
