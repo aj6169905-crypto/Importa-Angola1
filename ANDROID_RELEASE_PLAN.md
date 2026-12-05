@@ -70,12 +70,22 @@ Conclusão: PWA publicada, mas a associação Android ainda não está verificad
 
 ## 7. TWA / assinatura — preparação documentada; build ainda por fazer
 
-Guia técnico criado em `ANDROID_TWA_SETUP.md`, com valores confirmados, sequência Bubblewrap, requisitos de assinatura, Digital Asset Links e critérios de aceitação. Nenhum keystore foi criado ou guardado no repositório.
+Guia técnico criado em `ANDROID_TWA_SETUP.md`, com valores confirmados, sequência Bubblewrap, requisitos de assinatura, Digital Asset Links e critérios de aceitação.
 
+Workflow remoto criado em `.github/workflows/android-twa-build.yml`:
+- Disparo exclusivamente manual pelo GitHub Actions.
+- Não publica na Play Store nem faz deploy da PWA.
+- Exige `android/twa-manifest.json` e quatro segredos Actions: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` e `ANDROID_KEY_PASSWORD`.
+- O keystore é restaurado apenas no runner temporário e removido no fim do trabalho.
+- O AAB, quando produzido, é guardado como artefacto temporário por 7 dias.
+- O workflow ainda não foi executado: o projecto TWA, o ícone final e a chave de assinatura ainda não existem.
+
+Próximas acções técnicas:
 - Gerar projecto TWA com Bubblewrap usando o manifesto publicado e package name confirmado.
 - Configurar target SDK 36 ou superior.
 - Gerar a chave de assinatura Android num ambiente seguro; não guardar keystore ou passwords no repositório.
 - Guardar cópia de segurança offline da chave.
+- Configurar os segredos privados no GitHub Actions.
 - Obter fingerprint SHA-256 do certificado de assinatura.
 - Publicar Digital Asset Links em /.well-known/assetlinks.json com package name e fingerprint exactos.
 - Construir AAB assinado.
