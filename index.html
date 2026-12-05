@@ -122,6 +122,7 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
     </div>
     <div class="card"><div class="title">📚 A minha biblioteca e inscrições</div><div id="academyMyOrders">A carregar...</div></div>
     <div id="academyLibrary" class="card hidden"><div class="title">Biblioteca de aprendizagem</div><div id="academyLibraryContent"></div></div>
+    <div class="card"><div class="title">🔎 Validar certificado da Academia</div><p class="sub">Introduz o código impresso no certificado para confirmar a sua autenticidade.</p><label for="academyPublicCertCode">Código do certificado</label><input id="academyPublicCertCode" placeholder="AZB-2026-XXXXXXXXXX" maxlength="40"><button class="soft" onclick="verifyAcademyCertificate()">Validar código</button><div id="academyPublicCertResult" class="sub" aria-live="polite"></div></div>
   </section>
   <section id="historyPage" class="hidden"><button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">📚 Histórico de cálculos</div><div id="historyList" class="card">A carregar histórico...</div></section>
   <section id="profilePage" class="hidden">
@@ -460,6 +461,19 @@ async function markAcademyLessonComplete(lessonId){
  const {data:module,error:moduleError}=await sb.from('academy_course_modules').select('product_id').eq('id',lesson.module_id).single();
  if(moduleError){alert('A aula foi marcada, mas não foi possível actualizar a página: '+moduleError.message);return;}
  await openAcademyLibrary(module.product_id);
+}
+
+
+async function verifyAcademyCertificate(){
+ const code=document.getElementById('academyPublicCertCode').value.trim(),result=document.getElementById('academyPublicCertResult');
+ if(!code){result.textContent='Introduz o código do certificado.';return;}
+ result.textContent='A verificar...';
+ try{
+  const {data,error}=await sb.rpc('academy_verify_certificate',{p_code:code});
+  if(error)throw error;
+  if(!data?.length){result.textContent='Certificado não encontrado, revogado ou código inválido.';return;}
+  const c=data[0];result.innerHTML='<b>✓ Certificado válido</b><br>Formando: '+escapeHTML(c.recipient_name)+'<br>Formação: '+escapeHTML(c.product_title)+'<br>Data de emissão: '+escapeHTML(c.issue_date)+'<br>Modalidade: '+escapeHTML(c.certificate_type)+'<br>Código: '+escapeHTML(c.certificate_code);
+ }catch(e){result.textContent='Não foi possível validar: '+(e.message||'erro de ligação.');}
 }
 
 async function loadProfile(){
