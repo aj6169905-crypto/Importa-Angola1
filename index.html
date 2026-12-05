@@ -426,6 +426,12 @@ async function openAcademyLibrary(productId){
   }else if(product.product_type==='online_course'){
    const modules=await sb.from('academy_course_modules').select('id,title,description,sort_order,academy_course_lessons(id,title,description,lesson_type,video_url,content_text,file_path,duration_seconds,sort_order,is_published)').eq('product_id',productId).order('sort_order');
    if(modules.error)throw modules.error;
+   const {data:progressRows,error:progressError}=await sb.from('academy_lesson_progress').select('lesson_id,completed').eq('user_id',currentUser.id);
+   if(progressError)throw progressError;
+   const completedLessons=new Set((progressRows||[]).filter(x=>x.completed).map(x=>x.lesson_id));
+   const allPublished=(modules.data||[]).flatMap(m=>(m.academy_course_lessons||[]).filter(x=>x.is_published));
+   const completedCount=allPublished.filter(x=>completedLessons.has(x.id)).length;
+   html+='<div class="item"><b>Progresso do curso: '+completedCount+' de '+allPublished.length+' aulas concluídas</b><p class="sub">'+(allPublished.length&&completedCount===allPublished.length?'Concluíste todas as aulas publicadas. A Academia já pode validar a tua conclusão.':'Continua a estudar e marca cada aula quando terminares.')+'</p></div>';
    if(!modules.data?.length)html+='<p class="sub">As aulas deste curso ainda estão a ser preparadas.</p>';
    for(const m of modules.data){
     html+='<div class="item"><h3>'+escapeHTML(m.title)+'</h3>'+(m.description?'<p>'+escapeHTML(m.description)+'</p>':'');
@@ -435,7 +441,7 @@ async function openAcademyLibrary(productId){
      if(l.file_path){const signed=await sb.storage.from('academy-private').createSignedUrl(l.file_path,900);if(signed.error)throw signed.error;html+='<p><a href="'+escapeHTML(signed.data.signedUrl)+'" target="_blank" rel="noopener noreferrer">Abrir material da aula</a></p>';}
      if(l.lesson_type==='video'&&l.file_path){const signed=await sb.storage.from('academy-private').createSignedUrl(l.file_path,900);if(signed.error)throw signed.error;html+='<video controls playsinline preload="metadata" style="width:100%;border-radius:10px" data-lesson="'+escapeHTML(l.id)+'"><source src="'+escapeHTML(signed.data.signedUrl)+'"></video>';}
      if(l.lesson_type==='video'&&!l.file_path&&l.video_url)html+='<p class="sub">O vídeo desta aula ainda não está configurado num ficheiro privado.</p>';
-     html+='<button class="soft" onclick="markAcademyLessonComplete(\\''+l.id+'\\')">Marcar como concluída</button></div>';
+     html+=(completedLessons.has(l.id)?'<p class="sub">✓ Aula concluída</p>':'<button class="soft" onclick="markAcademyLessonComplete(\\''+l.id+'\\')">Marcar como concluída</button>')+'</div>';
     }
     html+='</div>';
    }
@@ -448,7 +454,7 @@ async function openAcademyLibrary(productId){
 }
 async function markAcademyLessonComplete(lessonId){
  const {error}=await sb.from('academy_lesson_progress').upsert({user_id:currentUser.id,lesson_id:lessonId,completed:true,last_position_seconds:0,updated_at:new Date().toISOString()},{onConflict:'user_id,lesson_id'});
- if(error){alert('Não foi possível guardar o progresso: '+error.message);return;}alert('Aula marcada como concluída.');
+ if(error){alert('Não foi possível guardar o progresso: '+error.message);return;}await openAcademyLibrary((await sb.from('academy_course_modules').select('product_id').eq('id',(await sb.from('academy_course_lessons').select('module_id').eq('id',lessonId).single()).data?.module_id).single()).data?.product_id);
 }
 
 async function loadProfile(){
