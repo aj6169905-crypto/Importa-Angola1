@@ -453,8 +453,13 @@ async function openAcademyLibrary(productId){
  }catch(e){console.error('Biblioteca Academia:',e);content.textContent='Não foi possível abrir este conteúdo: '+(e.message||'Erro de ligação.');}
 }
 async function markAcademyLessonComplete(lessonId){
- const {error}=await sb.from('academy_lesson_progress').upsert({user_id:currentUser.id,lesson_id:lessonId,completed:true,last_position_seconds:0,updated_at:new Date().toISOString()},{onConflict:'user_id,lesson_id'});
- if(error){alert('Não foi possível guardar o progresso: '+error.message);return;}await openAcademyLibrary((await sb.from('academy_course_modules').select('product_id').eq('id',(await sb.from('academy_course_lessons').select('module_id').eq('id',lessonId).single()).data?.module_id).single()).data?.product_id);
+ const {error:saveError}=await sb.from('academy_lesson_progress').upsert({user_id:currentUser.id,lesson_id:lessonId,completed:true,last_position_seconds:0,updated_at:new Date().toISOString()},{onConflict:'user_id,lesson_id'});
+ if(saveError){alert('Não foi possível guardar o progresso: '+saveError.message);return;}
+ const {data:lesson,error:lessonError}=await sb.from('academy_course_lessons').select('module_id').eq('id',lessonId).single();
+ if(lessonError){alert('A aula foi marcada, mas não foi possível actualizar a página: '+lessonError.message);return;}
+ const {data:module,error:moduleError}=await sb.from('academy_course_modules').select('product_id').eq('id',lesson.module_id).single();
+ if(moduleError){alert('A aula foi marcada, mas não foi possível actualizar a página: '+moduleError.message);return;}
+ await openAcademyLibrary(module.product_id);
 }
 
 async function loadProfile(){
