@@ -65,6 +65,7 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
     <button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">🤖 IMPORTA AI</div>
     <p class="sub">Assistente para importação, fornecedores, logística e negócios em Angola.</p>
     <div id="quotaMsg" class="notice">Tens até 10 consultas gratuitas por dia.</div>
+    <div id="quotaCounter" class="notice" aria-live="polite">A carregar o teu saldo de consultas...</div>
     <label for="aiQuestion">Escreve a tua pergunta</label><textarea id="aiQuestion" rows="4" placeholder="Ex.: Como importar produtos da China para Angola?"></textarea>
     <button id="aiBtn" class="dark" onclick="askAI()">Enviar pergunta</button>
     <div id="aiAnswer" class="card hidden"><div class="title">Resposta do IMPORTA AI</div><div id="aiAnswerText" class="answer"></div></div>
@@ -165,6 +166,7 @@ function setSession(user){
   document.getElementById('userEmail').textContent=currentUser.email||'';
   document.getElementById('profileEmail').textContent='Conta: '+(currentUser.email||'');
   if(activeUserId!==currentUser.id){activeUserId=currentUser.id;showPage('homePage');loadProfile();}
+  refreshAiQuota();
 }
 function showPage(page){
   if(!currentUser)return;
@@ -216,6 +218,17 @@ async function signOut(){
   if(error){alert('Erro ao sair: '+error.message);return;}
   setSession(null);showMessage('authMsg','Sessão terminada.');
 }
+async function refreshAiQuota(){
+  const box=document.getElementById('quotaCounter');
+  if(!box||!sb||!currentUser){if(box)box.textContent='Inicia sessão para consultar o teu saldo.';return;}
+  try{
+    const {data,error}=await sb.rpc('get_ai_quota_status');
+    if(error)throw error;
+    if(data?.is_premium){box.textContent='Plano Premium activo — consultas sem limite diário gratuito.';return;}
+    const used=Math.max(0,Number(data?.used)||0),remaining=Math.max(0,Number(data?.remaining)??(10-used));
+    box.textContent='Consumiste '+used+' '+(used===1?'consulta':'consultas')+'. Restam '+remaining+' das tuas 10 consultas gratuitas de hoje.';
+  }catch(error){console.error('Quota IMPORTA AI:',error);box.textContent='Não foi possível actualizar o contador de consultas.';}
+}
 async function askAI(){
   const question=document.getElementById('aiQuestion').value.trim(),btn=document.getElementById('aiBtn');
   const answerBox=document.getElementById('aiAnswer'),answerText=document.getElementById('aiAnswerText');
@@ -229,13 +242,13 @@ async function askAI(){
       let detail=error.message||'Erro ao contactar a função.';
       const status=error.context?.status;
       try{if(error.context&&typeof error.context.clone==='function'){const body=await error.context.clone().json();detail=body.error||body.message||detail;}}catch(_){}
-      if(status===429){showMessage('quotaMsg','Atingiste o limite de 10 consultas gratuitas de hoje. Consulta as opções Premium.');return;}
+      if(status===429){await refreshAiQuota();showMessage('quotaMsg','Atingiste o limite de 10 consultas gratuitas de hoje ou o limite temporário de pedidos. Consulta as opções Premium ou aguarda um minuto.');return;}
       if(status===401){showMessage('quotaMsg','A tua sessão expirou. Sai da conta e entra novamente.');return;}
       showMessage('quotaMsg','Não foi possível obter resposta: '+detail);return;
     }
     const answer=data?.answer||data?.response||data?.reply;
     if(!answer){showMessage('quotaMsg','O servidor respondeu, mas não enviou uma resposta válida.');return;}
-    answerText.textContent=answer;answerBox.classList.remove('hidden');showMessage('quotaMsg','Resposta recebida com sucesso.',true);
+    answerText.textContent=answer;answerBox.classList.remove('hidden');await refreshAiQuota();showMessage('quotaMsg','Resposta recebida com sucesso.',true);
   }catch(error){console.error('IMPORTA AI:',error);showMessage('quotaMsg','Falha de ligação ao IMPORTA AI. Verifica a internet e tenta novamente.');}
   finally{btn.disabled=false;btn.textContent='Enviar pergunta';}
 }
