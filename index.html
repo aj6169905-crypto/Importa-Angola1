@@ -244,12 +244,12 @@ async function askAI(){
       try{if(error.context&&typeof error.context.clone==='function'){const body=await error.context.clone().json();detail=body.error||body.message||detail;}}catch(_){}
       if(status===429){await refreshAiQuota();showMessage('quotaMsg','Atingiste o limite de 10 consultas gratuitas de hoje ou o limite temporário de pedidos. Consulta as opções Premium ou aguarda um minuto.');return;}
       if(status===401){showMessage('quotaMsg','A tua sessão expirou. Sai da conta e entra novamente.');return;}
-      showMessage('quotaMsg','Não foi possível obter resposta: '+detail);return;
+      await refreshAiQuota();showMessage('quotaMsg','Não foi possível obter resposta: '+detail);return;
     }
     const answer=data?.answer||data?.response||data?.reply;
     if(!answer){showMessage('quotaMsg','O servidor respondeu, mas não enviou uma resposta válida.');return;}
     answerText.textContent=answer;answerBox.classList.remove('hidden');await refreshAiQuota();showMessage('quotaMsg','Resposta recebida com sucesso.',true);
-  }catch(error){console.error('IMPORTA AI:',error);showMessage('quotaMsg','Falha de ligação ao IMPORTA AI. Verifica a internet e tenta novamente.');}
+  }catch(error){console.error('IMPORTA AI:',error);await refreshAiQuota();showMessage('quotaMsg','Falha de ligação ao IMPORTA AI. Verifica a internet e tenta novamente.');}
   finally{btn.disabled=false;btn.textContent='Enviar pergunta';}
 }
 async function calculate(){
