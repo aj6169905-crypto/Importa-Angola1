@@ -29,8 +29,8 @@ Não declarar automaticamente a arte original como `maskable`: uma máscara circ
 - [ ] PNGs oficiais adicionados a `public/icons/` e servidos em produção.
 - [x] Declaração `maskable` removida dos SVG provisórios no manifesto do repositório; a produção ainda precisa de confirmação.
 - [ ] Projecto TWA gerado a partir do manifesto publicado.
-- [ ] Chave de assinatura criada e cópia de segurança guardada pelo proprietário.
-- [ ] Segredos de assinatura configurados no GitHub Actions.
+- [ ] Chave de assinatura criada pelo proprietário em ambiente privado e cópia de segurança verificada.
+- [ ] Segredos de assinatura configurados pelo proprietário no GitHub Actions.
 - [ ] Certificado SHA-256 de assinatura confirmado.
 - [ ] Digital Asset Links publicado e validado.
 - [ ] AAB construído e instalado/testado em Android real.
@@ -53,7 +53,7 @@ Segredos necessários em **GitHub → Settings → Secrets and variables → Act
 - `ANDROID_KEY_ALIAS`: alias da chave.
 - `ANDROID_KEY_PASSWORD`: password da chave.
 
-Não inserir estes valores em ficheiros, mensagens, issues, código, commits ou variáveis públicas. O workflow ainda não pode ser executado com sucesso enquanto o projecto TWA e os segredos não existirem.
+Não inserir estes valores em ficheiros, mensagens, issues, código, commits ou variáveis públicas. O proprietário escolheu GitHub Actions Secrets para a compilação e uma cópia de segurança privada sob seu controlo. O assistente não tem acesso à gestão de GitHub Actions Secrets nem pode ler ou gravar os valores secretos através da integração GitHub disponível. O proprietário terá de os criar manualmente na interface do GitHub. O workflow ainda não pode ser executado com sucesso enquanto o projecto TWA e os segredos não existirem.
 
 ## Procedimento técnico
 
@@ -87,3 +87,43 @@ A preparação só pode ser marcada como concluída quando:
 - Asset Links responde com JSON válido, sem redirect, e a verificação Android passa.
 - A TWA abre em ecrã inteiro e lida correctamente com falha de rede.
 - Testes reais cobrem login, sessão, botão voltar, navegação, uploads e ligações externas.
+
+
+## Plano seguro de criação da chave e configuração dos segredos (escolha confirmada)
+
+O proprietário escolheu: guardar os segredos de compilação em GitHub Actions Secrets e conservar uma cópia privada do keystore.
+
+### Criação no dispositivo do proprietário
+
+A chave deve ser criada num ambiente local sob controlo do proprietário (por exemplo, Termux com OpenJDK instalado), nunca num repositório público. Exemplo de comando interactivo:
+
+```bash
+keytool -genkeypair -v -keystore importa-angola-upload-key.jks -alias importa-angola-upload -keyalg RSA -keysize 2048 -validity 10000
+```
+
+O `keytool` pede as passwords e os dados do certificado de forma interactiva. Usar passwords fortes e únicas, não as escrever no comando, não as enviar ao assistente e não as guardar no histórico do terminal. O nome/organização do certificado deve identificar o proprietário/negócio de forma verdadeira. A chave criada deve ser preservada em duas cópias privadas e seguras, e a cópia deve ser testada antes de qualquer publicação. Não apagar a cópia original.
+
+### Preparar o valor Base64 sem partilhar o keystore
+
+No Termux, na pasta privada que contém o ficheiro, executar:
+
+```bash
+base64 -w 0 importa-angola-upload-key.jks
+```
+
+Copiar o resultado directamente para o formulário de criação do segredo no GitHub. Não o colar no chat, numa issue, num ficheiro do repositório ou numa aplicação de notas pública. Se a versão de base64 do Termux não aceitar `-w 0`, usar `base64 importa-angola-upload-key.jks | tr -d '\\n'`.
+
+### Configurar os quatro GitHub Actions Secrets
+
+Abrir o repositório → Settings → Secrets and variables → Actions → New repository secret. Criar os nomes exactos:
+
+- `ANDROID_KEYSTORE_BASE64`: saída Base64 do keystore.
+- `ANDROID_KEYSTORE_PASSWORD`: password definida para o keystore.
+- `ANDROID_KEY_ALIAS`: `importa-angola-upload` (ou o alias exacto escolhido).
+- `ANDROID_KEY_PASSWORD`: password definida para a chave.
+
+Inserir cada valor directamente no campo Secret e guardar. O GitHub não volta a mostrar o valor depois de gravado. Não criar estes valores em Variables; usar Secrets. Instruções oficiais: https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets
+
+### Limite de execução actual
+
+A integração GitHub ligada nesta conversa permite gerir ficheiros e workflows, mas não disponibiliza uma acção para criar/ler repository secrets. Por segurança, o assistente não vai pedir os valores nem afirmar que os configurou. Depois de o proprietário criar os quatro segredos e o projecto `android/twa-manifest.json` existir, o workflow manual poderá ser executado no separador Actions.
