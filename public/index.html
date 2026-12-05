@@ -419,10 +419,10 @@ async function submitAcademyOrder(){
  if(academySelected.product_type==='in_person'&&!cohort){msg.textContent='Selecciona uma turma aberta.';return;}
  if(!payer||!reference||!file){msg.textContent='Preenche o nome, a referência e anexa o comprovativo.';return;}
  if(file.size>5*1024*1024||!['image/jpeg','image/png','application/pdf'].includes(file.type)){msg.textContent='O comprovativo deve ser JPG, PNG ou PDF até 5 MB.';return;}
- btn.disabled=true;btn.textContent='A enviar...';let uploaded=null;
+ btn.disabled=true;btn.textContent='A enviar...';let uploaded=null,orderId=null;
  try{
   const order={user_id:currentUser.id,product_id:academySelected.id,cohort_id:academySelected.product_type==='in_person'?cohort:null,amount_kz:Number(academySelected.price_kz),status:'pending'};
-  const created=await sb.from('academy_orders').insert(order).select('id').single();if(created.error)throw created.error;
+  const created=await sb.from('academy_orders').insert(order).select('id').single();if(created.error)throw created.error;orderId=created.data.id;
   const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-70);
   uploaded=currentUser.id+'/academy-proofs/'+created.data.id+'/'+crypto.randomUUID()+'-'+safe;
   const up=await sb.storage.from('academy-private').upload(uploaded,file,{upsert:false,contentType:file.type});if(up.error)throw up.error;
@@ -431,7 +431,7 @@ async function submitAcademyOrder(){
   msg.textContent='Pedido enviado. A equipa da Academia irá verificar o pagamento. O acesso será concedido após aprovação.';
   ['academyPayerName','academyPayerPhone','academyPaymentReference','academyPaymentProof','academyPaymentNote'].forEach(id=>document.getElementById(id).value='');
   await loadAcademyMyOrders();
- }catch(e){console.error('Compra Academia:',e);msg.textContent='Não foi possível enviar: '+(e.message||'Erro desconhecido')+'.';if(uploaded){try{await sb.storage.from('academy-private').remove([uploaded]);}catch(_){}}}
+ }catch(e){console.error('Compra Academia:',e);msg.textContent='Não foi possível enviar: '+(e.message||'Erro desconhecido')+'.';if(uploaded){try{await sb.storage.from('academy-private').remove([uploaded]);}catch(_){}}if(orderId){try{const {error:cancelError}=await sb.rpc('cancel_my_academy_order',{p_order_id:orderId});if(cancelError)console.error('Cancelar encomenda incompleta:',cancelError);}catch(cancelError){console.error('Cancelar encomenda incompleta:',cancelError);}}}
  finally{btn.disabled=false;btn.textContent='Enviar pedido para validação';}
 }
 async function loadAcademyMyOrders(){
