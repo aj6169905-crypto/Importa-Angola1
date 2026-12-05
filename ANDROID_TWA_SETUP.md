@@ -15,7 +15,7 @@ Este documento prepara a geração da aplicação Android oficial a partir da PW
 
 ## Identidade gráfica oficial e estado do ficheiro
 
-O proprietário indicou ter enviado a arte original quadrada do IMPORTA ANGOLA. Contudo, os ficheiros PNG correspondentes não estão actualmente disponíveis no repositório nem no ambiente de trabalho desta sessão; por isso, a conversão e os tamanhos anteriormente mencionados não puderam ser verificados. O repositório continua a conter apenas os SVG provisórios.
+A arte original quadrada de 1536 × 1536 px foi recebida nesta sessão. Foram efectivamente gerados PNGs de 192 × 192 (22.848 bytes) e 512 × 512 (100.066 bytes), preservando o enquadramento integral e sem declarar `maskable`. O pacote ZIP com os dois PNGs e um manifesto PWA actualizado foi criado para transferência. Os ficheiros binários ainda não foram carregados para o repositório GitHub; por isso, o manifesto de produção continua a apontar para os SVG provisórios.
 
 Não declarar automaticamente a arte original como `maskable`: uma máscara circular/adaptativa pode cortar partes importantes. A versão maskable, se necessária, deverá ser criada separadamente com zona segura e validada visualmente. Não alterar o manifesto para apontar para ficheiros que ainda não existem.
 
@@ -25,9 +25,9 @@ Não declarar automaticamente a arte original como `maskable`: uma máscara circ
 - [x] Package name confirmado pelo proprietário.
 - [x] Nome público do programador confirmado.
 - [x] Workflow de compilação Android remota criado (execução manual, sem publicação automática).
-- [ ] Arte original disponível como ficheiro binário verificável e convertida para PNG 192 e 512.
+- [x] Arte original recebida e convertida para PNG 192 e 512.
 - [ ] PNGs oficiais adicionados a `public/icons/` e servidos em produção.
-- [x] Declaração `maskable` removida dos SVG provisórios; manifesto publicado a ser verificado.
+- [x] Declaração `maskable` removida dos SVG provisórios no manifesto do repositório; a produção ainda precisa de confirmação.
 - [ ] Projecto TWA gerado a partir do manifesto publicado.
 - [ ] Chave de assinatura criada e cópia de segurança guardada pelo proprietário.
 - [ ] Segredos de assinatura configurados no GitHub Actions.
@@ -38,7 +38,7 @@ Não declarar automaticamente a arte original como `maskable`: uma máscara circ
 
 ## Compilação remota preparada
 
-Foi criado o workflow manual `.github/workflows/android-twa-build.yml`.
+Foi criado o workflow manual `.github/workflows/android-twa-build.yml`. O comando de build foi ajustado para usar a pasta de trabalho `android` como local do `twa-manifest.json`, conforme a CLI Bubblewrap.
 
 - Só é iniciado manualmente no separador **Actions** do GitHub.
 - Não faz deploy, não publica na Play Store e não altera a PWA.
