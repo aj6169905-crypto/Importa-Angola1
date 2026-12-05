@@ -78,7 +78,22 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
   <section id="supPage" class="hidden"><button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">🌍 Fornecedores</div><div id="supplierList" class="card">A carregar fornecedores...</div></section>
   <section id="premiumPage" class="hidden">
     <button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">⭐ IMPORTA ANGOLA PREMIUM</div>
-    <div class="card"><p>O Premium foi pensado para oferecer ferramentas e vantagens adicionais aos empreendedores.</p><ul><li>Funcionalidades exclusivas;</li><li>Mais ferramentas para os teus negócios;</li><li>Possibilidade de acesso ampliado ao assistente inteligente.</li></ul><div class="notice">A integração de pagamentos Premium ainda não está activa. Não efectues pagamentos por esta página.</div></div>
+    <div id="premiumStatus" class="card">A verificar a tua assinatura...</div>
+    <div id="premiumPlanCard" class="card">A carregar plano disponível...</div>
+    <div id="premiumPaymentForm" class="card hidden">
+      <div class="title">Solicitar adesão</div>
+      <label for="premiumMethod">Método de pagamento</label>
+      <select id="premiumMethod"><option value="bank_transfer">Transferência bancária</option><option value="multicaixa_express">Multicaixa Express</option></select>
+      <div id="premiumInstructions" class="notice">A carregar instruções de pagamento...</div>
+      <label for="premiumPayerName">Nome de quem efectuou o pagamento</label><input id="premiumPayerName" maxlength="140" placeholder="Nome completo">
+      <label for="premiumPayerPhone">Telefone utilizado (opcional)</label><input id="premiumPayerPhone" type="tel" maxlength="40" placeholder="9XXXXXXXX">
+      <label for="premiumReference">Referência / identificação da operação</label><input id="premiumReference" maxlength="120" placeholder="Número ou referência da transacção">
+      <label for="premiumProof">Comprovativo (JPG, PNG ou PDF, até 5 MB)</label><input id="premiumProof" type="file" accept="image/jpeg,image/png,application/pdf">
+      <label for="premiumNote">Observação (opcional)</label><textarea id="premiumNote" rows="2" maxlength="500" placeholder="Informações adicionais sobre o pagamento"></textarea>
+      <button id="premiumSubmit" class="dark" onclick="submitPremiumPayment()">Enviar pedido para validação</button>
+      <p id="premiumFormMsg" class="sub" aria-live="polite"></p>
+    </div>
+    <div class="card"><div class="title">Os teus pedidos</div><div id="premiumRequests">A carregar...</div></div>
   </section>
   <section id="historyPage" class="hidden"><button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">📚 Histórico de cálculos</div><div id="historyList" class="card">A carregar histórico...</div></section>
   <section id="profilePage" class="hidden">
@@ -125,6 +140,7 @@ function showPage(page){
   document.querySelectorAll('.nav button').forEach(btn=>btn.classList.toggle('active',btn.dataset.page===page));
   if(page==='supPage')loadSuppliers();
   if(page==='historyPage')loadHistory();
+  if(page==='premiumPage')loadPremium();
 }
 async function signIn(){
   if(!sb||busyAuth)return;
@@ -221,6 +237,70 @@ async function loadHistory(){
     if(!data||data.length===0){box.textContent='Ainda não tens cálculos guardados.';return;}
     box.innerHTML=data.map(item=>'<div class="item"><strong>'+formatKz(item.total_cost)+'</strong><p class="sub">Produtos: '+formatKz(item.goods_cost)+' • Frete: '+formatKz(item.freight_cost)+' • Outros: '+formatKz(item.other_cost)+'</p><p>Lucro estimado: '+formatKz(item.estimated_profit)+'<br>Preço sugerido: '+formatKz(item.suggested_price)+'</p><p class="sub">'+new Date(item.created_at).toLocaleString('pt-AO')+'</p></div>').join('');
   }catch(error){console.error('Histórico:',error);box.textContent='Não foi possível carregar o histórico: '+(error.message||'Erro de ligação.');}
+}
+let premiumPlans=[],premiumSettings=null;
+function premiumSetText(id,text,ok=false){const el=document.getElementById(id);if(el){el.textContent=text;el.className=ok?'notice success':'notice';}}
+function renderPremiumInstructions(){
+  const method=document.getElementById('premiumMethod')?.value;
+  const box=document.getElementById('premiumInstructions');if(!box)return;
+  if(!premiumSettings){box.textContent='Os dados de pagamento ainda não foram configurados pela administração.';return;}
+  if(method==='bank_transfer'){
+    const parts=[premiumSettings.bank_name?'Banco: '+premiumSettings.bank_name:'',premiumSettings.account_name?'Titular: '+premiumSettings.account_name:'',premiumSettings.iban?'IBAN: '+premiumSettings.iban:''].filter(Boolean);
+    box.textContent=(parts.join(' | ')||'Dados bancários ainda não configurados.')+(premiumSettings.payment_instructions?'\n'+premiumSettings.payment_instructions:'');
+  }else{
+    box.textContent=(premiumSettings.multicaixa_phone?'Multicaixa Express: '+premiumSettings.multicaixa_phone:'Número Multicaixa Express ainda não configurado.')+(premiumSettings.payment_instructions?'\n'+premiumSettings.payment_instructions:'');
+  }
+}
+document.getElementById('premiumMethod')?.addEventListener('change',renderPremiumInstructions);
+async function loadPremium(){
+  const status=document.getElementById('premiumStatus'),planBox=document.getElementById('premiumPlanCard'),form=document.getElementById('premiumPaymentForm'),reqBox=document.getElementById('premiumRequests');
+  status.textContent='A verificar a tua assinatura...';planBox.textContent='A carregar plano disponível...';form.classList.add('hidden');reqBox.textContent='A carregar...';
+  try{
+    const [plansRes,settingsRes,subsRes,requestsRes]=await Promise.all([
+      sb.from('premium_plans').select('id,name,description,duration_days,price_kz').eq('is_active',true).gt('price_kz',0).order('duration_days'),
+      sb.from('premium_payment_settings').select('bank_name,account_name,iban,multicaixa_phone,payment_instructions').eq('id',1).maybeSingle(),
+      sb.from('premium_subscriptions').select('id,starts_at,ends_at,status,premium_plans(name)').eq('user_id',currentUser.id).eq('status','active').gt('ends_at',new Date().toISOString()).order('ends_at',{ascending:false}).limit(1),
+      sb.from('premium_payment_requests').select('id,amount_kz,payment_method,status,transaction_reference,created_at,rejection_reason').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(10)
+    ]);
+    if(plansRes.error)throw plansRes.error;if(settingsRes.error)throw settingsRes.error;if(subsRes.error)throw subsRes.error;if(requestsRes.error)throw requestsRes.error;
+    premiumPlans=plansRes.data||[];premiumSettings=settingsRes.data||null;
+    if(subsRes.data?.length){
+      const sub=subsRes.data[0];status.innerHTML='<b>⭐ Premium activo</b><p>Plano: '+escapeHTML(sub.premium_plans?.name||'Premium')+'</p><p>Válido até: '+escapeHTML(new Date(sub.ends_at).toLocaleString('pt-AO'))+'</p>';
+    }else{status.textContent='Ainda não tens uma assinatura Premium activa.';}
+    if(premiumPlans.length){
+      const plan=premiumPlans[0];
+      planBox.innerHTML='<b>'+escapeHTML(plan.name)+'</b><p>'+escapeHTML(plan.description||'Acesso às vantagens Premium.')+'</p><p><strong>'+formatKz(plan.price_kz)+'</strong> · '+escapeHTML(plan.duration_days)+' dias</p><p class="sub">O acesso só será activado depois da confirmação manual do pagamento.</p>';
+      form.classList.remove('hidden');form.dataset.planId=plan.id;renderPremiumInstructions();
+    }else{
+      planBox.textContent='O plano Premium ainda está a ser preparado. Os preços e os dados de pagamento serão anunciados aqui quando estiverem configurados.';
+    }
+    if(!requestsRes.data?.length){reqBox.textContent='Ainda não enviaste pedidos de pagamento.';}
+    else{reqBox.innerHTML=requestsRes.data.map(x=>'<div class="item"><b>'+formatKz(x.amount_kz)+'</b> · '+(x.payment_method==='bank_transfer'?'Transferência bancária':'Multicaixa Express')+'<p class="sub">Estado: '+(x.status==='pending'?'Em análise':x.status==='approved'?'Aprovado':'Rejeitado')+' · '+escapeHTML(new Date(x.created_at).toLocaleString('pt-AO'))+'</p>'+(x.transaction_reference?'<p>Referência: '+escapeHTML(x.transaction_reference)+'</p>':'')+(x.rejection_reason?'<p class="sub">Motivo: '+escapeHTML(x.rejection_reason)+'</p>':'')+'</div>').join('');}
+  }catch(error){console.error('Premium:',error);status.textContent='Não foi possível carregar os dados Premium: '+(error.message||'Erro de ligação.');planBox.textContent='Tenta novamente mais tarde.';reqBox.textContent='Não foi possível carregar os pedidos.';}
+}
+async function submitPremiumPayment(){
+  const form=document.getElementById('premiumPaymentForm'),btn=document.getElementById('premiumSubmit'),msg=document.getElementById('premiumFormMsg');
+  const file=document.getElementById('premiumProof').files[0],payer=document.getElementById('premiumPayerName').value.trim(),reference=document.getElementById('premiumReference').value.trim();
+  if(!form.dataset.planId){msg.textContent='Não existe um plano disponível.';return;}
+  if(!payer||!reference||!file){msg.textContent='Preenche o nome, a referência da operação e anexa o comprovativo.';return;}
+  if(file.size>5*1024*1024||!['image/jpeg','image/png','application/pdf'].includes(file.type)){msg.textContent='O comprovativo deve ser JPG, PNG ou PDF e não pode ultrapassar 5 MB.';return;}
+  btn.disabled=true;btn.textContent='A enviar...';msg.textContent='A carregar comprovativo e a registar o pedido...';
+  let uploadedPath=null;
+  try{
+    const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-90);
+    uploadedPath=currentUser.id+'/'+crypto.randomUUID()+'-'+safeName;
+    const {error:uploadError}=await sb.storage.from('premium-proofs').upload(uploadedPath,file,{upsert:false,contentType:file.type});
+    if(uploadError)throw uploadError;
+    const payload={user_id:currentUser.id,plan_id:form.dataset.planId,payment_method:document.getElementById('premiumMethod').value,amount_kz:0,payer_name:payer,payer_phone:document.getElementById('premiumPayerPhone').value.trim()||null,transaction_reference:reference,proof_url:uploadedPath,user_note:document.getElementById('premiumNote').value.trim()||null};
+    const {error}=await sb.from('premium_payment_requests').insert(payload);
+    if(error)throw error;
+    msg.textContent='Pedido enviado! O administrador irá verificar o pagamento antes de activar o Premium.';
+    document.getElementById('premiumPayerName').value='';document.getElementById('premiumPayerPhone').value='';document.getElementById('premiumReference').value='';document.getElementById('premiumProof').value='';document.getElementById('premiumNote').value='';
+    await loadPremium();
+  }catch(error){
+    console.error('Pedido Premium:',error);msg.textContent='Não foi possível enviar o pedido: '+(error.message||'Erro desconhecido')+'.';
+    if(uploadedPath){try{await sb.storage.from('premium-proofs').remove([uploadedPath]);}catch(_){}}
+  }finally{btn.disabled=false;btn.textContent='Enviar pedido para validação';}
 }
 async function loadProfile(){
   if(!currentUser)return;
