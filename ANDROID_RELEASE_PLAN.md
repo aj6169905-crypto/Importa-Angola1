@@ -36,7 +36,7 @@ Limitação: offline significa apenas que a estrutura básica pode abrir. Login,
 
 ## 4. Ícone da aplicação
 
-A arte original do logótipo foi recebida e convertida localmente para PNG RGBA em 192 × 192 e 512 × 512, preservando o desenho fornecido. Os PNGs ainda não foram enviados para `public/icons/`, pelo que o manifesto de produção continua a apontar para os SVG provisórios. Não alterar o manifesto para apontar para imagens que ainda não estão publicadas. A arte tem detalhes junto às margens; não a declarar `maskable` sem criar e validar uma versão com zona segura.
+O proprietário indicou ter enviado a arte original do logótipo, mas os PNGs correspondentes não estão disponíveis no repositório nem no ambiente de trabalho desta sessão; a conversão anteriormente mencionada não pôde ser verificada. O manifesto de produção continua a apontar para os SVG provisórios. Não alterar o manifesto para apontar para imagens que ainda não estão publicadas. A arte não deve ser declarada `maskable` sem criar e validar uma versão com zona segura.
 
 ## 5. Conta pessoal Play Console — preparação
 
@@ -59,7 +59,7 @@ A conta pessoal nova fica sujeita a teste fechado com pelo menos 12 testadores i
 Verificação externa da produção Cloudflare:
 - A raiz da aplicação responde e apresenta o ecrã de autenticação.
 - /manifest.webmanifest está acessível e declara IMPORTA ANGOLA, pt-AO, modo standalone e orientação portrait.
-- O manifesto publicado ainda referencia apenas ícones SVG provisórios (192 e 512). A arte original já foi recebida e os PNGs foram preparados localmente; falta adicioná-los ao repositório e actualizar/publicar o manifesto.
+- O manifesto publicado referencia apenas os ícones SVG provisórios (192 e 512). A arte original foi indicada como enviada, mas os PNGs correspondentes não estão disponíveis no repositório nem no ambiente desta sessão; falta obter os ficheiros verificáveis, adicioná-los e actualizar/publicar o manifesto.
 - /.well-known/assetlinks.json ainda não está configurado: o pedido está a receber a página HTML da aplicação (fallback SPA), não um JSON Digital Asset Links. Não criar um ficheiro fictício nem publicar fingerprints inventados.
 - O manifesto na raiz do repositório difere do manifesto em public/; o Worker serve os recursos de public/. Manter esta distinção em futuras alterações para não editar o ficheiro errado.
 
