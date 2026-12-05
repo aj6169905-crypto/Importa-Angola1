@@ -24,6 +24,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
           set -euo pipefail
           test -f android/twa-manifest.json || {
@@ -71,9 +72,8 @@ jobs:
         run: |
           set -euo pipefail
           npx --yes @bubblewrap/cli build \
-            --manifest=. \
             --signingKeyPath="$RUNNER_TEMP/importa-angola-upload-key.jks" \
-            --signingKeyAlias="${{ secrets.ANDROID_KEY_ALIAS }}"
+            --signingKeyAlias="$KEY_ALIAS"
 
       - name: Verify and publish build artifact
         run: |
