@@ -252,6 +252,13 @@ function renderPremiumInstructions(){
   }
 }
 document.getElementById('premiumMethod')?.addEventListener('change',renderPremiumInstructions);
+function selectPremiumPlan(planId){
+  const plan=premiumPlans.find(p=>p.id===planId);if(!plan)return;
+  const form=document.getElementById('premiumPaymentForm');
+  form.dataset.planId=plan.id;
+  const details=document.getElementById('premiumSelectedPlan');
+  if(details)details.innerHTML='<div class="item"><b>'+escapeHTML(plan.name)+'</b><p>'+escapeHTML(plan.description||'Acesso às vantagens Premium.')+'</p><strong>'+formatKz(plan.price_kz)+'</strong> · '+escapeHTML(plan.duration_days)+' dias</div>';
+}
 async function loadPremium(){
   const status=document.getElementById('premiumStatus'),planBox=document.getElementById('premiumPlanCard'),form=document.getElementById('premiumPaymentForm'),reqBox=document.getElementById('premiumRequests');
   status.textContent='A verificar a tua assinatura...';planBox.textContent='A carregar plano disponível...';form.classList.add('hidden');reqBox.textContent='A carregar...';
@@ -268,11 +275,13 @@ async function loadPremium(){
       const sub=subsRes.data[0];status.innerHTML='<b>⭐ Premium activo</b><p>Plano: '+escapeHTML(sub.premium_plans?.name||'Premium')+'</p><p>Válido até: '+escapeHTML(new Date(sub.ends_at).toLocaleString('pt-AO'))+'</p>';
     }else{status.textContent='Ainda não tens uma assinatura Premium activa.';}
     if(premiumPlans.length){
-      const plan=premiumPlans[0];
-      planBox.innerHTML='<b>'+escapeHTML(plan.name)+'</b><p>'+escapeHTML(plan.description||'Acesso às vantagens Premium.')+'</p><p><strong>'+formatKz(plan.price_kz)+'</strong> · '+escapeHTML(plan.duration_days)+' dias</p><p class="sub">O acesso só será activado depois da confirmação manual do pagamento.</p>';
-      form.classList.remove('hidden');form.dataset.planId=plan.id;renderPremiumInstructions();
+      planBox.innerHTML='<label for="premiumPlanChoice">Escolhe o teu plano</label><select id="premiumPlanChoice" style="display:block;width:100%;padding:12px;margin:8px 0;border:1px solid #d6dce6;border-radius:10px;background:white"></select><div id="premiumSelectedPlan"></div><p class="sub">O acesso só será activado depois da confirmação manual do pagamento.</p>';
+      const choice=document.getElementById('premiumPlanChoice');
+      choice.innerHTML=premiumPlans.map(p=>'<option value="'+escapeHTML(p.id)+'">'+escapeHTML(p.name)+' — '+formatKz(p.price_kz)+'</option>').join('');
+      choice.addEventListener('change',()=>selectPremiumPlan(choice.value));
+      form.classList.remove('hidden');selectPremiumPlan(premiumPlans[0].id);renderPremiumInstructions();
     }else{
-      planBox.textContent='O plano Premium ainda está a ser preparado. Os preços e os dados de pagamento serão anunciados aqui quando estiverem configurados.';
+      planBox.textContent='Os planos Premium ainda estão a ser preparados. Consulta novamente mais tarde.';
     }
     if(!requestsRes.data?.length){reqBox.textContent='Ainda não enviaste pedidos de pagamento.';}
     else{reqBox.innerHTML=requestsRes.data.map(x=>'<div class="item"><b>'+formatKz(x.amount_kz)+'</b> · '+(x.payment_method==='bank_transfer'?'Transferência bancária':'Multicaixa Express')+'<p class="sub">Estado: '+(x.status==='pending'?'Em análise':x.status==='approved'?'Aprovado':'Rejeitado')+' · '+escapeHTML(new Date(x.created_at).toLocaleString('pt-AO'))+'</p>'+(x.transaction_reference?'<p>Referência: '+escapeHTML(x.transaction_reference)+'</p>':'')+(x.rejection_reason?'<p class="sub">Motivo: '+escapeHTML(x.rejection_reason)+'</p>':'')+'</div>').join('');}
