@@ -83,3 +83,11 @@ E. Publicação gradual e monitorização de erros, pagamentos e suporte.
 - A chave Android de assinatura deve ter cópia de segurança offline e acesso restrito.
 - Não publicar AAB assinado nem ficheiros keystore em repositórios públicos.
 - Não activar pagamentos reais sem confirmar beneficiário, instruções, comprovativos e processo de reconciliação.
+
+## 9. Nota específica sobre Angola e pagamentos Google Play
+
+A tabela oficial de localizações indica que Angola suporta registo de programadores, mas não registo de comerciantes. Por isso, é possível preparar uma conta de programador, mas não se deve assumir que o perfil angolano pode receber pagamentos de aplicações ou configurar todos os produtos Google Play Billing.
+
+Antes de activar compras digitais na versão distribuída pela Play Store, confirmar a disponibilidade efectiva do Google Play Billing para os países de distribuição e a política aplicável. Premium, funcionalidades digitais e cursos acessíveis dentro da aplicação são categorias que normalmente entram na política de pagamentos digitais. Não contornar a política através de links ou botões externos sem confirmar uma excepção aplicável.
+
+Estratégia provisória: não activar compras digitais na versão Play até esta análise estar concluída. Manter a versão web independente e não confundir a distribuição gratuita da aplicação com a capacidade de cobrar dentro da Play Store.
