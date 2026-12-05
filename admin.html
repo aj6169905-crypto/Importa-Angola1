@@ -60,6 +60,23 @@
 <section id="ai" class="page"><h2>IMPORTA AI</h2><div class="toolbar"><button id="loadAI">Actualizar utilização</button></div><div id="aiData" class="status">Consulta dos registos diários.</div><p class="muted">Os registos são apresentados para acompanhamento. A quota gratuita continua definida no serviço de backend.</p></section>
 <section id="premium" class="page"><h2>Premium e pagamentos</h2>
 <div class="notice">Confirma sempre a entrada efectiva do dinheiro na conta antes de aprovar um pedido. A aprovação cria a assinatura Premium de forma automática.</div>
+<div class="panel"><h3>Alunos elegíveis — Academia Zungueiro D'Benguela</h3>
+<p class="muted">Regista alunos actualmente inscritos ou que já concluíram a formação. O benefício especial não expira: a elegibilidade fica permanente até eventual correcção administrativa.</p>
+<form id="studentEligibilityForm">
+<div class="form-grid">
+<div class="field full"><label for="studentUserId">ID do utilizador (UUID da conta IMPORTA ANGOLA)</label><input id="studentUserId" required placeholder="Copia o ID na secção Utilizadores"></div>
+<div class="field"><label for="studentName">Nome completo do aluno</label><input id="studentName" required maxlength="160"></div>
+<div class="field"><label for="studentPhone">Telefone</label><input id="studentPhone" maxlength="40"></div>
+<div class="field"><label for="studentCohort">Turma / edição do Importa Já</label><input id="studentCohort" maxlength="120" placeholder="Ex.: 1.ª edição"></div>
+<div class="field full"><label for="studentNotes">Observações da validação</label><textarea id="studentNotes" rows="2" maxlength="500"></textarea></div>
+<div class="field"><label><input id="studentPermanent" type="checkbox" checked style="width:auto"> Benefício permanente</label></div>
+<div class="field"><label><input id="studentEligible" type="checkbox" checked style="width:auto"> Aluno validado / elegível</label></div>
+</div>
+<div class="toolbar"><button id="saveStudentEligibility" type="submit">Validar aluno</button><button id="clearStudentEligibility" class="secondary" type="button">Limpar</button></div>
+<div id="studentEligibilityMsg" class="status">Usa o UUID da conta do aluno apresentado na secção Utilizadores.</div>
+</form>
+<div id="studentEligibilityData" class="status">A carregar alunos validados...</div>
+</div>
 <div class="panel"><h3>Configurar plano Premium</h3><form id="premiumPlanForm">
 <input type="hidden" id="premiumPlanId">
 <div class="form-grid">
@@ -150,6 +167,45 @@ $("premiumSettingsForm").addEventListener("submit",async e=>{
  try{const {error}=await db.from("premium_payment_settings").upsert(payload,{onConflict:"id"});if(error)throw error;msg("premiumSettingsMsg","Dados de pagamento actualizados.");}
  catch(err){msg("premiumSettingsMsg","Não foi possível guardar: "+err.message,true)}
 });
+
+function clearStudentEligibilityForm(){
+ $("studentEligibilityForm").reset();
+ $("studentPermanent").checked=true;
+ $("studentEligible").checked=true;
+}
+$("clearStudentEligibility").onclick=clearStudentEligibilityForm;
+$("studentEligibilityForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const userId=$("studentUserId").value.trim();
+ const uuid=new RegExp("^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$","i");
+ if(!uuid.test(userId)){msg("studentEligibilityMsg","O ID deve ser um UUID válido da conta do aluno.",true);return}
+ const {data:{user}}=await db.auth.getUser();
+ const payload={user_id:userId,student_name:$("studentName").value.trim(),phone:$("studentPhone").value.trim()||null,cohort:$("studentCohort").value.trim()||null,notes:$("studentNotes").value.trim()||null,is_eligible:$("studentEligible").checked,benefit_permanent:$("studentPermanent").checked,validated_by:user?.id||null,validated_at:new Date().toISOString(),updated_at:new Date().toISOString()};
+ if(!payload.student_name||!payload.benefit_permanent){msg("studentEligibilityMsg","Indica o nome e confirma o benefício permanente.",true);return}
+ $("saveStudentEligibility").disabled=true;
+ try{
+  const {error}=await db.from("importa_ja_students").upsert(payload,{onConflict:"user_id"});
+  if(error)throw error;
+  msg("studentEligibilityMsg","Registo do aluno guardado. A elegibilidade permanente foi actualizada.");
+  clearStudentEligibilityForm();await loadImportaJaStudents();
+ }catch(err){msg("studentEligibilityMsg","Não foi possível guardar: "+err.message,true)}
+ finally{$("saveStudentEligibility").disabled=false}
+});
+async function loadImportaJaStudents(){
+ msg("studentEligibilityData","A consultar alunos...");
+ const {data,error}=await db.from("importa_ja_students").select("id,user_id,student_name,phone,cohort,is_eligible,benefit_permanent,validated_at").order("validated_at",{ascending:false}).limit(500);
+ if(error){msg("studentEligibilityData",error.message,true);return}
+ if(!data.length){msg("studentEligibilityData","Ainda não existem alunos validados.");return}
+ $("studentEligibilityData").innerHTML='<div class="table-wrap"><table><thead><tr><th>Aluno</th><th>Conta / Telefone</th><th>Turma</th><th>Benefício</th><th>Estado</th><th>Acção</th></tr></thead><tbody>'+data.map(x=>'<tr><td><b>'+esc(x.student_name)+'</b></td><td><small>'+esc(x.user_id)+'</small><br>'+esc(x.phone||"—")+'</td><td>'+esc(x.cohort||"—")+'</td><td>'+(x.benefit_permanent?"Permanente":"Não permanente")+'</td><td>'+(x.is_eligible?'<span class="tag">Elegível</span>':'<span class="tag off">Revogado</span>')+'</td><td><button class="secondary" data-student-toggle="'+esc(x.id)+'" data-eligible="'+String(!!x.is_eligible)+'">'+(x.is_eligible?"Revogar":"Restaurar")+'</button></td></tr>').join("")+'</tbody></table></div>';
+ $("studentEligibilityData").querySelectorAll("[data-student-toggle]").forEach(b=>b.onclick=()=>toggleStudentEligibility(b.dataset.studentToggle,b.dataset.eligible==="true"));
+}
+async function toggleStudentEligibility(id,currentlyEligible){
+ const action=currentlyEligible?"revogar":"restaurar";
+ if(!confirm("Confirmas "+action+" a elegibilidade deste aluno?"))return;
+ const {error}=await db.from("importa_ja_students").update({is_eligible:!currentlyEligible,updated_at:new Date().toISOString()}).eq("id",id);
+ if(error){msg("studentEligibilityData","Não foi possível actualizar: "+error.message,true);return}
+ await loadImportaJaStudents();
+}
 async function loadPremiumAdmin(){
  msg("premiumPlansData","A consultar planos...");
  const [plansRes,settingsRes]=await Promise.all([
@@ -167,6 +223,7 @@ async function loadPremiumAdmin(){
  else{const s=settingsRes.data||{};$("payBank").value=s.bank_name||"";$("payHolder").value=s.account_name||"";$("payIban").value=s.iban||"";$("payExpress").value=s.multicaixa_phone||"";$("payInstructions").value=s.payment_instructions||"";}
  await loadPremiumRequests();
  await loadPremiumSubscriptions();
+ await loadImportaJaStudents();
 }
 async function loadPremiumSubscriptions(){
  msg("premiumSubscriptionsData","A consultar assinaturas...");
