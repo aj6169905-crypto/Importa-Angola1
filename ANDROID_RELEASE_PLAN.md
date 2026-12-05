@@ -6,6 +6,7 @@ Estado: preparação técnica em curso. Ainda não existe AAB assinado nem submi
 
 - Nome público da aplicação: IMPORTA ANGOLA.
 - Tipo de conta Play Console: pessoal (escolhido pelo proprietário em 05-12-2026).
+- Nome público do programador na Google Play: Zungueiro D'Benguela (confirmado pelo proprietário em 05-12-2026).
 - Application ID / package name Android: `ao.importaangola.app` (confirmado pelo proprietário em 05-12-2026).
 - Origem da aplicação: https://importa-angola1.aj6169905.workers.dev
 - Repositório: aj6169905-crypto/Importa-Angola1, branch main.
