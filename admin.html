@@ -115,7 +115,34 @@
  <div class="field"><label for="academyProductStatus">Estado</label><select id="academyProductStatus"><option value="draft">Rascunho</option><option value="published">Publicado</option><option value="archived">Arquivado</option></select></div>
  <div class="field"><label for="academyProductAccess">Acesso (dias, vazio = permanente)</label><input id="academyProductAccess" type="number" min="1" max="3650"></div>
  </div><div class="toolbar"><button id="academyProductSave" type="submit">Guardar produto</button><button class="secondary" id="academyProductClear" type="button">Limpar</button></div><div id="academyProductMsg" class="status">Publica primeiro os produtos. Os conteúdos serão associados depois.</div></form></div>
- <div class="panel"><div class="toolbar"><h3>Produtos da Academia</h3><button class="secondary" id="academyReloadProducts">Actualizar</button></div><div id="academyProductsData" class="status">A carregar produtos...</div></div>
+ <div class="panel"><h3>Conteúdo de e-books</h3>
+<p class="muted">Carrega o PDF do e-book. O ficheiro fica privado e só é disponibilizado depois da aprovação da compra.</p>
+<div class="form-grid"><div class="field full"><label for="academyEbookProduct">E-book</label><select id="academyEbookProduct"></select></div><div class="field full"><label for="academyEbookFile">Ficheiro PDF (máximo 90 MB)</label><input id="academyEbookFile" type="file" accept="application/pdf"></div></div>
+<div class="toolbar"><button id="academyUploadEbook" type="button">Carregar PDF privado</button></div><div id="academyEbookMsg" class="status">Selecciona um e-book e carrega o PDF.</div></div>
+<div class="panel"><h3>Módulos e aulas dos cursos online</h3>
+<div class="form-grid"><div class="field full"><label for="academyCourseProduct">Curso online</label><select id="academyCourseProduct"></select></div></div>
+<form id="academyModuleForm"><input type="hidden" id="academyModuleId"><div class="form-grid">
+<div class="field"><label for="academyModuleTitle">Nome do módulo</label><input id="academyModuleTitle" required maxlength="180"></div>
+<div class="field"><label for="academyModuleOrder">Ordem</label><input id="academyModuleOrder" type="number" min="0" value="0"></div>
+<div class="field full"><label for="academyModuleDescription">Descrição</label><textarea id="academyModuleDescription" rows="2" maxlength="1200"></textarea></div>
+</div><div class="toolbar"><button type="submit">Guardar módulo</button><button type="button" class="secondary" id="academyModuleClear">Limpar</button></div><div id="academyModuleMsg" class="status">Cria os módulos do curso seleccionado.</div></form>
+<div id="academyModulesData" class="status">Selecciona um curso para consultar os módulos.</div>
+<hr>
+<form id="academyLessonForm"><input type="hidden" id="academyLessonId"><div class="form-grid">
+<div class="field full"><label for="academyLessonModule">Módulo</label><select id="academyLessonModule" required></select></div>
+<div class="field"><label for="academyLessonTitle">Título da aula</label><input id="academyLessonTitle" required maxlength="180"></div>
+<div class="field"><label for="academyLessonType">Tipo de aula</label><select id="academyLessonType"><option value="video">Vídeo</option><option value="text">Texto</option><option value="file">Material / ficheiro</option><option value="live">Aula ao vivo</option><option value="quiz">Questionário (estrutura)</option></select></div>
+<div class="field"><label for="academyLessonOrder">Ordem</label><input id="academyLessonOrder" type="number" min="0" value="0"></div>
+<div class="field"><label for="academyLessonDuration">Duração (segundos)</label><input id="academyLessonDuration" type="number" min="0"></div>
+<div class="field full"><label for="academyLessonDescription">Descrição</label><textarea id="academyLessonDescription" rows="2" maxlength="1200"></textarea></div>
+<div class="field full"><label for="academyLessonText">Conteúdo textual / instruções</label><textarea id="academyLessonText" rows="4" maxlength="12000"></textarea></div>
+<div class="field full"><label for="academyLessonFile">Vídeo ou material (MP4, PDF, DOCX, PPTX; até 90 MB)</label><input id="academyLessonFile" type="file" accept="video/mp4,application/pdf,.doc,.docx,.ppt,.pptx"></div>
+<div class="field"><label><input id="academyLessonPreview" type="checkbox" style="width:auto"> Aula gratuita de pré-visualização</label></div>
+<div class="field"><label><input id="academyLessonPublished" type="checkbox" style="width:auto"> Publicar aula</label></div>
+</div><div class="toolbar"><button type="submit">Guardar aula</button><button type="button" class="secondary" id="academyLessonClear">Limpar</button></div><div id="academyLessonMsg" class="status">Selecciona um módulo e configura a aula.</div></form>
+<div id="academyLessonsData" class="status">Selecciona um curso para consultar as aulas.</div>
+</div>
+<div class="panel"><div class="toolbar"><h3>Produtos da Academia</h3><button class="secondary" id="academyReloadProducts">Actualizar</button></div><div id="academyProductsData" class="status">A carregar produtos...</div></div>
  <div class="panel"><h3>Criar turma presencial</h3><form id="academyCohortForm"><div class="form-grid">
  <div class="field full"><label for="academyCohortProduct">Formação presencial</label><select id="academyCohortProduct" required></select></div>
  <div class="field"><label for="academyCohortName">Nome da turma</label><input id="academyCohortName" required maxlength="140" placeholder="Ex.: Importa Já — 2.ª edição"></div>
@@ -354,8 +381,91 @@ async function reviewAcademyPayment(id,decision){
  msg("academyPaymentsData",decision==="approved"?"Pagamento aprovado e acesso concedido.":"Pagamento rejeitado.");await loadAcademyPayments();
 }
 $("academyReloadPayments").onclick=loadAcademyPayments;
+
+async function academyUploadPrivate(path,file){
+ const {error}=await db.storage.from("academy-private").upload(path,file,{upsert:false,contentType:file.type||"application/octet-stream"});
+ if(error)throw error;return path;
+}
+function academySafeFileName(name){return String(name||"ficheiro").replace(/[^a-zA-Z0-9._-]/g,"_").slice(-90)}
+async function loadAcademyContentSelectors(){
+ const {data,error}=await db.from("academy_products").select("id,title,product_type").order("title");
+ if(error)throw error;
+ const ebooks=(data||[]).filter(p=>p.product_type==="ebook"),courses=(data||[]).filter(p=>p.product_type==="online_course");
+ $("academyEbookProduct").innerHTML=ebooks.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.title)+'</option>').join("");
+ $("academyCourseProduct").innerHTML=courses.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.title)+'</option>').join("");
+ await loadAcademyModules();
+}
+$("academyUploadEbook").onclick=async()=>{
+ const productId=$("academyEbookProduct").value,file=$("academyEbookFile").files[0];
+ if(!productId||!file){msg("academyEbookMsg","Selecciona um e-book e o respectivo PDF.",true);return}
+ if(file.type!=="application/pdf"||file.size>90*1024*1024){msg("academyEbookMsg","O ficheiro deve ser PDF e não pode ultrapassar 90 MB.",true);return}
+ const btn=$("academyUploadEbook");btn.disabled=true;
+ try{
+  const path=productId+"/ebook/"+crypto.randomUUID()+"-"+academySafeFileName(file.name);
+  await academyUploadPrivate(path,file);
+  const {error}=await db.from("academy_products").update({content_file_path:path,updated_at:new Date().toISOString()}).eq("id",productId);
+  if(error){await db.storage.from("academy-private").remove([path]);throw error}
+  $("academyEbookFile").value="";msg("academyEbookMsg","PDF carregado e associado ao e-book. O acesso continua protegido por compra.");
+ }catch(e){msg("academyEbookMsg","Falha no carregamento: "+e.message,true)}
+ finally{btn.disabled=false}
+};
+$("academyCourseProduct").onchange=loadAcademyModules;
+async function loadAcademyModules(){
+ const productId=$("academyCourseProduct").value,modSel=$("academyLessonModule");
+ if(!productId){$("academyModulesData").textContent="Ainda não existem cursos online.";modSel.innerHTML="";$("academyLessonsData").textContent="";return}
+ const {data,error}=await db.from("academy_course_modules").select("id,title,description,sort_order").eq("product_id",productId).order("sort_order");
+ if(error){msg("academyModulesData",error.message,true);return}
+ modSel.innerHTML=(data||[]).map(m=>'<option value="'+esc(m.id)+'">'+esc(m.sort_order)+'. '+esc(m.title)+'</option>').join("");
+ $("academyModulesData").innerHTML=data?.length?data.map(m=>'<div class="item"><b>'+esc(m.sort_order)+'. '+esc(m.title)+'</b><p>'+esc(m.description||"")+'</p><button type="button" class="secondary" data-module-edit="'+esc(m.id)+'">Editar</button></div>').join(""):"Ainda não existem módulos neste curso.";
+ $("academyModulesData").querySelectorAll("[data-module-edit]").forEach(b=>b.onclick=()=>editAcademyModule(data.find(m=>m.id===b.dataset.moduleEdit)));
+ await loadAcademyLessons();
+}
+function editAcademyModule(m){if(!m)return;$("academyModuleId").value=m.id;$("academyModuleTitle").value=m.title;$("academyModuleDescription").value=m.description||"";$("academyModuleOrder").value=m.sort_order;$("academyModuleMsg").textContent="A editar módulo."}
+$("academyModuleClear").onclick=()=>{$("academyModuleForm").reset();$("academyModuleId").value="";$("academyModuleOrder").value=0};
+$("academyModuleForm").addEventListener("submit",async e=>{
+ e.preventDefault();const productId=$("academyCourseProduct").value;if(!productId){msg("academyModuleMsg","Selecciona um curso.",true);return}
+ const id=$("academyModuleId").value,payload={product_id:productId,title:$("academyModuleTitle").value.trim(),description:$("academyModuleDescription").value.trim()||null,sort_order:Number($("academyModuleOrder").value)||0};
+ const q=id?db.from("academy_course_modules").update(payload).eq("id",id):db.from("academy_course_modules").insert(payload);
+ const {error}=await q;if(error){msg("academyModuleMsg",error.message,true);return}
+ msg("academyModuleMsg",id?"Módulo actualizado.":"Módulo criado.");$("academyModuleClear").click();await loadAcademyModules();
+});
+$("academyLessonModule").onchange=loadAcademyLessons;
+async function loadAcademyLessons(){
+ const moduleId=$("academyLessonModule").value;if(!moduleId){$("academyLessonsData").textContent="Selecciona ou cria um módulo.";return}
+ const {data,error}=await db.from("academy_course_lessons").select("id,module_id,title,description,lesson_type,content_text,file_path,duration_seconds,sort_order,is_preview,is_published").eq("module_id",moduleId).order("sort_order");
+ if(error){msg("academyLessonsData",error.message,true);return}
+ $("academyLessonsData").innerHTML=data?.length?'<div class="table-wrap"><table><thead><tr><th>Aula</th><th>Tipo</th><th>Estado</th><th>Acção</th></tr></thead><tbody>'+data.map(l=>'<tr><td>'+esc(l.sort_order)+'. '+esc(l.title)+'</td><td>'+esc(l.lesson_type)+'</td><td>'+(l.is_published?"Publicada":"Rascunho")+(l.is_preview?" · Prévia":"")+'</td><td><button class="secondary" data-lesson-edit="'+esc(l.id)+'">Editar</button><button class="secondary" data-lesson-toggle="'+esc(l.id)+'" data-published="'+String(l.is_published)+'">'+(l.is_published?"Despublicar":"Publicar")+'</button></td></tr>').join("")+'</tbody></table></div>':"Ainda não existem aulas neste módulo.";
+ $("academyLessonsData").querySelectorAll("[data-lesson-edit]").forEach(b=>b.onclick=()=>editAcademyLesson(data.find(l=>l.id===b.dataset.lessonEdit)));
+ $("academyLessonsData").querySelectorAll("[data-lesson-toggle]").forEach(b=>b.onclick=()=>toggleAcademyLesson(b.dataset.lessonToggle,b.dataset.published==="true"));
+}
+function editAcademyLesson(l){if(!l)return;$("academyLessonId").value=l.id;$("academyLessonModule").value=l.module_id;$("academyLessonTitle").value=l.title;$("academyLessonType").value=l.lesson_type;$("academyLessonOrder").value=l.sort_order;$("academyLessonDuration").value=l.duration_seconds??"";$("academyLessonDescription").value=l.description||"";$("academyLessonText").value=l.content_text||"";$("academyLessonPreview").checked=l.is_preview;$("academyLessonPublished").checked=l.is_published;$("academyLessonMsg").textContent="A editar aula. Se precisares substituir o ficheiro, selecciona um novo.";window.scrollTo({top:$("academyLessonForm").offsetTop-20,behavior:"smooth"})}
+async function toggleAcademyLesson(id,published){
+ const {error}=await db.from("academy_course_lessons").update({is_published:!published,updated_at:new Date().toISOString()}).eq("id",id);
+ if(error){msg("academyLessonsData",error.message,true);return}await loadAcademyLessons();
+}
+$("academyLessonClear").onclick=()=>{$("academyLessonForm").reset();$("academyLessonId").value="";$("academyLessonOrder").value=0};
+$("academyLessonForm").addEventListener("submit",async e=>{
+ e.preventDefault();const moduleId=$("academyLessonModule").value;if(!moduleId){msg("academyLessonMsg","Selecciona um módulo.",true);return}
+ const id=$("academyLessonId").value,file=$("academyLessonFile").files[0],type=$("academyLessonType").value;
+ if(file&&file.size>90*1024*1024){msg("academyLessonMsg","O ficheiro não pode ultrapassar 90 MB.",true);return}
+ if(file&&type==="video"&&file.type!=="video/mp4"){msg("academyLessonMsg","Para vídeo, envia um MP4.",true);return}
+ if(file&&type==="file"&&!["application/pdf","application/vnd.openxmlformats-officedocument.wordprocessingml.document","application/vnd.openxmlformats-officedocument.presentationml.presentation","application/msword","application/vnd.ms-powerpoint"].includes(file.type)){msg("academyLessonMsg","Formato não permitido. Usa PDF, DOC/DOCX ou PPT/PPTX.",true);return}
+ const payload={module_id:moduleId,title:$("academyLessonTitle").value.trim(),description:$("academyLessonDescription").value.trim()||null,lesson_type:type,content_text:$("academyLessonText").value.trim()||null,duration_seconds:$("academyLessonDuration").value?Number($("academyLessonDuration").value):null,sort_order:Number($("academyLessonOrder").value)||0,is_preview:$("academyLessonPreview").checked,is_published:$("academyLessonPublished").checked,updated_at:new Date().toISOString()};
+ let uploaded=null;
+ try{
+  if(file){
+   const {data:module,error:moduleError}=await db.from("academy_course_modules").select("product_id").eq("id",moduleId).single();if(moduleError)throw moduleError;
+   uploaded=module.product_id+"/lessons/"+moduleId+"/"+crypto.randomUUID()+"-"+academySafeFileName(file.name);
+   await academyUploadPrivate(uploaded,file);payload.file_path=uploaded;
+  }
+  const q=id?db.from("academy_course_lessons").update(payload).eq("id",id):db.from("academy_course_lessons").insert(payload);
+  const {error}=await q;if(error)throw error;
+  msg("academyLessonMsg",id?"Aula actualizada.":"Aula criada.");$("academyLessonClear").click();await loadAcademyLessons();
+ }catch(err){if(uploaded)await db.storage.from("academy-private").remove([uploaded]);msg("academyLessonMsg","Não foi possível guardar a aula: "+err.message,true)}
+});
+
 async function loadAcademyAdmin(){
- try{await loadAcademyCategories();await Promise.all([loadAcademyProducts(),loadAcademyCohorts(),loadAcademyPayments()])}
+ try{await loadAcademyCategories();await Promise.all([loadAcademyProducts(),loadAcademyCohorts(),loadAcademyPayments()]);await loadAcademyContentSelectors()}
  catch(e){msg("academyProductMsg","Erro ao carregar Academia: "+e.message,true)}
 }
 
