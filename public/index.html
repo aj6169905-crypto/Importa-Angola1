@@ -358,7 +358,8 @@ async function submitPremiumPayment(){
     uploadedPath=currentUser.id+'/'+crypto.randomUUID()+'-'+safeName;
     const {error:uploadError}=await sb.storage.from('premium-proofs').upload(uploadedPath,file,{upsert:false,contentType:file.type});
     if(uploadError)throw uploadError;
-    const payload={user_id:currentUser.id,plan_id:form.dataset.planId,payment_method:document.getElementById('premiumMethod').value,amount_kz:0,payer_name:payer,payer_phone:document.getElementById('premiumPayerPhone').value.trim()||null,transaction_reference:reference,proof_url:uploadedPath,user_note:document.getElementById('premiumNote').value.trim()||null};
+    const selectedPlan=premiumPlans.find(p=>p.id===form.dataset.planId);if(!selectedPlan)throw new Error('O plano seleccionado deixou de estar disponível.');
+    const payload={user_id:currentUser.id,plan_id:form.dataset.planId,payment_method:document.getElementById('premiumMethod').value,amount_kz:Number(selectedPlan.price_kz),payer_name:payer,payer_phone:document.getElementById('premiumPayerPhone').value.trim()||null,transaction_reference:reference,proof_url:uploadedPath,user_note:document.getElementById('premiumNote').value.trim()||null};
     const {error}=await sb.from('premium_payment_requests').insert(payload);
     if(error)throw error;
     msg.textContent='Pedido enviado! O administrador irá verificar o pagamento antes de activar o Premium.';
@@ -420,7 +421,7 @@ async function submitAcademyOrder(){
  if(file.size>5*1024*1024||!['image/jpeg','image/png','application/pdf'].includes(file.type)){msg.textContent='O comprovativo deve ser JPG, PNG ou PDF até 5 MB.';return;}
  btn.disabled=true;btn.textContent='A enviar...';let uploaded=null;
  try{
-  const order={user_id:currentUser.id,product_id:academySelected.id,cohort_id:academySelected.product_type==='in_person'?cohort:null,amount_kz:0,status:'pending'};
+  const order={user_id:currentUser.id,product_id:academySelected.id,cohort_id:academySelected.product_type==='in_person'?cohort:null,amount_kz:Number(academySelected.price_kz),status:'pending'};
   const created=await sb.from('academy_orders').insert(order).select('id').single();if(created.error)throw created.error;
   const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-70);
   uploaded=currentUser.id+'/academy-proofs/'+created.data.id+'/'+crypto.randomUUID()+'-'+safe;
