@@ -80,6 +80,7 @@
 </div><button type="submit">Guardar dados de pagamento</button><div id="premiumSettingsMsg" class="status">Configura os dados que serão apresentados aos clientes.</div>
 </form></div>
 <div class="panel"><h3>Pedidos de pagamento</h3><div class="toolbar"><button id="reloadPremiumRequests">Actualizar pedidos</button></div><div id="premiumRequestsData" class="status">A carregar pedidos...</div></div>
+<div class="panel"><h3>Assinaturas Premium</h3><div id="premiumSubscriptionsData" class="status">A carregar assinaturas...</div></div>
 </section>
 <section id="settings" class="page"><h2>Estado do sistema</h2><div class="panel"><p><b>Autenticação:</b> Supabase Auth</p><p><b>Base de dados:</b> Supabase</p><p><b>Aplicação:</b> Cloudflare Workers</p><p><b>IMPORTA AI:</b> Cloudflare Workers AI → OpenRouter → Gemini (Gemini fica fora dos testes desta fase).</p><div id="systemStatus" class="status">Sessão administrativa protegida por verificação de função no Supabase.</div></div></section>
 </main></div></div>
@@ -165,6 +166,17 @@ async function loadPremiumAdmin(){
  if(settingsRes.error)msg("premiumSettingsMsg",settingsRes.error.message,true);
  else{const s=settingsRes.data||{};$("payBank").value=s.bank_name||"";$("payHolder").value=s.account_name||"";$("payIban").value=s.iban||"";$("payExpress").value=s.multicaixa_phone||"";$("payInstructions").value=s.payment_instructions||"";}
  await loadPremiumRequests();
+ await loadPremiumSubscriptions();
+}
+async function loadPremiumSubscriptions(){
+ msg("premiumSubscriptionsData","A consultar assinaturas...");
+ const {data,error}=await db.from("premium_subscriptions").select("id,user_id,starts_at,ends_at,status,premium_plans(name)").order("created_at",{ascending:false}).limit(300);
+ if(error){msg("premiumSubscriptionsData",error.message,true);return}
+ if(!data.length){msg("premiumSubscriptionsData","Ainda não existem assinaturas.");return}
+ $("premiumSubscriptionsData").innerHTML='<div class="table-wrap"><table><thead><tr><th>Utilizador</th><th>Plano</th><th>Início</th><th>Validade</th><th>Estado</th></tr></thead><tbody>'+data.map(s=>{
+  const expired=new Date(s.ends_at).getTime()<=Date.now()||s.status!=="active";
+  return '<tr><td><small>'+esc(s.user_id)+'</small></td><td>'+esc(s.premium_plans?.name||"Premium")+'</td><td>'+new Date(s.starts_at).toLocaleString("pt-AO")+'</td><td>'+new Date(s.ends_at).toLocaleString("pt-AO")+'</td><td>'+(expired?'<span class="tag off">Expirado / inactivo</span>':'<span class="tag">Activo</span>')+'</td></tr>';
+ }).join("")+'</tbody></table></div>';
 }
 async function loadPremiumRequests(){
  msg("premiumRequestsData","A consultar pedidos...");
