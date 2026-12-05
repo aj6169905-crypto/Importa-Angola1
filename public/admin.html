@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="pt-AO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101d35">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://cebzzqhdhwftoremfyys.supabase.co wss://cebzzqhdhwftoremfyys.supabase.co; font-src 'self' data: https://cdn.jsdelivr.net; media-src 'self' blob: https://cebzzqhdhwftoremfyys.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
+<title>IMPORTA ANGOLA | Administração</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#081426;--panel:#11233d;--panel2:#172c49;--gold:#d9b45b;--muted:#9eafc5;--line:#29415f;--green:#1e9b70;--red:#c65b5b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f6fa;font:15px system-ui,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:9px;padding:11px 15px;font-weight:700;background:var(--gold);color:#101d35}button:disabled{opacity:.55;cursor:not-allowed}.secondary{background:#263d5b;color:#fff}.danger{background:#773c45;color:#fff}.muted{color:var(--muted)}.hidden{display:none!important}
+.login{max-width:420px;margin:9vh auto;padding:28px;background:var(--panel);border:1px solid var(--gold);border-radius:18px}.brand{color:var(--gold);font-size:24px;font-weight:900;letter-spacing:1px}.login label,.field label{display:block;color:var(--muted);font-size:13px;margin:15px 0 6px}input,select,textarea{width:100%;padding:12px;border-radius:9px;border:1px solid var(--line);background:#09182c;color:white}header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 22px;border-bottom:1px solid var(--line);background:#0c1b30;position:sticky;top:0;z-index:3}header>div{min-width:0;flex:1 1 220px;overflow-wrap:anywhere}header button{flex:0 0 auto;white-space:nowrap;max-width:100%}.admin-account-email{display:inline-block;max-width:100%;overflow-wrap:anywhere;word-break:break-word}.layout{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 70px)}nav{padding:18px;border-right:1px solid var(--line);background:#0b192c}nav button{display:block;width:100%;text-align:left;margin-bottom:8px;background:transparent;color:#dce5f1}nav button.active,nav button:hover{background:var(--panel2);color:var(--gold)}main{padding:24px;max-width:1200px;width:100%;margin:auto}.page{display:none}.page.active{display:block}h1,h2,h3{margin-top:0}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:18px 0}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:17px;margin-bottom:14px}.metric{font-size:28px;font-weight:800;color:var(--gold);margin-top:8px}.toolbar{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:14px 0}.toolbar input{max-width:330px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:600px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--gold);font-size:13px}.actions{display:flex;gap:7px;flex-wrap:wrap}.actions button{padding:7px 10px;font-size:12px}.status{padding:12px;border-radius:9px;background:#0b1a2e;color:var(--muted);margin:12px 0}.ok{color:#70d5ae}.error{color:#ff9c9c}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.field.full{grid-column:1/-1}.notice{border-left:3px solid var(--gold);padding:12px;background:#172b45;color:#d8e1ec;border-radius:6px}.tag{display:inline-block;border-radius:30px;padding:4px 9px;background:#254b40;color:#9be2c2;font-size:12px}.tag.off{background:#503039;color:#ffb5b5}.right{margin-left:auto}
+@media(max-width:760px){.layout{display:block}nav{display:flex;overflow:auto;border-right:0;border-bottom:1px solid var(--line);padding:9px;gap:6px}nav button{white-space:nowrap;width:auto;margin:0;padding:10px}.layout main{padding:15px}header{padding:13px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+@media(max-width:520px){header{align-items:flex-start;flex-wrap:wrap}header>div{flex:1 1 100%;width:100%}header button{margin-left:auto}}
+</style>
+</head>
+<body>
+<section id="login" class="login">
+ <div class="brand">IMPORTA ANGOLA</div><p class="muted">Centro de Administração</p>
+ <form id="loginForm">
+  <label for="email">Email administrativo</label><input id="email" type="email" autocomplete="username" value="zungueirobenguela@gmail.com" required>
+  <label for="password">Palavra-passe</label><input id="password" type="password" autocomplete="current-password" required>
+  <button id="loginBtn" type="submit" style="width:100%;margin-top:18px">ENTRAR NO PAINEL</button>
+ </form><p id="loginMsg" class="status" aria-live="polite">Acesso reservado à equipa administrativa.</p>
+</section>
+<div id="app" class="hidden">
+<header><div><div class="brand">IMPORTA ANGOLA</div><small class="muted">Administração · <span id="adminEmail" class="admin-account-email"></span></small></div><button class="secondary" id="logoutBtn">Terminar sessão</button></header>
+<div class="layout">
+<nav>
+ <button class="active" data-page="overview">⌂ Visão geral</button>
+ <button data-page="users">♙ Utilizadores</button>
+ <button data-page="suppliers">▣ Fornecedores</button>
+ <button data-page="ai">✦ IMPORTA AI</button>
+ <button data-page="premium">★ Premium</button>
+  <button data-page="academy">🎓 Academia</button>
+ <button data-page="settings">⚙ Estado do sistema</button>
+</nav>
+<main>
+<section id="overview" class="page active"><h2>Visão geral</h2><p class="muted">Resumo dos dados disponíveis na plataforma.</p>
+ <div class="cards"><div class="card">Utilizadores<div class="metric" id="nUsers">—</div></div><div class="card">Fornecedores activos<div class="metric" id="nSuppliers">—</div></div><div class="card">Registos de utilização AI<div class="metric" id="nAI">—</div></div></div>
+ <div class="panel"><h3>Ligação à plataforma</h3><div id="connection" class="status">A verificar...</div><button id="refreshBtn">Actualizar dados</button></div>
+</section>
+<section id="users" class="page"><h2>Utilizadores</h2><div class="toolbar"><button id="loadUsers">Actualizar lista</button></div><div id="usersData" class="status">Carrega para consultar os perfis.</div><p class="muted">Esta versão permite consulta. Bloqueio e eliminação de contas serão adicionados com controlos próprios de segurança.</p></section>
+<section id="suppliers" class="page"><h2>Gestão de fornecedores</h2><div class="panel">
+ <h3 id="supplierFormTitle">Adicionar fornecedor</h3><form id="supplierForm"><input type="hidden" id="supplierId">
+ <div class="form-grid">
+ <div class="field"><label for="sName">Nome *</label><input id="sName" required maxlength="160"></div>
+ <div class="field"><label for="sCountry">País *</label><input id="sCountry" required maxlength="100"></div>
+ <div class="field"><label for="sCity">Cidade</label><input id="sCity" maxlength="100"></div>
+ <div class="field"><label for="sCategory">Categoria</label><input id="sCategory" maxlength="100" placeholder="Ex.: calçado, electrónica"></div>
+ <div class="field"><label for="sPlatform">Plataforma</label><input id="sPlatform" maxlength="100" placeholder="Ex.: Alibaba, 1688"></div>
+ <div class="field"><label for="sWebsite">Website</label><input id="sWebsite" type="url" placeholder="https://..."></div>
+ <div class="field"><label for="sContact">Contacto</label><input id="sContact" maxlength="180"></div>
+ <div class="field full"><label for="sDescription">Descrição</label><textarea id="sDescription" rows="3" maxlength="1200"></textarea></div>
+ <div class="field"><label><input id="sVerified" type="checkbox" style="width:auto"> Fornecedor verificado</label></div>
+ <div class="field"><label><input id="sActive" type="checkbox" checked style="width:auto"> Publicado/activo</label></div>
+ </div><div class="toolbar"><button id="saveSupplier" type="submit">Guardar fornecedor</button><button class="secondary" id="cancelEdit" type="button">Limpar formulário</button></div>
+ </form><div id="supplierMsg" class="status">Os fornecedores publicados poderão ser vistos pelos utilizadores.</div>
+ </div>
+ <div class="toolbar"><input id="supplierSearch" placeholder="Pesquisar por nome, país ou categoria"><button class="secondary" id="reloadSuppliers">Actualizar lista</button></div><div id="suppliersData" class="status">A carregar fornecedores...</div>
+</section>
+<section id="ai" class="page"><h2>IMPORTA AI</h2><div class="toolbar"><button id="loadAI">Actualizar utilização</button></div><div id="aiData" class="status">Consulta dos registos diários.</div><p class="muted">Os registos são apresentados para acompanhamento. A quota gratuita continua definida no serviço de backend.</p></section>
+<section id="premium" class="page"><h2>Premium e pagamentos</h2>
+<div class="notice">Confirma sempre a entrada efectiva do dinheiro na conta antes de aprovar um pedido. A aprovação cria a assinatura Premium de forma automática.</div>
+<div class="panel"><h3>Alunos elegíveis — Academia Zungueiro D'Benguela</h3>
+<p class="muted">Regista alunos actualmente inscritos ou que já concluíram a formação. O benefício especial não expira: a elegibilidade fica permanente até eventual correcção administrativa.</p>
+<form id="studentEligibilityForm">
+<div class="form-grid">
+<div class="field full"><label for="studentUserId">ID do utilizador (UUID da conta IMPORTA ANGOLA)</label><input id="studentUserId" required placeholder="Copia o ID na secção Utilizadores"></div>
+<div class="field"><label for="studentName">Nome completo do aluno</label><input id="studentName" required maxlength="160"></div>
+<div class="field"><label for="studentPhone">Telefone</label><input id="studentPhone" maxlength="40"></div>
+<div class="field"><label for="studentCohort">Turma / edição do Importa Já</label><input id="studentCohort" maxlength="120" placeholder="Ex.: 1.ª edição"></div>
+<div class="field full"><label for="studentNotes">Observações da validação</label><textarea id="studentNotes" rows="2" maxlength="500"></textarea></div>
+<div class="field"><label><input id="studentPermanent" type="checkbox" checked style="width:auto"> Benefício permanente</label></div>
+<div class="field"><label><input id="studentEligible" type="checkbox" checked style="width:auto"> Aluno validado / elegível</label></div>
+</div>
+<div class="toolbar"><button id="saveStudentEligibility" type="submit">Validar aluno</button><button id="clearStudentEligibility" class="secondary" type="button">Limpar</button></div>
+<div id="studentEligibilityMsg" class="status">Usa o UUID da conta do aluno apresentado na secção Utilizadores.</div>
+</form>
+<div id="studentEligibilityData" class="status">A carregar alunos validados...</div>
+</div>
+<div class="panel"><h3>Configurar plano Premium</h3><form id="premiumPlanForm">
+<input type="hidden" id="premiumPlanId">
+<div class="form-grid">
+<div class="field"><label for="premiumPlanName">Nome do plano</label><input id="premiumPlanName" required maxlength="100" value="Premium mensal"></div>
+<div class="field"><label for="premiumPlanDays">Duração (dias)</label><input id="premiumPlanDays" type="number" min="1" max="3650" required value="30"></div>
+<div class="field"><label for="premiumPlanPrice">Preço (Kz)</label><input id="premiumPlanPrice" type="number" min="1" step="1" required placeholder="Ex.: 5000"></div>
+<div class="field"><label><input id="premiumPlanActive" type="checkbox" style="width:auto"> Plano disponível aos utilizadores</label></div>
+<div class="field full"><label for="premiumPlanDescription">Descrição</label><textarea id="premiumPlanDescription" rows="2" maxlength="500"></textarea></div>
+</div><div class="toolbar"><button id="savePremiumPlan" type="submit">Guardar plano</button><button id="clearPremiumPlan" class="secondary" type="button">Limpar</button></div><div id="premiumPlanMsg" class="status">Define o preço antes de activar o plano.</div>
+</form><div id="premiumPlansData" class="status">A carregar planos...</div></div>
+<div class="panel"><h3>Dados para receber pagamentos</h3><form id="premiumSettingsForm">
+<div class="form-grid">
+<div class="field"><label for="payBank">Banco</label><input id="payBank" maxlength="120"></div>
+<div class="field"><label for="payHolder">Titular da conta</label><input id="payHolder" maxlength="160"></div>
+<div class="field full"><label for="payIban">IBAN / número da conta</label><input id="payIban" maxlength="80"></div>
+<div class="field"><label for="payExpress">Número Multicaixa Express</label><input id="payExpress" maxlength="40"></div>
+<div class="field full"><label for="payInstructions">Instruções adicionais</label><textarea id="payInstructions" rows="3" maxlength="1000" placeholder="Indica ao cliente como identificar o pagamento."></textarea></div>
+</div><button type="submit">Guardar dados de pagamento</button><div id="premiumSettingsMsg" class="status">Configura os dados que serão apresentados aos clientes.</div>
+</form></div>
+<div class="panel"><h3>Pedidos de pagamento</h3><div class="toolbar"><button id="reloadPremiumRequests">Actualizar pedidos</button></div><div id="premiumRequestsData" class="status">A carregar pedidos...</div></div>
+<div class="panel"><h3>Assinaturas Premium</h3><div id="premiumSubscriptionsData" class="status">A carregar assinaturas...</div></div>
+</section>
+<section id="academy" class="page"><h2>Academia Zungueiro D’Benguela</h2><p class="muted">Gestão de e-books, cursos digitais, formações presenciais e pagamentos.</p>
+ <div class="panel"><h3 id="academyProductTitle">Publicar produto</h3><form id="academyProductForm"><input type="hidden" id="academyProductId"><div class="form-grid">
+ <div class="field"><label for="academyProductType">Tipo de produto</label><select id="academyProductType"><option value="ebook">E-book</option><option value="online_course">Curso online</option><option value="in_person">Formação presencial</option></select></div>
+ <div class="field"><label for="academyProductCategory">Categoria</label><select id="academyProductCategory" required></select></div>
+ <div class="field"><label for="academyProductName">Título</label><input id="academyProductName" required maxlength="180"></div>
+ <div class="field"><label for="academyProductSlug">Identificador (slug)</label><input id="academyProductSlug" required maxlength="180" placeholder="exemplo-de-curso"></div>
+ <div class="field"><label for="academyProductPrice">Preço (Kz)</label><input id="academyProductPrice" type="number" min="0" step="1" required></div>
+ <div class="field"><label for="academyProductHours">Carga horária (horas)</label><input id="academyProductHours" type="number" min="0" step="0.5"></div>
+ <div class="field"><label for="academyProductInstructor">Formador / autor</label><input id="academyProductInstructor" maxlength="160"></div>
+ <div class="field"><label for="academyProductCover">URL da capa (opcional)</label><input id="academyProductCover" type="url" placeholder="https://..."></div>
+ <div class="field full"><label for="academyProductShort">Resumo curto</label><input id="academyProductShort" maxlength="240"></div>
+ <div class="field full"><label for="academyProductDescription">Descrição completa</label><textarea id="academyProductDescription" rows="4" maxlength="5000"></textarea></div>
+ <div class="field"><label for="academyProductStatus">Estado</label><select id="academyProductStatus"><option value="draft">Rascunho</option><option value="published">Publicado</option><option value="archived">Arquivado</option></select></div>
+ <div class="field"><label for="academyProductAccess">Acesso (dias, vazio = permanente)</label><input id="academyProductAccess" type="number" min="1" max="3650"></div>
+ </div><div class="toolbar"><button id="academyProductSave" type="submit">Guardar produto</button><button class="secondary" id="academyProductClear" type="button">Limpar</button></div><div id="academyProductMsg" class="status">Publica primeiro os produtos. Os conteúdos serão associados depois.</div></form></div>
+ <div class="panel"><h3>Conteúdo de e-books</h3>
+<p class="muted">Carrega o PDF do e-book. O ficheiro fica privado e só é disponibilizado depois da aprovação da compra.</p>
+<div class="form-grid"><div class="field full"><label for="academyEbookProduct">E-book</label><select id="academyEbookProduct"></select></div><div class="field full"><label for="academyEbookFile">Ficheiro PDF (máximo 90 MB)</label><input id="academyEbookFile" type="file" accept="application/pdf"></div></div>
+<div class="toolbar"><button id="academyUploadEbook" type="button">Carregar PDF privado</button></div><div id="academyEbookMsg" class="status">Selecciona um e-book e carrega o PDF.</div></div>
+<div class="panel"><h3>Módulos e aulas dos cursos online</h3>
+<div class="form-grid"><div class="field full"><label for="academyCourseProduct">Curso online</label><select id="academyCourseProduct"></select></div></div>
+<form id="academyModuleForm"><input type="hidden" id="academyModuleId"><div class="form-grid">
+<div class="field"><label for="academyModuleTitle">Nome do módulo</label><input id="academyModuleTitle" required maxlength="180"></div>
+<div class="field"><label for="academyModuleOrder">Ordem</label><input id="academyModuleOrder" type="number" min="0" value="0"></div>
+<div class="field full"><label for="academyModuleDescription">Descrição</label><textarea id="academyModuleDescription" rows="2" maxlength="1200"></textarea></div>
+</div><div class="toolbar"><button type="submit">Guardar módulo</button><button type="button" class="secondary" id="academyModuleClear">Limpar</button></div><div id="academyModuleMsg" class="status">Cria os módulos do curso seleccionado.</div></form>
+<div id="academyModulesData" class="status">Selecciona um curso para consultar os módulos.</div>
+<hr>
+<form id="academyLessonForm"><input type="hidden" id="academyLessonId"><div class="form-grid">
+<div class="field full"><label for="academyLessonModule">Módulo</label><select id="academyLessonModule" required></select></div>
+<div class="field"><label for="academyLessonTitle">Título da aula</label><input id="academyLessonTitle" required maxlength="180"></div>
+<div class="field"><label for="academyLessonType">Tipo de aula</label><select id="academyLessonType"><option value="video">Vídeo</option><option value="text">Texto</option><option value="file">Material / ficheiro</option><option value="live">Aula ao vivo</option><option value="quiz">Questionário (estrutura)</option></select></div>
+<div class="field"><label for="academyLessonOrder">Ordem</label><input id="academyLessonOrder" type="number" min="0" value="0"></div>
+<div class="field"><label for="academyLessonDuration">Duração (segundos)</label><input id="academyLessonDuration" type="number" min="0"></div>
+<div class="field full"><label for="academyLessonDescription">Descrição</label><textarea id="academyLessonDescription" rows="2" maxlength="1200"></textarea></div>
+<div class="field full"><label for="academyLessonText">Conteúdo textual / instruções</label><textarea id="academyLessonText" rows="4" maxlength="12000"></textarea></div>
+<div class="field full"><label for="academyLessonFile">Vídeo ou material (MP4, PDF, DOCX, PPTX; até 90 MB)</label><input id="academyLessonFile" type="file" accept="video/mp4,video/webm,application/pdf,.doc,.docx,.ppt,.pptx"></div>
+<div class="field"><label><input id="academyLessonPreview" type="checkbox" style="width:auto"> Aula gratuita de pré-visualização</label></div>
+<div class="field"><label><input id="academyLessonPublished" type="checkbox" style="width:auto"> Publicar aula</label></div>
+</div><div class="toolbar"><button type="submit">Guardar aula</button><button type="button" class="secondary" id="academyLessonClear">Limpar</button></div><div id="academyLessonMsg" class="status">Selecciona um módulo e configura a aula.</div></form>
+<div id="academyLessonsData" class="status">Selecciona um curso para consultar as aulas.</div>
+</div>
+<div class="panel"><div class="toolbar"><h3>Produtos da Academia</h3><button class="secondary" id="academyReloadProducts">Actualizar</button></div><div id="academyProductsData" class="status">A carregar produtos...</div></div>
+ <div class="panel"><h3>Criar turma presencial</h3><form id="academyCohortForm"><div class="form-grid">
+ <div class="field full"><label for="academyCohortProduct">Formação presencial</label><select id="academyCohortProduct" required></select></div>
+ <div class="field"><label for="academyCohortName">Nome da turma</label><input id="academyCohortName" required maxlength="140" placeholder="Ex.: Importa Já — 2.ª edição"></div>
+ <div class="field"><label for="academyCohortVenue">Local</label><input id="academyCohortVenue" maxlength="240"></div>
+ <div class="field"><label for="academyCohortStart">Data de início</label><input id="academyCohortStart" type="date"></div>
+ <div class="field"><label for="academyCohortEnd">Data de fim</label><input id="academyCohortEnd" type="date"></div>
+ <div class="field"><label for="academyCohortDeadline">Prazo de inscrição</label><input id="academyCohortDeadline" type="date"></div>
+ <div class="field"><label for="academyCohortCapacity">Vagas (vazio = ilimitado)</label><input id="academyCohortCapacity" type="number" min="1"></div>
+ <div class="field"><label for="academyCohortStatus">Estado</label><select id="academyCohortStatus"><option value="draft">Rascunho</option><option value="open">Inscrições abertas</option><option value="closed">Fechada</option><option value="completed">Concluída</option><option value="cancelled">Cancelada</option></select></div>
+ </div><div class="toolbar"><button type="submit">Criar turma</button></div><div id="academyCohortMsg" class="status">As turmas abertas ficam visíveis aos utilizadores.</div></form><div id="academyCohortsData" class="status">A carregar turmas...</div></div>
+ <div class="panel"><h3>Formandos, presenças e conclusão das turmas</h3>
+ <p class="muted">Regista presenças por data. A conclusão é validada manualmente pela coordenação.</p>
+ <div class="form-grid"><div class="field"><label for="academyAttendanceCohort">Turma</label><select id="academyAttendanceCohort"><option value="">Selecciona uma turma</option></select></div><div class="field"><label for="academyAttendanceDate">Data da sessão</label><input id="academyAttendanceDate" type="date"></div></div>
+ <div class="toolbar"><button type="button" id="academyLoadRoster">Carregar formandos</button></div><div id="academyAttendanceMsg" class="status">Escolhe uma turma e a data.</div><div id="academyRosterData" class="status">A lista aparecerá aqui.</div></div>
+ <div class="panel"><h3>Emissão e gestão de certificados</h3>
+<p class="muted">A emissão exige pagamento confirmado. Para cursos online, todas as aulas publicadas devem estar concluídas. O código é gerado pelo servidor.</p>
+<form id="academyCertificateForm"><div class="form-grid">
+<div class="field"><label for="academyCertUser">UUID do formando</label><input id="academyCertUser" required placeholder="UUID da conta do aluno"></div>
+<div class="field"><label for="academyCertProduct">Formação / curso</label><select id="academyCertProduct" required></select></div>
+<div class="field"><label for="academyCertName">Nome a imprimir no certificado</label><input id="academyCertName" required maxlength="180"></div>
+<div class="field"><label for="academyCertType">Tipo</label><select id="academyCertType"><option value="digital">Digital</option><option value="physical">Físico</option><option value="both">Digital + físico</option></select></div>
+<div class="field full"><label for="academyCertFile">Ficheiro do certificado (opcional, PDF ou imagem; máximo 8 MB)</label><input id="academyCertFile" type="file" accept="application/pdf,image/jpeg,image/png"></div>
+</div><div class="toolbar"><button type="submit" id="academyCertIssue">Emitir certificado</button></div><div id="academyCertMsg" class="status">Preenche os dados para emitir.</div></form>
+<div id="academyCertificatesData" class="status">A carregar certificados...</div>
+</div>
+<div class="panel"><h3>Validar certificado</h3><div class="form-grid"><div class="field"><label for="academyVerifyCode">Código de validação</label><input id="academyVerifyCode" placeholder="AZB-2026-XXXXXXXXXX"></div></div><div class="toolbar"><button type="button" id="academyVerifyBtn">Verificar código</button></div><div id="academyVerifyResult" class="status">A verificação consulta apenas certificados emitidos e activos.</div></div>
+<div class="panel"><div class="toolbar"><h3>Compras e pagamentos da Academia</h3><button class="secondary" id="academyReloadPayments">Actualizar</button></div><div class="notice">Confirma a entrada efectiva do dinheiro antes de aprovar. A aprovação liberta o conteúdo comprado ou confirma a inscrição presencial.</div><div id="academyPaymentsData" class="status">A carregar pagamentos...</div></div>
+ </section>
+ <section id="settings" class="page"><h2>Estado do sistema</h2><div class="panel"><p><b>Autenticação:</b> Supabase Auth</p><p><b>Base de dados:</b> Supabase</p><p><b>Aplicação:</b> Cloudflare Workers</p><p><b>IMPORTA AI:</b> Cloudflare Workers AI → OpenRouter → Gemini (Gemini fica fora dos testes desta fase).</p><div id="systemStatus" class="status">Sessão administrativa protegida por verificação de função no Supabase.</div></div></section>
+</main></div></div>
+<script>
+const SUPABASE_URL="https://cebzzqhdhwftoremfyys.supabase.co";
+const SUPABASE_KEY="sb_publishable_PV9_3L9seUsNaGFYlQ_pBg_TpBuAajv";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function safeHttpUrl(value){try{const u=new URL(String(value||''));return u.protocol==='https:'||u.protocol==='http:'?u.href:''}catch(_){return ''}}
+function msg(id,text,error=false){$(id).textContent=text;$(id).className="status "+(error?"error":"ok")}
+async function ensureAdmin(user){
+ if(!user) throw new Error("Sessão não encontrada.");
+ const {data,error}=await db.rpc("admin_access_check");
+ if(error) throw new Error("Não foi possível confirmar a autorização administrativa: "+error.message);
+ if(data!==true) throw new Error("Esta conta não tem função administrativa autorizada.");
+ return true;
+}
+function showApp(user){$("login").classList.add("hidden");$("app").classList.remove("hidden");$("adminEmail").textContent=user.email||"Administrador";refreshOverview()}
+async function login(email,password){
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error) throw error;
+ try{await ensureAdmin(data.user)}catch(e){await db.auth.signOut();throw e}
+ showApp(data.user);
+}
+async function currentSession(){
+ const {data,error}=await db.auth.getSession();if(error)throw error;
+ if(data.session){try{await ensureAdmin(data.session.user);showApp(data.session.user)}catch(e){await db.auth.signOut();msg("loginMsg",e.message,true)}}
+}
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;msg("loginMsg","A autenticar...");try{await login($("email").value.trim(),$("password").value);$("password").value=""}catch(e){msg("loginMsg",e.message,true)}finally{$("loginBtn").disabled=false}});
+$("logoutBtn").onclick=async()=>{await db.auth.signOut();location.reload()};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.page).classList.add("active");if(b.dataset.page==="suppliers")loadSuppliers();if(b.dataset.page==="users")loadUsers();if(b.dataset.page==="ai")loadAI();if(b.dataset.page==="premium")loadPremiumAdmin();if(b.dataset.page==="academy")loadAcademyAdmin()});
+async function count(table){const {count,error}=await db.from(table).select("*",{count:"exact",head:true});if(error)throw error;return count??0}
+async function refreshOverview(){try{const [u,s,a]=await Promise.all([count("profiles"),count("suppliers"),count("ai_daily_usage")]);$("nUsers").textContent=u;$("nSuppliers").textContent=s;$("nAI").textContent=a;msg("connection","Ligação confirmada. Estatísticas actualizadas.")}catch(e){msg("connection","Erro ao consultar estatísticas: "+e.message,true)}}
+$("refreshBtn").onclick=refreshOverview;
+async function loadUsers(){msg("usersData","A consultar perfis...");const {data,error}=await db.from("profiles").select("id,full_name,phone,created_at").order("created_at",{ascending:false}).limit(200);if(error){msg("usersData",error.message,true);return}if(!data.length){msg("usersData","Ainda não existem perfis registados.");return} $("usersData").innerHTML='<div class="table-wrap"><table><thead><tr><th>Nome</th><th>Telefone</th><th>ID</th><th>Registo</th></tr></thead><tbody>'+data.map(x=>'<tr><td>'+esc(x.full_name||"—")+'</td><td>'+esc(x.phone||"—")+'</td><td><small>'+esc(x.id)+'</small></td><td>'+esc(x.created_at?new Date(x.created_at).toLocaleDateString("pt-AO"):"—")+'</td></tr>').join("")+'</tbody></table></div>'}
+$("loadUsers").onclick=loadUsers;
+function clearSupplier(){ $("supplierForm").reset();$("supplierId").value="";$("sActive").checked=true;$("supplierFormTitle").textContent="Adicionar fornecedor";$("saveSupplier").textContent="Guardar fornecedor"}
+$("cancelEdit").onclick=clearSupplier;
+$("supplierForm").addEventListener("submit",async e=>{e.preventDefault();const id=$("supplierId").value;const rawWebsite=$("sWebsite").value.trim();const safeWebsite=safeHttpUrl(rawWebsite);if(rawWebsite&&!safeWebsite){msg("supplierMsg","O website deve começar por http:// ou https://.",true);return}const payload={name:$("sName").value.trim(),country:$("sCountry").value.trim(),city:$("sCity").value.trim()||null,category:$("sCategory").value.trim()||null,platform:$("sPlatform").value.trim()||null,website:safeWebsite||null,contact:$("sContact").value.trim()||null,description:$("sDescription").value.trim()||null,is_verified:$("sVerified").checked,is_active:$("sActive").checked};$("saveSupplier").disabled=true;try{const q=id?db.from("suppliers").update(payload).eq("id",id):db.from("suppliers").insert(payload);const {error}=await q;if(error)throw error;msg("supplierMsg",id?"Fornecedor actualizado.":"Fornecedor adicionado.");clearSupplier();await loadSuppliers();await refreshOverview()}catch(err){msg("supplierMsg","Não foi possível guardar: "+err.message,true)}finally{$("saveSupplier").disabled=false}});
+async function loadSuppliers(){msg("suppliersData","A consultar fornecedores...");const {data,error}=await db.from("suppliers").select("id,name,country,city,category,platform,website,contact,description,is_verified,is_active,created_at").order("created_at",{ascending:false}).limit(500);if(error){msg("suppliersData",error.message,true);return}const term=$("supplierSearch").value.trim().toLowerCase();const rows=data.filter(x=>[x.name,x.country,x.city,x.category,x.platform].join(" ").toLowerCase().includes(term));if(!rows.length){msg("suppliersData","Nenhum fornecedor encontrado. Podes adicionar o primeiro no formulário acima.");return}$("suppliersData").innerHTML='<div class="table-wrap"><table><thead><tr><th>Fornecedor</th><th>País / Categoria</th><th>Estado</th><th>Acções</th></tr></thead><tbody>'+rows.map(x=>'<tr><td><b>'+esc(x.name)+'</b><br><small class="muted">'+esc(x.platform||"")+'</small></td><td>'+esc(x.country)+(x.city?" · "+esc(x.city):"")+'<br><small class="muted">'+esc(x.category||"Sem categoria")+'</small></td><td><span class="tag '+(x.is_active?"":"off")+'">'+(x.is_active?"Activo":"Oculto")+'</span> '+(x.is_verified?"<span class=\"tag\">Verificado</span>":"")+'</td><td><div class="actions"><button class="secondary" data-edit="'+esc(x.id)+'">Editar</button><button class="secondary" data-toggle="'+esc(x.id)+'" data-active="'+String(!!x.is_active)+'">'+(x.is_active?"Ocultar":"Publicar")+'</button><button class="danger" data-delete="'+esc(x.id)+'">Eliminar</button></div></td></tr>').join("")+'</tbody></table></div>'; $("suppliersData").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editSupplier(data.find(x=>x.id===b.dataset.edit)));$("suppliersData").querySelectorAll("[data-toggle]").forEach(b=>b.onclick=()=>toggleSupplier(b.dataset.toggle,b.dataset.active==="true"));$("suppliersData").querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>deleteSupplier(b.dataset.delete))}
+function editSupplier(x){if(!x)return;$("supplierId").value=x.id;$("sName").value=x.name||"";$("sCountry").value=x.country||"";$("sCity").value=x.city||"";$("sCategory").value=x.category||"";$("sPlatform").value=x.platform||"";$("sWebsite").value=x.website||"";$("sContact").value=x.contact||"";$("sDescription").value=x.description||"";$("sVerified").checked=!!x.is_verified;$("sActive").checked=!!x.is_active;$("supplierFormTitle").textContent="Editar fornecedor";$("saveSupplier").textContent="Actualizar fornecedor";window.scrollTo({top:0,behavior:"smooth"})}
+async function toggleSupplier(id,active){if(!confirm(active?"Ocultar este fornecedor?":"Publicar este fornecedor?"))return;const {error}=await db.from("suppliers").update({is_active:!active}).eq("id",id);if(error){msg("suppliersData",error.message,true);return}await loadSuppliers();await refreshOverview()}
+async function deleteSupplier(id){if(!confirm("Eliminar definitivamente este fornecedor? Esta acção não pode ser anulada."))return;const {error}=await db.from("suppliers").delete().eq("id",id);if(error){msg("suppliersData",error.message,true);return}await loadSuppliers();await refreshOverview()}
+$("reloadSuppliers").onclick=loadSuppliers;$("supplierSearch").addEventListener("input",()=>loadSuppliers());
+async function loadAI(){msg("aiData","A consultar utilização...");const {data,error}=await db.from("ai_daily_usage").select("user_id,usage_date,consultations").order("usage_date",{ascending:false}).limit(300);if(error){msg("aiData",error.message,true);return}if(!data.length){msg("aiData","Ainda não existem registos de utilização.");return}$("aiData").innerHTML='<div class="table-wrap"><table><thead><tr><th>Utilizador</th><th>Data</th><th>Consultas</th></tr></thead><tbody>'+data.map(x=>'<tr><td><small>'+esc(x.user_id)+'</small></td><td>'+esc(x.usage_date)+'</td><td>'+esc(x.consultations)+'</td></tr>').join("")+'</tbody></table></div>'}
+$("loadAI").onclick=loadAI;
+
+function clearPremiumPlan(){
+ $("premiumPlanForm").reset();$("premiumPlanId").value="";$("premiumPlanName").value="Premium mensal";$("premiumPlanDays").value="30";$("premiumPlanActive").checked=false;$("savePremiumPlan").textContent="Guardar plano";
+}
+$("clearPremiumPlan").onclick=clearPremiumPlan;
+$("premiumPlanForm").addEventListener("submit",async e=>{
+ e.preventDefault();const id=$("premiumPlanId").value;
+ const payload={name:$("premiumPlanName").value.trim(),description:$("premiumPlanDescription").value.trim()||null,duration_days:Number($("premiumPlanDays").value),price_kz:Number($("premiumPlanPrice").value),is_active:$("premiumPlanActive").checked,updated_at:new Date().toISOString()};
+ if(!payload.name||!Number.isInteger(payload.duration_days)||payload.duration_days<1||!Number.isFinite(payload.price_kz)||payload.price_kz<=0){msg("premiumPlanMsg","Indica um nome, duração e preço válidos. O preço deve ser superior a zero.",true);return}
+ if(payload.is_active&&payload.price_kz<=0){msg("premiumPlanMsg","Um plano activo precisa de preço superior a zero.",true);return}
+ $("savePremiumPlan").disabled=true;
+ try{const q=id?db.from("premium_plans").update(payload).eq("id",id):db.from("premium_plans").insert(payload);const {error}=await q;if(error)throw error;msg("premiumPlanMsg","Plano guardado com sucesso.");clearPremiumPlan();await loadPremiumAdmin()}
+ catch(err){msg("premiumPlanMsg","Não foi possível guardar o plano: "+err.message,true)}
+ finally{$("savePremiumPlan").disabled=false}
+});
+function editPremiumPlan(p){
+ $("premiumPlanId").value=p.id;$("premiumPlanName").value=p.name||"";$("premiumPlanDescription").value=p.description||"";$("premiumPlanDays").value=p.duration_days;$("premiumPlanPrice").value=p.price_kz;$("premiumPlanActive").checked=!!p.is_active;$("savePremiumPlan").textContent="Actualizar plano";window.scrollTo({top:0,behavior:"smooth"});
+}
+$("premiumSettingsForm").addEventListener("submit",async e=>{
+ e.preventDefault();const payload={id:1,bank_name:$("payBank").value.trim()||null,account_name:$("payHolder").value.trim()||null,iban:$("payIban").value.trim()||null,multicaixa_phone:$("payExpress").value.trim()||null,payment_instructions:$("payInstructions").value.trim()||null,updated_at:new Date().toISOString()};
+ try{const {error}=await db.from("premium_payment_settings").upsert(payload,{onConflict:"id"});if(error)throw error;msg("premiumSettingsMsg","Dados de pagamento actualizados.");}
+ catch(err){msg("premiumSettingsMsg","Não foi possível guardar: "+err.message,true)}
+});
+
+function clearStudentEligibilityForm(){
+ $("studentEligibilityForm").reset();
+ $("studentPermanent").checked=true;
+ $("studentEligible").checked=true;
+}
+$("clearStudentEligibility").onclick=clearStudentEligibilityForm;
+$("studentEligibilityForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const userId=$("studentUserId").value.trim();
+ const uuid=new RegExp("^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$","i");
+ if(!uuid.test(userId)){msg("studentEligibilityMsg","O ID deve ser um UUID válido da conta do aluno.",true);return}
+ const {data:{user}}=await db.auth.getUser();
+ const payload={user_id:userId,student_name:$("studentName").value.trim(),phone:$("studentPhone").value.trim()||null,cohort:$("studentCohort").value.trim()||null,notes:$("studentNotes").value.trim()||null,is_eligible:$("studentEligible").checked,benefit_permanent:$("studentPermanent").checked,validated_by:user?.id||null,validated_at:new Date().toISOString(),updated_at:new Date().toISOString()};
+ if(!payload.student_name||!payload.benefit_permanent){msg("studentEligibilityMsg","Indica o nome e confirma o benefício permanente.",true);return}
+ $("saveStudentEligibility").disabled=true;
+ try{
+  const {error}=await db.from("importa_ja_students").upsert(payload,{onConflict:"user_id"});
+  if(error)throw error;
+  msg("studentEligibilityMsg","Registo do aluno guardado. A elegibilidade permanente foi actualizada.");
+  clearStudentEligibilityForm();await loadImportaJaStudents();
+ }catch(err){msg("studentEligibilityMsg","Não foi possível guardar: "+err.message,true)}
+ finally{$("saveStudentEligibility").disabled=false}
+});
+async function loadImportaJaStudents(){
+ msg("studentEligibilityData","A consultar alunos...");
+ const {data,error}=await db.from("importa_ja_students").select("id,user_id,student_name,phone,cohort,is_eligible,benefit_permanent,validated_at").order("validated_at",{ascending:false}).limit(500);
+ if(error){msg("studentEligibilityData",error.message,true);return}
+ if(!data.length){msg("studentEligibilityData","Ainda não existem alunos validados.");return}
+ $("studentEligibilityData").innerHTML='<div class="table-wrap"><table><thead><tr><th>Aluno</th><th>Conta / Telefone</th><th>Turma</th><th>Benefício</th><th>Estado</th><th>Acção</th></tr></thead><tbody>'+data.map(x=>'<tr><td><b>'+esc(x.student_name)+'</b></td><td><small>'+esc(x.user_id)+'</small><br>'+esc(x.phone||"—")+'</td><td>'+esc(x.cohort||"—")+'</td><td>'+(x.benefit_permanent?"Permanente":"Não permanente")+'</td><td>'+(x.is_eligible?'<span class="tag">Elegível</span>':'<span class="tag off">Revogado</span>')+'</td><td><button class="secondary" data-student-toggle="'+esc(x.id)+'" data-eligible="'+String(!!x.is_eligible)+'">'+(x.is_eligible?"Revogar":"Restaurar")+'</button></td></tr>').join("")+'</tbody></table></div>';
+ $("studentEligibilityData").querySelectorAll("[data-student-toggle]").forEach(b=>b.onclick=()=>toggleStudentEligibility(b.dataset.studentToggle,b.dataset.eligible==="true"));
+}
+async function toggleStudentEligibility(id,currentlyEligible){
+ const action=currentlyEligible?"revogar":"restaurar";
+ if(!confirm("Confirmas "+action+" a elegibilidade deste aluno?"))return;
+ const {error}=await db.from("importa_ja_students").update({is_eligible:!currentlyEligible,updated_at:new Date().toISOString()}).eq("id",id);
+ if(error){msg("studentEligibilityData","Não foi possível actualizar: "+error.message,true);return}
+ await loadImportaJaStudents();
+}
+async function loadPremiumAdmin(){
+ msg("premiumPlansData","A consultar planos...");
+ const [plansRes,settingsRes]=await Promise.all([
+  db.from("premium_plans").select("id,name,description,duration_days,price_kz,is_active").order("duration_days"),
+  db.from("premium_payment_settings").select("bank_name,account_name,iban,multicaixa_phone,payment_instructions").eq("id",1).maybeSingle()
+ ]);
+ if(plansRes.error)msg("premiumPlansData",plansRes.error.message,true);
+ else if(!plansRes.data.length)msg("premiumPlansData","Ainda não existem planos.");
+ else{
+  const plans=plansRes.data;
+  $("premiumPlansData").innerHTML='<div class="table-wrap"><table><thead><tr><th>Plano</th><th>Preço</th><th>Duração</th><th>Estado</th><th>Acção</th></tr></thead><tbody>'+plans.map(p=>'<tr><td><b>'+esc(p.name)+'</b></td><td>'+Number(p.price_kz).toLocaleString("pt-AO")+' Kz</td><td>'+esc(p.duration_days)+' dias</td><td>'+(p.is_active?'<span class="tag">Activo</span>':'<span class="tag off">Inactivo</span>')+'</td><td><button class="secondary" data-plan-edit="'+esc(p.id)+'">Editar</button></td></tr>').join("")+'</tbody></table></div>';
+  $("premiumPlansData").querySelectorAll("[data-plan-edit]").forEach(b=>b.onclick=()=>editPremiumPlan(plans.find(p=>p.id===b.dataset.planEdit)));
+ }
+ if(settingsRes.error)msg("premiumSettingsMsg",settingsRes.error.message,true);
+ else{const s=settingsRes.data||{};$("payBank").value=s.bank_name||"";$("payHolder").value=s.account_name||"";$("payIban").value=s.iban||"";$("payExpress").value=s.multicaixa_phone||"";$("payInstructions").value=s.payment_instructions||"";}
+ await loadPremiumRequests();
+ await loadPremiumSubscriptions();
+ await loadImportaJaStudents();
+}
+async function loadPremiumSubscriptions(){
+ msg("premiumSubscriptionsData","A consultar assinaturas...");
+ const {data,error}=await db.from("premium_subscriptions").select("id,user_id,starts_at,ends_at,status,premium_plans(name)").order("created_at",{ascending:false}).limit(300);
+ if(error){msg("premiumSubscriptionsData",error.message,true);return}
+ if(!data.length){msg("premiumSubscriptionsData","Ainda não existem assinaturas.");return}
+ $("premiumSubscriptionsData").innerHTML='<div class="table-wrap"><table><thead><tr><th>Utilizador</th><th>Plano</th><th>Início</th><th>Validade</th><th>Estado</th></tr></thead><tbody>'+data.map(s=>{
+  const expired=new Date(s.ends_at).getTime()<=Date.now()||s.status!=="active";
+  return '<tr><td><small>'+esc(s.user_id)+'</small></td><td>'+esc(s.premium_plans?.name||"Premium")+'</td><td>'+new Date(s.starts_at).toLocaleString("pt-AO")+'</td><td>'+new Date(s.ends_at).toLocaleString("pt-AO")+'</td><td>'+(expired?'<span class="tag off">Expirado / inactivo</span>':'<span class="tag">Activo</span>')+'</td></tr>';
+ }).join("")+'</tbody></table></div>';
+}
+async function loadPremiumRequests(){
+ msg("premiumRequestsData","A consultar pedidos...");
+ const {data,error}=await db.from("premium_payment_requests").select("id,user_id,plan_id,payment_method,amount_kz,payer_name,payer_phone,transaction_reference,proof_url,user_note,status,rejection_reason,created_at").order("created_at",{ascending:false}).limit(300);
+ if(error){msg("premiumRequestsData",error.message,true);return}
+ if(!data.length){msg("premiumRequestsData","Ainda não existem pedidos de pagamento.");return}
+ const rows=await Promise.all(data.map(async r=>{
+  let proof="";
+  if(r.proof_url){const {data:signed}=await db.storage.from("premium-proofs").createSignedUrl(r.proof_url,600);if(signed?.signedUrl)proof='<a href="'+esc(signed.signedUrl)+'" target="_blank" rel="noopener noreferrer">Abrir comprovativo</a>';}
+  const method=r.payment_method==="bank_transfer"?"Transferência bancária":"Multicaixa Express";
+  const state=r.status==="pending"?"Pendente":r.status==="approved"?"Aprovado":"Rejeitado";
+  const actions=r.status==="pending"?'<div class="actions"><button data-approve="'+esc(r.id)+'">Aprovar e activar</button><button class="danger" data-reject="'+esc(r.id)+'">Rejeitar</button></div>':(r.rejection_reason?'<small class="muted">Motivo: '+esc(r.rejection_reason)+'</small>':"—");
+  return '<tr><td><b>'+esc(r.payer_name)+'</b><br><small>'+esc(r.user_id)+'</small></td><td>'+method+'<br>'+esc(r.payer_phone||"")+'</td><td><b>'+Number(r.amount_kz).toLocaleString("pt-AO")+' Kz</b><br><small>Ref.: '+esc(r.transaction_reference||"—")+'</small></td><td>'+proof+(r.user_note?'<p>'+esc(r.user_note)+'</p>':"")+'</td><td>'+state+'<br><small>'+new Date(r.created_at).toLocaleString("pt-AO")+'</small></td><td>'+actions+'</td></tr>';
+ }));
+ $("premiumRequestsData").innerHTML='<div class="table-wrap"><table><thead><tr><th>Pagador / Utilizador</th><th>Método</th><th>Valor / Referência</th><th>Comprovativo</th><th>Estado</th><th>Acção</th></tr></thead><tbody>'+rows.join("")+'</tbody></table></div>';
+ $("premiumRequestsData").querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>reviewPremiumPayment(b.dataset.approve,"approved"));
+ $("premiumRequestsData").querySelectorAll("[data-reject]").forEach(b=>b.onclick=()=>reviewPremiumPayment(b.dataset.reject,"rejected"));
+}
+async function reviewPremiumPayment(id,decision){
+ let reason=null;
+ if(decision==="approved"){if(!confirm("Confirmaste a entrada do dinheiro? Ao aprovar, o Premium será activado."))return}
+ else{reason=prompt("Indica o motivo da rejeição (opcional):") ;if(reason===null)return;if(!confirm("Confirmas a rejeição deste pedido?"))return}
+ const {data,error}=await db.rpc("review_premium_payment",{p_request_id:id,p_decision:decision,p_rejection_reason:reason});
+ if(error){msg("premiumRequestsData","Não foi possível analisar o pedido: "+error.message,true);return}
+ msg("premiumRequestsData",decision==="approved"?"Pagamento aprovado e assinatura activada.":"Pedido rejeitado.");
+ await loadPremiumRequests();await refreshOverview();
+}
+$("reloadPremiumRequests").onclick=loadPremiumRequests;
+
+
+async function loadAcademyCategories(){
+ const {data,error}=await db.from("academy_categories").select("id,name").eq("is_active",true).order("sort_order");
+ if(error)throw error;
+ $("academyProductCategory").innerHTML=data.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join("");
+}
+function resetAcademyProduct(){
+ $("academyProductForm").reset();$("academyProductId").value="";$("academyProductTitle").textContent="Publicar produto";$("academyProductSave").textContent="Guardar produto";
+}
+$("academyProductClear").onclick=resetAcademyProduct;
+$("academyProductForm").addEventListener("submit",async e=>{
+ e.preventDefault();const id=$("academyProductId").value;
+ const payload={product_type:$("academyProductType").value,category_id:$("academyProductCategory").value||null,title:$("academyProductName").value.trim(),slug:$("academyProductSlug").value.trim().toLowerCase(),price_kz:Number($("academyProductPrice").value),workload_hours:$("academyProductHours").value?Number($("academyProductHours").value):null,instructor_name:$("academyProductInstructor").value.trim()||null,cover_url:$("academyProductCover").value.trim()||null,short_description:$("academyProductShort").value.trim()||null,description:$("academyProductDescription").value.trim()||null,status:$("academyProductStatus").value,access_days:$("academyProductAccess").value?Number($("academyProductAccess").value):null,updated_at:new Date().toISOString()};
+ if(!payload.title||!payload.slug||!Number.isFinite(payload.price_kz)||payload.price_kz<0){msg("academyProductMsg","Preenche o título, slug e preço válido.",true);return}
+ try{const {data:{user}}=await db.auth.getUser();if(!id)payload.created_by=user?.id||null;const q=id?db.from("academy_products").update(payload).eq("id",id):db.from("academy_products").insert(payload);const {error}=await q;if(error)throw error;msg("academyProductMsg",id?"Produto actualizado.":"Produto criado.");resetAcademyProduct();await loadAcademyProducts()}catch(err){msg("academyProductMsg","Não foi possível guardar: "+err.message,true)}
+});
+async function loadAcademyProducts(){
+ msg("academyProductsData","A consultar produtos...");
+ const {data,error}=await db.from("academy_products").select("id,title,slug,product_type,category_id,price_kz,status,short_description,description,cover_url,workload_hours,instructor_name,access_days,academy_categories(name)").order("created_at",{ascending:false}).limit(300);
+ if(error){msg("academyProductsData",error.message,true);return}
+ if(!data.length){msg("academyProductsData","Ainda não existem produtos. Cria o primeiro acima.");$("academyCohortProduct").innerHTML="";return}
+ $("academyProductsData").innerHTML='<div class="table-wrap"><table><thead><tr><th>Produto</th><th>Categoria</th><th>Preço</th><th>Estado</th><th>Acções</th></tr></thead><tbody>'+data.map(p=>'<tr><td><b>'+esc(p.title)+'</b><br><small>'+esc(p.product_type)+'</small></td><td>'+esc(p.academy_categories?.name||"—")+'</td><td>'+Number(p.price_kz).toLocaleString("pt-AO")+' Kz</td><td>'+esc(p.status)+'</td><td><div class="actions"><button class="secondary" data-academy-edit="'+esc(p.id)+'">Editar</button><button class="secondary" data-academy-archive="'+esc(p.id)+'">Arquivar</button></div></td></tr>').join("")+'</tbody></table></div>';
+ $("academyProductsData").querySelectorAll("[data-academy-edit]").forEach(b=>b.onclick=()=>editAcademyProduct(data.find(p=>p.id===b.dataset.academyEdit)));
+ $("academyProductsData").querySelectorAll("[data-academy-archive]").forEach(b=>b.onclick=()=>archiveAcademyProduct(b.dataset.academyArchive));
+ const inPerson=data.filter(p=>p.product_type==="in_person");$("academyCohortProduct").innerHTML=inPerson.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.title)+'</option>').join("");
+}
+function editAcademyProduct(p){
+ if(!p)return;$("academyProductId").value=p.id;$("academyProductType").value=p.product_type;$("academyProductCategory").value=p.category_id||"";$("academyProductName").value=p.title||"";$("academyProductSlug").value=p.slug||"";$("academyProductPrice").value=p.price_kz;$("academyProductHours").value=p.workload_hours??"";$("academyProductInstructor").value=p.instructor_name||"";$("academyProductCover").value=p.cover_url||"";$("academyProductShort").value=p.short_description||"";$("academyProductDescription").value=p.description||"";$("academyProductStatus").value=p.status;$("academyProductAccess").value=p.access_days??"";$("academyProductTitle").textContent="Editar produto";$("academyProductSave").textContent="Actualizar produto";window.scrollTo({top:0,behavior:"smooth"});
+}
+async function archiveAcademyProduct(id){if(!confirm("Arquivar este produto? Não será apresentado para novas compras."))return;const {error}=await db.from("academy_products").update({status:"archived",updated_at:new Date().toISOString()}).eq("id",id);if(error){msg("academyProductsData",error.message,true);return}await loadAcademyProducts()}
+$("academyReloadProducts").onclick=loadAcademyProducts;
+$("academyCohortForm").addEventListener("submit",async e=>{
+ e.preventDefault();const payload={product_id:$("academyCohortProduct").value,cohort_name:$("academyCohortName").value.trim(),venue:$("academyCohortVenue").value.trim()||null,start_date:$("academyCohortStart").value||null,end_date:$("academyCohortEnd").value||null,registration_deadline:$("academyCohortDeadline").value||null,capacity:$("academyCohortCapacity").value?Number($("academyCohortCapacity").value):null,status:$("academyCohortStatus").value};
+ if(!payload.product_id){msg("academyCohortMsg","Cria primeiro um produto do tipo formação presencial.",true);return}
+ const {error}=await db.from("academy_cohorts").insert(payload);if(error){msg("academyCohortMsg","Não foi possível criar turma: "+error.message,true);return}
+ msg("academyCohortMsg","Turma criada.");$("academyCohortForm").reset();await loadAcademyCohorts();
+});
+async function loadAcademyCohorts(){
+ const {data,error}=await db.from("academy_cohorts").select("id,product_id,cohort_name,start_date,end_date,venue,capacity,status,academy_products(title)").order("created_at",{ascending:false}).limit(200);
+ if(error){msg("academyCohortsData",error.message,true);return}
+ if(!data.length){msg("academyCohortsData","Ainda não existem turmas.");return}
+ $("academyCohortsData").innerHTML='<div class="table-wrap"><table><thead><tr><th>Turma</th><th>Datas / Local</th><th>Vagas</th><th>Estado</th></tr></thead><tbody>'+data.map(c=>'<tr><td><b>'+esc(c.cohort_name)+'</b><br><small>'+esc(c.academy_products?.title||"")+'</small></td><td>'+esc(c.start_date||"A definir")+' – '+esc(c.end_date||"A definir")+'<br>'+esc(c.venue||"")+'</td><td>'+esc(c.capacity??"Ilimitadas")+'</td><td>'+esc(c.status)+'</td></tr>').join("")+'</tbody></table></div>';
+ $("academyAttendanceCohort").innerHTML='<option value="">Selecciona uma turma</option>'+data.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.cohort_name)+' · '+esc(x.academy_products?.title||"")+"</option>").join("");
+}
+
+async function loadAcademyRoster(){
+ const cohortId=$("academyAttendanceCohort").value,date=$("academyAttendanceDate").value;
+ if(!cohortId||!date){msg("academyAttendanceMsg","Selecciona turma e data.",true);return}
+ msg("academyRosterData","A carregar...");
+ const {data:cohort,error:ce}=await db.from("academy_cohorts").select("id,product_id,cohort_name").eq("id",cohortId).single();
+ if(ce){msg("academyRosterData",ce.message,true);return}
+ const {data:enrollments,error}=await db.from("academy_enrollments").select("id,user_id,product_id,status,enrolled_at").eq("cohort_id",cohortId).in("status",["confirmed","completed"]).order("enrolled_at");
+ if(error){msg("academyRosterData",error.message,true);return}
+ if(!enrollments?.length){msg("academyRosterData","Não há inscrições confirmadas.");return}
+ const ids=enrollments.map(x=>x.user_id);
+ const [pr,at]=await Promise.all([db.from("profiles").select("id,full_name,phone").in("id",ids),db.from("academy_attendance").select("enrollment_id,present,notes").eq("cohort_id",cohortId).eq("session_date",date)]);
+ if(pr.error||at.error){msg("academyRosterData",(pr.error||at.error).message,true);return}
+ const pm=new Map((pr.data||[]).map(x=>[x.id,x])),am=new Map((at.data||[]).map(x=>[x.enrollment_id,x]));
+ $("academyRosterData").innerHTML='<div class="table-wrap"><table><thead><tr><th>Formando</th><th>Contacto / UUID</th><th>Presença</th><th>Conclusão</th><th>Certificado</th></tr></thead><tbody>'+
+ enrollments.map(e=>{const p=pm.get(e.user_id)||{},a=am.get(e.id);return '<tr><td>'+esc(p.full_name||"Sem nome")+'</td><td>'+esc(p.phone||"—")+'<br><small>'+esc(e.user_id)+'</small></td><td><label><input type="checkbox" data-att="'+esc(e.id)+'" '+(a?.present?'checked':'')+' style="width:auto"> Presente</label><br><input data-note="'+esc(e.id)+'" value="'+esc(a?.notes||'')+'" placeholder="Observação" style="margin-top:5px"></td><td><select data-status="'+esc(e.id)+'"><option value="confirmed" '+(e.status==="confirmed"?"selected":"")+'>Inscrito</option><option value="completed" '+(e.status==="completed"?"selected":"")+'>Concluído</option></select></td><td><button class="secondary" data-cert="'+esc(e.user_id)+'" data-name="'+esc(p.full_name||"")+'" data-product="'+esc(cohort.product_id)+'">Preparar</button></td></tr>'}).join("")+
+ '</tbody></table></div><button type="button" id="academySaveAttendance">Guardar presenças e estados</button>';
+ $("academyRosterData").querySelectorAll("[data-cert]").forEach(b=>b.onclick=()=>{$("academyCertUser").value=b.dataset.cert;$("academyCertName").value=b.dataset.name;$("academyCertProduct").value=b.dataset.product;msg("academyCertMsg","Confirma os dados antes de emitir.")});
+ $("academySaveAttendance").onclick=()=>saveAcademyAttendance(cohortId,date,enrollments);
+ msg("academyAttendanceMsg",enrollments.length+" formando(s) carregados.");
+}
+async function saveAcademyAttendance(cohortId,date,enrollments){
+ const {data,error:ae}=await db.auth.getUser();if(ae||!data.user){msg("academyAttendanceMsg","Sessão inválida.",true);return}
+ const rows=enrollments.map(e=>({enrollment_id:e.id,cohort_id:cohortId,user_id:e.user_id,session_date:date,present:$("academyRosterData").querySelector('[data-att="'+e.id+'"]').checked,notes:$("academyRosterData").querySelector('[data-note="'+e.id+'"]').value.trim()||null,recorded_by:data.user.id,recorded_at:new Date().toISOString()}));
+ const {error}=await db.from("academy_attendance").upsert(rows,{onConflict:"enrollment_id,session_date"});
+ if(error){msg("academyAttendanceMsg",error.message,true);return}
+ for(const e of enrollments){const status=$("academyRosterData").querySelector('[data-status="'+e.id+'"]').value;if(status!==e.status){const r=await db.from("academy_enrollments").update({status}).eq("id",e.id);if(r.error){msg("academyAttendanceMsg","Presenças guardadas; erro no estado: "+r.error.message,true);return}}}
+ msg("academyAttendanceMsg","Presenças e estados guardados.");await loadAcademyRoster();
+}
+$("academyLoadRoster").onclick=loadAcademyRoster;
+$("academyAttendanceDate").value=new Date().toISOString().slice(0,10);
+
+async function loadAcademyPayments(){
+ msg("academyPaymentsData","A consultar pedidos...");
+ const {data,error}=await db.from("academy_payment_requests").select("id,user_id,payment_method,payer_name,payer_phone,transaction_reference,status,proof_path,created_at,academy_orders(amount_kz,product_id,academy_products(title))").order("created_at",{ascending:false}).limit(300);
+ if(error){msg("academyPaymentsData",error.message,true);return}
+ if(!data.length){msg("academyPaymentsData","Ainda não existem pagamentos submetidos.");return}
+ const rows=await Promise.all(data.map(async r=>{let proof="";if(r.proof_path){const {data:s}=await db.storage.from("academy-private").createSignedUrl(r.proof_path,600);if(s?.signedUrl)proof='<a href="'+esc(s.signedUrl)+'" target="_blank" rel="noopener noreferrer">Ver comprovativo</a>'}
+ const actions=r.status==="pending"?'<div class="actions"><button data-academy-approve="'+esc(r.id)+'">Aprovar</button><button class="danger" data-academy-reject="'+esc(r.id)+'">Rejeitar</button></div>':esc(r.status);
+ return '<tr><td>'+esc(r.payer_name)+'<br><small>'+esc(r.user_id)+'</small></td><td>'+esc(r.academy_orders?.academy_products?.title||"Produto")+'</td><td>'+Number(r.academy_orders?.amount_kz||0).toLocaleString("pt-AO")+' Kz<br>'+esc(r.transaction_reference||"—")+'</td><td>'+proof+'</td><td>'+esc(r.status)+'</td><td>'+actions+'</td></tr>'}));
+ $("academyPaymentsData").innerHTML='<div class="table-wrap"><table><thead><tr><th>Pagador</th><th>Produto</th><th>Valor / Ref.</th><th>Comprovativo</th><th>Estado</th><th>Acção</th></tr></thead><tbody>'+rows.join("")+'</tbody></table></div>';
+ $("academyPaymentsData").querySelectorAll("[data-academy-approve]").forEach(b=>b.onclick=()=>reviewAcademyPayment(b.dataset.academyApprove,"approved"));
+ $("academyPaymentsData").querySelectorAll("[data-academy-reject]").forEach(b=>b.onclick=()=>reviewAcademyPayment(b.dataset.academyReject,"rejected"));
+}
+async function reviewAcademyPayment(id,decision){
+ let reason=null;if(decision==="approved"){if(!confirm("Confirmaste a entrada do dinheiro? A compra será libertada."))return}else{reason=prompt("Motivo da rejeição (opcional):");if(reason===null)return;if(!confirm("Confirmas a rejeição?"))return}
+ const {error}=await db.rpc("academy_review_payment",{p_payment_request_id:id,p_decision:decision,p_rejection_reason:reason});
+ if(error){msg("academyPaymentsData","Não foi possível analisar: "+error.message,true);return}
+ msg("academyPaymentsData",decision==="approved"?"Pagamento aprovado e acesso concedido.":"Pagamento rejeitado.");await loadAcademyPayments();
+}
+$("academyReloadPayments").onclick=loadAcademyPayments;
+
+
+async function loadAcademyCertificates(){
+ const {data,error}=await db.from("academy_certificates").select("id,user_id,product_id,certificate_code,recipient_name,issue_date,certificate_type,file_path,status,academy_products(title)").order("created_at",{ascending:false}).limit(300);
+ if(error){msg("academyCertificatesData",error.message,true);return}
+ if(!data?.length){$("academyCertificatesData").textContent="Ainda não foram emitidos certificados.";return}
+ $("academyCertificatesData").innerHTML='<div class="table-wrap"><table><thead><tr><th>Formando</th><th>Formação</th><th>Código</th><th>Tipo / Estado</th><th>Acção</th></tr></thead><tbody>'+data.map(c=>'<tr><td>'+esc(c.recipient_name)+'<br><small>'+esc(c.user_id)+'</small></td><td>'+esc(c.academy_products?.title||"—")+'</td><td><b>'+esc(c.certificate_code)+'</b><br><small>'+esc(c.issue_date)+'</small></td><td>'+esc(c.certificate_type)+' · '+esc(c.status)+'</td><td>'+(c.status==="issued"?'<button class="danger" data-cert-revoke="'+esc(c.id)+'">Revogar</button>':'Revogado')+'</td></tr>').join("")+'</tbody></table></div>';
+ $("academyCertificatesData").querySelectorAll("[data-cert-revoke]").forEach(b=>b.onclick=()=>revokeAcademyCertificate(b.dataset.certRevoke));
+}
+async function loadAcademyCertificateProducts(){
+ const {data,error}=await db.from("academy_products").select("id,title,product_type").order("title");
+ if(error){msg("academyCertMsg",error.message,true);return}
+ $("academyCertProduct").innerHTML=(data||[]).filter(p=>p.product_type==="online_course"||p.product_type==="in_person").map(p=>'<option value="'+esc(p.id)+'">'+esc(p.title)+'</option>').join("");
+}
+async function revokeAcademyCertificate(id){
+ if(!confirm("Queres realmente revogar este certificado? O código deixará de ser validado."))return;
+ const {error}=await db.from("academy_certificates").update({status:"revoked"}).eq("id",id);
+ if(error){msg("academyCertificatesData",error.message,true);return}
+ await loadAcademyCertificates();
+}
+$("academyCertificateForm").addEventListener("submit",async e=>{
+ e.preventDefault();const btn=$("academyCertIssue");btn.disabled=true;let uploaded=null;
+ try{
+  const userId=$("academyCertUser").value.trim(),productId=$("academyCertProduct").value,file=$("academyCertFile").files[0];
+  if(!productId)throw new Error("Selecciona uma formação.");
+  if(file&&(file.size>8*1024*1024||!["application/pdf","image/jpeg","image/png"].includes(file.type)))throw new Error("O ficheiro deve ser PDF/JPG/PNG e não pode ultrapassar 8 MB.");
+  if(file){uploaded=productId+"/certificates/"+userId+"/"+crypto.randomUUID()+"-"+academySafeFileName(file.name);await academyUploadPrivate(uploaded,file)}
+  const {data,error}=await db.rpc("academy_issue_certificate",{p_user_id:userId,p_product_id:productId,p_recipient_name:$("academyCertName").value.trim(),p_certificate_type:$("academyCertType").value,p_file_path:uploaded});
+  if(error)throw error;
+  msg("academyCertMsg","Certificado emitido com sucesso. ID: "+data);
+  $("academyCertificateForm").reset();await loadAcademyCertificates();
+ }catch(err){if(uploaded)await db.storage.from("academy-private").remove([uploaded]);msg("academyCertMsg","Não foi possível emitir: "+err.message,true)}
+ finally{btn.disabled=false}
+});
+$("academyVerifyBtn").onclick=async()=>{
+ const code=$("academyVerifyCode").value.trim();if(!code){msg("academyVerifyResult","Introduz o código.",true);return}
+ const {data,error}=await db.rpc("academy_verify_certificate",{p_code:code});
+ if(error){msg("academyVerifyResult",error.message,true);return}
+ if(!data?.length){msg("academyVerifyResult","Certificado não encontrado, revogado ou código inválido.",true);return}
+ const c=data[0];$("academyVerifyResult").innerHTML='<b>Certificado válido</b><br>Formando: '+esc(c.recipient_name)+'<br>Formação: '+esc(c.product_title)+'<br>Data: '+esc(c.issue_date)+'<br>Tipo: '+esc(c.certificate_type)+'<br>Código: '+esc(c.certificate_code);
+};
+
+async function academyUploadPrivate(path,file){
+ const {error}=await db.storage.from("academy-private").upload(path,file,{upsert:false,contentType:file.type||"application/octet-stream"});
+ if(error)throw error;return path;
+}
+function academySafeFileName(name){return String(name||"ficheiro").replace(/[^a-zA-Z0-9._-]/g,"_").slice(-90)}
+async function loadAcademyContentSelectors(){
+ const {data,error}=await db.from("academy_products").select("id,title,product_type").order("title");
+ if(error)throw error;
+ const ebooks=(data||[]).filter(p=>p.product_type==="ebook"),courses=(data||[]).filter(p=>p.product_type==="online_course");
+ $("academyEbookProduct").innerHTML=ebooks.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.title)+'</option>').join("");
+ $("academyCourseProduct").innerHTML=courses.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.title)+'</option>').join("");
+ await loadAcademyModules();
+}
+$("academyUploadEbook").onclick=async()=>{
+ const productId=$("academyEbookProduct").value,file=$("academyEbookFile").files[0];
+ if(!productId||!file){msg("academyEbookMsg","Selecciona um e-book e o respectivo PDF.",true);return}
+ if(file.type!=="application/pdf"||file.size>90*1024*1024){msg("academyEbookMsg","O ficheiro deve ser PDF e não pode ultrapassar 90 MB.",true);return}
+ const btn=$("academyUploadEbook");btn.disabled=true;
+ try{
+  const path=productId+"/ebook/"+crypto.randomUUID()+"-"+academySafeFileName(file.name);
+  await academyUploadPrivate(path,file);
+  const {error}=await db.from("academy_products").update({content_file_path:path,updated_at:new Date().toISOString()}).eq("id",productId);
+  if(error){await db.storage.from("academy-private").remove([path]);throw error}
+  $("academyEbookFile").value="";msg("academyEbookMsg","PDF carregado e associado ao e-book. O acesso continua protegido por compra.");
+ }catch(e){msg("academyEbookMsg","Falha no carregamento: "+e.message,true)}
+ finally{btn.disabled=false}
+};
+$("academyCourseProduct").onchange=loadAcademyModules;
+async function loadAcademyModules(){
+ const productId=$("academyCourseProduct").value,modSel=$("academyLessonModule");
+ if(!productId){$("academyModulesData").textContent="Ainda não existem cursos online.";modSel.innerHTML="";$("academyLessonsData").textContent="";return}
+ const {data,error}=await db.from("academy_course_modules").select("id,title,description,sort_order").eq("product_id",productId).order("sort_order");
+ if(error){msg("academyModulesData",error.message,true);return}
+ modSel.innerHTML=(data||[]).map(m=>'<option value="'+esc(m.id)+'">'+esc(m.sort_order)+'. '+esc(m.title)+'</option>').join("");
+ $("academyModulesData").innerHTML=data?.length?data.map(m=>'<div class="item"><b>'+esc(m.sort_order)+'. '+esc(m.title)+'</b><p>'+esc(m.description||"")+'</p><button type="button" class="secondary" data-module-edit="'+esc(m.id)+'">Editar</button></div>').join(""):"Ainda não existem módulos neste curso.";
+ $("academyModulesData").querySelectorAll("[data-module-edit]").forEach(b=>b.onclick=()=>editAcademyModule(data.find(m=>m.id===b.dataset.moduleEdit)));
+ await loadAcademyLessons();
+}
+function editAcademyModule(m){if(!m)return;$("academyModuleId").value=m.id;$("academyModuleTitle").value=m.title;$("academyModuleDescription").value=m.description||"";$("academyModuleOrder").value=m.sort_order;$("academyModuleMsg").textContent="A editar módulo."}
+$("academyModuleClear").onclick=()=>{$("academyModuleForm").reset();$("academyModuleId").value="";$("academyModuleOrder").value=0};
+$("academyModuleForm").addEventListener("submit",async e=>{
+ e.preventDefault();const productId=$("academyCourseProduct").value;if(!productId){msg("academyModuleMsg","Selecciona um curso.",true);return}
+ const id=$("academyModuleId").value,payload={product_id:productId,title:$("academyModuleTitle").value.trim(),description:$("academyModuleDescription").value.trim()||null,sort_order:Number($("academyModuleOrder").value)||0};
+ const q=id?db.from("academy_course_modules").update(payload).eq("id",id):db.from("academy_course_modules").insert(payload);
+ const {error}=await q;if(error){msg("academyModuleMsg",error.message,true);return}
+ msg("academyModuleMsg",id?"Módulo actualizado.":"Módulo criado.");$("academyModuleClear").click();await loadAcademyModules();
+});
+$("academyLessonModule").onchange=loadAcademyLessons;
+async function loadAcademyLessons(){
+ const moduleId=$("academyLessonModule").value;if(!moduleId){$("academyLessonsData").textContent="Selecciona ou cria um módulo.";return}
+ const {data,error}=await db.from("academy_course_lessons").select("id,module_id,title,description,lesson_type,content_text,file_path,duration_seconds,sort_order,is_preview,is_published").eq("module_id",moduleId).order("sort_order");
+ if(error){msg("academyLessonsData",error.message,true);return}
+ $("academyLessonsData").innerHTML=data?.length?'<div class="table-wrap"><table><thead><tr><th>Aula</th><th>Tipo</th><th>Estado</th><th>Acção</th></tr></thead><tbody>'+data.map(l=>'<tr><td>'+esc(l.sort_order)+'. '+esc(l.title)+'</td><td>'+esc(l.lesson_type)+'</td><td>'+(l.is_published?"Publicada":"Rascunho")+(l.is_preview?" · Prévia":"")+'</td><td><button class="secondary" data-lesson-edit="'+esc(l.id)+'">Editar</button><button class="secondary" data-lesson-toggle="'+esc(l.id)+'" data-published="'+String(l.is_published)+'">'+(l.is_published?"Despublicar":"Publicar")+'</button></td></tr>').join("")+'</tbody></table></div>':"Ainda não existem aulas neste módulo.";
+ $("academyLessonsData").querySelectorAll("[data-lesson-edit]").forEach(b=>b.onclick=()=>editAcademyLesson(data.find(l=>l.id===b.dataset.lessonEdit)));
+ $("academyLessonsData").querySelectorAll("[data-lesson-toggle]").forEach(b=>b.onclick=()=>toggleAcademyLesson(b.dataset.lessonToggle,b.dataset.published==="true"));
+}
+function editAcademyLesson(l){if(!l)return;$("academyLessonId").value=l.id;$("academyLessonModule").value=l.module_id;$("academyLessonTitle").value=l.title;$("academyLessonType").value=l.lesson_type;$("academyLessonOrder").value=l.sort_order;$("academyLessonDuration").value=l.duration_seconds??"";$("academyLessonDescription").value=l.description||"";$("academyLessonText").value=l.content_text||"";$("academyLessonPreview").checked=l.is_preview;$("academyLessonPublished").checked=l.is_published;$("academyLessonMsg").textContent="A editar aula. Se precisares substituir o ficheiro, selecciona um novo.";window.scrollTo({top:$("academyLessonForm").offsetTop-20,behavior:"smooth"})}
+async function toggleAcademyLesson(id,published){
+ const {error}=await db.from("academy_course_lessons").update({is_published:!published,updated_at:new Date().toISOString()}).eq("id",id);
+ if(error){msg("academyLessonsData",error.message,true);return}await loadAcademyLessons();
+}
+$("academyLessonClear").onclick=()=>{$("academyLessonForm").reset();$("academyLessonId").value="";$("academyLessonOrder").value=0};
+$("academyLessonForm").addEventListener("submit",async e=>{
+ e.preventDefault();const moduleId=$("academyLessonModule").value;if(!moduleId){msg("academyLessonMsg","Selecciona um módulo.",true);return}
+ const id=$("academyLessonId").value,file=$("academyLessonFile").files[0],type=$("academyLessonType").value;
+ if(file&&file.size>90*1024*1024){msg("academyLessonMsg","O ficheiro não pode ultrapassar 90 MB.",true);return}
+ if(file&&type==="video"&&!["video/mp4","video/webm"].includes(file.type)){msg("academyLessonMsg","Para vídeo, envia MP4 ou WebM.",true);return}
+ if(file&&type==="file"&&!["application/pdf","application/vnd.openxmlformats-officedocument.wordprocessingml.document","application/vnd.openxmlformats-officedocument.presentationml.presentation","application/msword","application/vnd.ms-powerpoint"].includes(file.type)){msg("academyLessonMsg","Formato não permitido. Usa PDF, DOC/DOCX ou PPT/PPTX.",true);return}
+ const payload={module_id:moduleId,title:$("academyLessonTitle").value.trim(),description:$("academyLessonDescription").value.trim()||null,lesson_type:type,content_text:$("academyLessonText").value.trim()||null,duration_seconds:$("academyLessonDuration").value?Number($("academyLessonDuration").value):null,sort_order:Number($("academyLessonOrder").value)||0,is_preview:$("academyLessonPreview").checked,is_published:$("academyLessonPublished").checked,updated_at:new Date().toISOString()};
+ let uploaded=null;
+ try{
+  if(file){
+   const {data:module,error:moduleError}=await db.from("academy_course_modules").select("product_id").eq("id",moduleId).single();if(moduleError)throw moduleError;
+   uploaded=module.product_id+"/lessons/"+moduleId+"/"+crypto.randomUUID()+"-"+academySafeFileName(file.name);
+   await academyUploadPrivate(uploaded,file);payload.file_path=uploaded;
+  }
+  const q=id?db.from("academy_course_lessons").update(payload).eq("id",id):db.from("academy_course_lessons").insert(payload);
+  const {error}=await q;if(error)throw error;
+  msg("academyLessonMsg",id?"Aula actualizada.":"Aula criada.");$("academyLessonClear").click();await loadAcademyLessons();
+ }catch(err){if(uploaded)await db.storage.from("academy-private").remove([uploaded]);msg("academyLessonMsg","Não foi possível guardar a aula: "+err.message,true)}
+});
+
+async function loadAcademyAdmin(){
+ try{await loadAcademyCategories();await Promise.all([loadAcademyProducts(),loadAcademyCohorts(),loadAcademyPayments()]);await loadAcademyContentSelectors();await loadAcademyCertificateProducts();await loadAcademyCertificates()}
+ catch(e){msg("academyProductMsg","Erro ao carregar Academia: "+e.message,true)}
+}
+
+currentSession().catch(e=>msg("loginMsg",e.message,true));
+</script>
+</body></html>
