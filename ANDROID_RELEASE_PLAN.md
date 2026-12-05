@@ -1,93 +1,108 @@
 # Plano de lançamento Android — IMPORTA ANGOLA
 
-Estado: preparação técnica em curso. Este documento não representa aprovação para publicação.
+Estado: preparação técnica em curso. Ainda não existe AAB assinado nem submissão à Google Play.
 
-## 1. Estratégia técnica
+## 1. Decisões confirmadas
+
+- Nome público: IMPORTA ANGOLA.
+- Application ID / package name Android: `ao.importaangola.app` (confirmado pelo proprietário em 05-12-2026).
+- Origem da aplicação: https://importa-angola1.aj6169905.workers.dev
+- Repositório: aj6169905-crypto/Importa-Angola1, branch main.
+- Identidade visual: ícone 3D original escolhido pelo proprietário; ficheiro original ainda será enviado. Não substituir pelo ícone SVG provisório.
+- Contacto de suporte actualmente apresentado na aplicação: aj6169905@gmail.com.
+
+## 2. Arquitectura
 
 - Aplicação principal: PWA alojada no Cloudflare Workers.
-- Origem actual: https://importa-angola1.aj6169905.workers.dev
 - Base de dados e autenticação: Supabase.
-- Aplicação Android: Trusted Web Activity (TWA), gerada com Bubblewrap, para abrir a PWA em ecrã inteiro.
+- Aplicação Android: Trusted Web Activity (TWA), preparada com Bubblewrap.
 - Formato de submissão Google Play: Android App Bundle (AAB).
-- Target SDK mínimo para novas submissões em 31-08-2026: Android 16 / API 36.
+- Target SDK para novas submissões em Dezembro de 2026: Android 16 / API 36 ou superior.
 
-A aplicação web continua a ser a fonte única da experiência e dos dados. A versão Android será um invólucro TWA e não uma segunda aplicação com base de dados própria.
+A aplicação web continua a ser a fonte única da experiência e dos dados. A versão Android será uma TWA, não uma segunda aplicação com base de dados própria.
 
-## 2. Preparação PWA concluída nesta fase
+## 3. PWA e publicação actual
 
-- Manifesto com nome, idioma pt-AO, orientação vertical, cores e ícones.
-- Ícones SVG da aplicação em tamanhos declarados 192x192 e 512x512.
-- Aviso de instalação com o evento beforeinstallprompt, quando o navegador suportar.
-- Service Worker com cache limitada ao shell estático.
-- Pedidos a outras origens e dados dinâmicos de conta não são colocados na cache offline.
+- Manifesto PWA disponível em /manifest.webmanifest.
+- Service Worker activo com cache limitada ao shell estático.
+- Aviso de instalação PWA integrado no frontend.
+- Página pública de pedido de eliminação publicada em /delete-account.
+- Cloudflare Workers Build do commit 86ea33ca891061a89b6a261e639230069cad969a terminou com outcome success em 05-12-2026.
+- URL de produção: https://importa-angola1.aj6169905.workers.dev
 
-Limitação: offline significa apenas que a estrutura básica pode abrir. Login, IMPORTA AI, pagamentos, fornecedores e dados sincronizados exigem ligação à internet.
+Limitação: offline significa apenas que a estrutura básica pode abrir. Login, IMPORTA AI, pagamentos, fornecedores e dados sincronizados exigem internet.
 
-## 3. Dados Android que ainda precisam de decisão
+## 4. Ícone da aplicação
 
-Não fixar estes valores antes de confirmação do proprietário:
+O manifesto e a página ainda apontam para ícones SVG provisórios. O proprietário confirmou que enviará posteriormente a imagem original 3D escolhida. Até receber o ficheiro:
+- Não declarar o ícone actual como identidade final.
+- Não fechar os recursos gráficos da Play Store.
+- Após recepção, preparar PNGs adequados para launcher, adaptive icon e ficha da loja, preservando a arte original.
 
-- Application ID / package name: PENDENTE.
-- Nome público do programador na Play Store: PENDENTE.
-- Tipo de conta Play Console: pessoal ou organização, conforme situação legal real.
-- Chave de assinatura Android: PENDENTE; deve ser criada e guardada em local seguro com cópia de segurança.
-- Impressão digital SHA-256 do certificado de assinatura: PENDENTE.
-- Digital Asset Links em /.well-known/assetlinks.json: PENDENTE até existirem package name e certificado finais.
+## 5. TWA / assinatura — por fazer
 
-O package name e a chave de assinatura são decisões de longo prazo. Não usar identificadores provisórios num lançamento público.
+- Gerar projecto TWA com Bubblewrap usando o manifesto publicado e package name confirmado.
+- Configurar target SDK 36 ou superior.
+- Gerar a chave de assinatura Android num ambiente seguro; não guardar keystore ou passwords no repositório.
+- Guardar cópia de segurança offline da chave.
+- Obter fingerprint SHA-256 do certificado de assinatura.
+- Publicar Digital Asset Links em /.well-known/assetlinks.json com package name e fingerprint exactos.
+- Construir AAB assinado.
+- Testar em Android real: login, navegação, links externos, uploads de comprovativos, botão voltar, sessão, permissões e rede.
+- Confirmar TWA verificada; sem Digital Asset Links válidos, pode abrir como Custom Tab com interface do navegador.
 
-## 4. Condições para criar e validar o AAB
+## 6. Privacidade e eliminação de conta
 
-1. Confirmar package name e nome do programador.
-2. Gerar o projecto TWA com Bubblewrap a partir do manifesto.
-3. Configurar target SDK 36 ou superior.
-4. Gerar e proteger a chave de assinatura.
-5. Publicar Digital Asset Links com o package name e fingerprint SHA-256 exactos.
-6. Construir o AAB assinado.
-7. Instalar e testar em Android real, incluindo login, navegação, links externos, upload de comprovativos, voltar/fechar e comportamento sem rede.
-8. Confirmar que a TWA permanece verificada; sem Digital Asset Links válidos, o Android pode abrir uma Custom Tab com interface do navegador.
+Página publicada: https://importa-angola1.aj6169905.workers.dev/delete-account
 
-## 5. Requisitos Google Play antes da produção
+A página explica como iniciar um pedido por e-mail e declara que a abertura da página não apaga automaticamente a conta. Ainda é necessário:
+- Definir e executar um procedimento operacional para verificar o titular e eliminar conta e dados associados.
+- Definir prazo de resposta e comunicar ao utilizador o resultado.
+- Identificar dados que eventualmente tenham de ser retidos e fundamento aplicável.
+- Publicar Política de Privacidade completa, acessível sem login, na aplicação e na ficha Play Store.
+- Preencher Data safety com base no comportamento real e nos SDKs usados.
 
-- Conta Play Console verificada e taxa de registo aplicável paga.
-- Ficha da loja: nome, descrição, ícone, screenshots, categoria, contacto e classificação etária.
-- Política de privacidade pública, acessível sem login, ligada na ficha e dentro da aplicação.
-- Formulário Data safety coerente com a recolha real de dados e SDKs.
-- Declaração sobre anúncios, público-alvo e classificação de conteúdo.
-- Acesso de revisão para funcionalidades protegidas por autenticação.
-- Processo claro de eliminação de conta e dos dados associados.
+Não inventar prazos de retenção, entidades legais, partilha de dados ou garantias que ainda não foram confirmadas.
+
+## 7. Funcionalidades e pagamentos — validação antes da produção
+
+A interface actual inclui autenticação, perfil, IMPORTA AI, calculadora, fornecedores, Premium, pedidos de pagamento, Academia, biblioteca, certificados e histórico. A presença de um ecrã não prova que o fluxo esteja operacional ou pronto para utilizadores públicos.
+
+Antes de produção:
+- Testar registo, confirmação de e-mail, recuperação de palavra-passe, sessão expirada e logout.
+- Testar IMPORTA AI ponta a ponta e limites de utilização.
+- Confirmar se o catálogo de fornecedores e Academia contém apenas dados reais publicados.
+- Validar submissão, revisão, aprovação e reconciliação de pagamentos.
+- Confirmar acesso administrativo e suporte.
+- Testar eliminação efectiva dos dados de um utilizador de teste.
+
+## 8. Google Play — requisitos e dependências
+
+- Conta Play Console verificada e taxa de registo aplicável.
+- Decidir conta pessoal ou organização conforme a situação legal real do titular.
+- Ficha da loja: descrição, categoria, contacto, screenshots, ícone e classificação de conteúdo.
+- Política de privacidade e formulário Data safety.
+- Declarações de anúncios, público-alvo e acesso de revisão.
 - Testes internos e, quando aplicável, teste fechado exigido à conta.
 
-A política de privacidade e Data safety devem reflectir exactamente o comportamento real da aplicação; não preencher declarações por suposição.
+A documentação oficial consultada indica que Angola suporta registo de programadores, mas não registo de comerciantes. Não assumir que o perfil angolano pode receber pagamentos de aplicações ou configurar todos os produtos Google Play Billing.
 
-## 6. Bloqueios funcionais identificados antes de produção
+Antes de activar compras digitais na versão Play, confirmar a disponibilidade efectiva do Google Play Billing e a política aplicável em Angola. Premium, funcionalidades digitais e cursos dentro da aplicação podem estar sujeitos às regras de pagamentos digitais. Não contornar a política com links ou botões externos sem confirmar uma excepção aplicável.
 
-- Ainda não foi encontrado no frontend um mecanismo de eliminação de conta. É necessário desenhar e implementar um processo seguro que elimine os dados associados, respeitando obrigações legais de retenção.
-- Configurar os dados de recebimento e validar o fluxo real de pagamentos antes de vender planos.
-- Publicar fornecedores reais e conteúdos reais da Academia, sem dados de demonstração.
-- Testar registo, confirmação de e-mail, recuperação de palavra-passe, sessão expirada e encerramento de sessão.
-- Fazer testes de ponta a ponta de IMPORTA AI com utilizador normal e Premium.
-- Confirmar o acesso administrativo e os procedimentos de suporte.
+Estratégia provisória: não activar compras digitais na versão Play até esta análise estar concluída.
 
-## 7. Sequência recomendada
-
-A. PWA instalável e teste em Android real.
-B. Fecho dos bloqueios de privacidade, conta, pagamentos e conteúdo.
-C. Geração do TWA/AAB e validação Digital Asset Links.
-D. Teste interno e teste fechado conforme o tipo/idade da conta Play Console.
-E. Publicação gradual e monitorização de erros, pagamentos e suporte.
-
-## 8. Segurança operacional
+## 9. Segurança operacional
 
 - Nunca colocar chaves Supabase service-role, chaves de IA ou chaves privadas de assinatura no frontend ou no repositório.
-- A chave Android de assinatura deve ter cópia de segurança offline e acesso restrito.
-- Não publicar AAB assinado nem ficheiros keystore em repositórios públicos.
-- Não activar pagamentos reais sem confirmar beneficiário, instruções, comprovativos e processo de reconciliação.
+- Nunca publicar keystore, passwords ou AAB assinado no repositório público.
+- Não activar pagamentos reais sem confirmar beneficiário, instruções, comprovativos e reconciliação.
+- Não declarar a aplicação invulnerável; realizar testes de segurança e de ponta a ponta antes da produção.
 
-## 9. Nota específica sobre Angola e pagamentos Google Play
+## 10. Próximos passos
 
-A tabela oficial de localizações indica que Angola suporta registo de programadores, mas não registo de comerciantes. Por isso, é possível preparar uma conta de programador, mas não se deve assumir que o perfil angolano pode receber pagamentos de aplicações ou configurar todos os produtos Google Play Billing.
-
-Antes de activar compras digitais na versão distribuída pela Play Store, confirmar a disponibilidade efectiva do Google Play Billing para os países de distribuição e a política aplicável. Premium, funcionalidades digitais e cursos acessíveis dentro da aplicação são categorias que normalmente entram na política de pagamentos digitais. Não contornar a política através de links ou botões externos sem confirmar uma excepção aplicável.
-
-Estratégia provisória: não activar compras digitais na versão Play até esta análise estar concluída. Manter a versão web independente e não confundir a distribuição gratuita da aplicação com a capacidade de cobrar dentro da Play Store.
+1. Receber a imagem original do ícone.
+2. Confirmar se a conta Play Console será pessoal ou de organização.
+3. Fechar política de privacidade e procedimento real de eliminação de dados.
+4. Gerar TWA, assinatura, Digital Asset Links e AAB.
+5. Testar em dispositivos reais e preparar a ficha Play Store.
+6. Executar testes exigidos pela Play Console e submeter para revisão.
