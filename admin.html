@@ -310,7 +310,7 @@ $("academyProductForm").addEventListener("submit",async e=>{
 });
 async function loadAcademyProducts(){
  msg("academyProductsData","A consultar produtos...");
- const {data,error}=await db.from("academy_products").select("id,title,slug,product_type,price_kz,status,academy_categories(name)").order("created_at",{ascending:false}).limit(300);
+ const {data,error}=await db.from("academy_products").select("id,title,slug,product_type,category_id,price_kz,status,short_description,description,cover_url,workload_hours,instructor_name,access_days,academy_categories(name)").order("created_at",{ascending:false}).limit(300);
  if(error){msg("academyProductsData",error.message,true);return}
  if(!data.length){msg("academyProductsData","Ainda não existem produtos. Cria o primeiro acima.");$("academyCohortProduct").innerHTML="";return}
  $("academyProductsData").innerHTML='<div class="table-wrap"><table><thead><tr><th>Produto</th><th>Categoria</th><th>Preço</th><th>Estado</th><th>Acções</th></tr></thead><tbody>'+data.map(p=>'<tr><td><b>'+esc(p.title)+'</b><br><small>'+esc(p.product_type)+'</small></td><td>'+esc(p.academy_categories?.name||"—")+'</td><td>'+Number(p.price_kz).toLocaleString("pt-AO")+' Kz</td><td>'+esc(p.status)+'</td><td><div class="actions"><button class="secondary" data-academy-edit="'+esc(p.id)+'">Editar</button><button class="secondary" data-academy-archive="'+esc(p.id)+'">Arquivar</button></div></td></tr>').join("")+'</tbody></table></div>';
