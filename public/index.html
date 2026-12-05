@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101d35">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://cebzzqhdhwftoremfyys.supabase.co wss://cebzzqhdhwftoremfyys.supabase.co; font-src 'self' data: https://cdn.jsdelivr.net; media-src 'self' blob: https://cebzzqhdhwftoremfyys.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
+<meta name="description" content="IMPORTA ANGOLA - Aprende, calcula e importa.">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>IMPORTA ANGOLA</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+<style>
+:root{--navy:#101d35;--navy2:#1b3154;--gold:#d8ad4b;--bg:#f3f5f8;--text:#172033;--muted:#697386;--line:#e3e8ef}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{min-height:100vh;margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+button,input,textarea{font:inherit}button{border:0;border-radius:11px;padding:13px 16px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}.hidden{display:none!important}
+header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:white;padding:25px 18px;border-radius:0 0 22px 22px}
+.logo{font-size:23px;font-weight:900;letter-spacing:1px}.logo span{color:var(--gold)}
+.tagline{font-size:12px;color:#d9e0eb;margin-top:5px}
+main{max-width:760px;margin:auto;padding:15px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:17px;margin:12px 0}
+.title{font-size:20px;font-weight:800;margin:8px 0 13px}.sub{font-size:13px;color:var(--muted);line-height:1.5}
+label{font-size:13px;font-weight:bold}input,textarea{display:block;width:100%;border:1px solid #d6dce6;border-radius:10px;padding:13px;margin:7px 0 13px;background:white}
+textarea{resize:vertical}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{min-height:105px;text-align:left;background:white;color:var(--text);border:1px solid var(--line);padding:15px}
+.tile b{display:block;margin:8px 0 4px}.tile small{color:var(--muted)}.icon{font-size:23px}
+.ai-mark{display:block;width:48px;height:48px;flex:0 0 48px;border-radius:14px;box-shadow:0 5px 14px rgba(16,29,53,.16)}
+.ai-tile{border-color:rgba(216,173,75,.45);background:linear-gradient(145deg,#fff,#fbfaf6)}
+.ai-title{display:flex;align-items:center;gap:11px}.ai-title .ai-mark{width:44px;height:44px;flex-basis:44px}
+.account-row{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}.account-meta{flex:1 1 220px;min-width:0}.account-meta strong{display:block;overflow-wrap:anywhere;word-break:break-word}.account-row .account-logout{flex:0 0 auto;white-space:nowrap}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid rgba(216,173,75,.65);outline-offset:2px}
+button{transition:transform .15s ease,filter .15s ease}button:hover:not(:disabled){filter:brightness(1.04)}.tile:hover{transform:translateY(-2px);box-shadow:0 7px 18px rgba(16,29,53,.08)}
+.primary{background:var(--gold);color:#172033}.dark{background:var(--navy);color:white}.soft{background:#edf1f6;color:var(--navy)}
+.row{display:flex;gap:9px;align-items:center}.row>*{flex:1;min-width:0}
+.notice{background:#fff5d9;color:#624b12;border-radius:11px;padding:12px;font-size:13px;line-height:1.5;margin:10px 0}
+.success{background:#e9f7ef;color:#155d3c}.result{font-size:14px;line-height:1.7}.answer{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+.item{padding:12px 0;border-bottom:1px solid var(--line)}.pill{display:inline-block;padding:5px 10px;background:#eef1f6;border-radius:20px;font-size:11px}
+.nav{position:sticky;bottom:0;display:flex;justify-content:space-around;background:white;border-top:1px solid var(--line);padding:7px 2px calc(7px + env(safe-area-inset-bottom));z-index:5}
+.nav button{background:white;color:#606b7c;padding:8px 5px;font-size:11px}.nav button.active{background:#eef1f6;color:var(--navy)}
+footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
+@media(max-width:420px){main{padding:12px;padding-bottom:22px}.card{padding:15px}.grid{gap:8px}.tile{padding:13px;min-height:112px}.account-row{align-items:stretch}.account-row .account-logout{margin-left:auto}}
+@media(max-width:360px){.row{flex-wrap:wrap}.row>*{flex:1 1 100%}.account-row .account-logout{flex:0 0 auto}}
+</style>
+</head>
+<body>
+<header><div class="logo">IMPORTA <span>ANGOLA</span></div><div class="tagline">Aprende, calcula, importa e transforma oportunidades em negócios.</div></header>
+<main>
+<section id="authView" class="card">
+  <div class="title">Bem-vindo ao IMPORTA ANGOLA</div>
+  <p class="sub">Entra na tua conta ou cria uma conta para começar.</p>
+  <div id="authMsg" class="notice hidden" role="status" aria-live="polite"></div>
+  <label for="email">Email</label><input id="email" type="email" autocomplete="email" placeholder="O teu email">
+  <label for="password">Palavra-passe</label><input id="password" type="password" autocomplete="current-password" placeholder="Mínimo de 8 caracteres">
+  <div class="row"><button id="loginBtn" class="dark" onclick="signIn()">Entrar</button><button id="registerBtn" class="primary" onclick="signUp()">Criar conta</button></div>
+  <p class="sub">Se a confirmação por email estiver activa, confirma o teu endereço antes de entrar.</p>
+</section>
+<section id="appView" class="hidden">
+  <div class="card"><div class="row account-row"><div class="account-meta"><div class="sub">Bem-vindo(a) ao teu espaço de negócios</div><strong id="userEmail"></strong></div><button class="soft account-logout" onclick="signOut()">Sair</button></div><p><span class="pill">IMPORTA ANGOLA</span></p></div>
+  <section id="homePage">
+    <div class="title">O que pretendes fazer hoje?</div>
+    <div class="grid">
+      <button class="tile ai-tile" onclick="showPage('aiPage')"><img class="ai-mark" src="./importa-ai.svg" alt=""><b>IMPORTA AI</b><small>Assistente inteligente</small></button>
+      <button class="tile" onclick="showPage('calcPage')"><span class="icon">🧮</span><b>Calculadora</b><small>Calcular custos e lucros</small></button>
+      <button class="tile" onclick="showPage('supPage')"><span class="icon">🌍</span><b>Fornecedores</b><small>Consultar fornecedores</small></button>
+      <button class="tile" onclick="showPage('premiumPage')"><span class="icon">⭐</span><b>Premium</b><small>Funcionalidades exclusivas</small></button>
+      <button class="tile" onclick="showPage('academyPage')"><span class="icon">🎓</span><b>Academia</b><small>E-books, cursos e formações</small></button>
+      <button class="tile" onclick="showPage('historyPage')"><span class="icon">📚</span><b>Histórico</b><small>Os teus cálculos</small></button>
+      <button class="tile" onclick="showPage('profilePage')"><span class="icon">👤</span><b>Meu perfil</b><small>Dados da tua conta</small></button>
+    </div>
+    <div class="notice">Pesquisa sempre a reputação dos fornecedores antes de efectuares pagamentos.</div>
+  </section>
+  <section id="aiPage" class="hidden">
+    <button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title ai-title"><img class="ai-mark" src="./importa-ai.svg" alt=""><span>IMPORTA AI</span></div>
+    <p class="sub">Assistente para importação, fornecedores, logística e negócios em Angola.</p>
+    <div id="quotaMsg" class="notice">Tens até 10 consultas gratuitas por dia.</div>
+    <div id="quotaCounter" class="notice" aria-live="polite">A carregar o teu saldo de consultas...</div>
+    <label for="aiQuestion">Escreve a tua pergunta</label><textarea id="aiQuestion" rows="4" placeholder="Ex.: Como importar produtos da China para Angola?"></textarea>
+    <button id="aiBtn" class="dark" onclick="askAI()">Enviar pergunta</button>
+    <div id="aiAnswer" class="card hidden"><div class="title">Resposta do IMPORTA AI</div><div id="aiAnswerText" class="answer"></div></div>
+  </section>
+  <section id="calcPage" class="hidden">
+    <button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">🧮 Calculadora de importação</div>
+    <label for="goods">Preço dos produtos (Kz)</label><input id="goods" type="number" min="0" step="0.01" placeholder="0">
+    <label for="freight">Frete internacional (Kz)</label><input id="freight" type="number" min="0" step="0.01" placeholder="0">
+    <label for="other">Outros custos (Kz)</label><input id="other" type="number" min="0" step="0.01" placeholder="0">
+    <label for="margin">Margem de lucro (%)</label><input id="margin" type="number" min="0" step="0.01" value="30">
+    <button class="dark" onclick="calculate()">Calcular</button><div id="calcResult" class="card hidden"></div>
+  </section>
+  <section id="supPage" class="hidden"><button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">🌍 Fornecedores</div><div id="supplierList" class="card">A carregar fornecedores...</div></section>
+  <section id="premiumPage" class="hidden">
+    <button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">⭐ IMPORTA ANGOLA PREMIUM</div>
+    <div id="premiumStatus" class="card">A verificar a tua assinatura...</div>
+    <div id="premiumPlanCard" class="card">A carregar plano disponível...</div>
+    <div id="premiumPaymentForm" class="card hidden">
+      <div class="title">Solicitar adesão</div>
+      <label for="premiumMethod">Método de pagamento</label>
+      <select id="premiumMethod"><option value="bank_transfer">Transferência bancária</option><option value="multicaixa_express">Multicaixa Express</option></select>
+      <div id="premiumInstructions" class="notice">A carregar instruções de pagamento...</div>
+      <label for="premiumPayerName">Nome de quem efectuou o pagamento</label><input id="premiumPayerName" maxlength="140" placeholder="Nome completo">
+      <label for="premiumPayerPhone">Telefone utilizado (opcional)</label><input id="premiumPayerPhone" type="tel" maxlength="40" placeholder="9XXXXXXXX">
+      <label for="premiumReference">Referência / identificação da operação</label><input id="premiumReference" maxlength="120" placeholder="Número ou referência da transacção">
+      <label for="premiumProof">Comprovativo (JPG, PNG ou PDF, até 5 MB)</label><input id="premiumProof" type="file" accept="image/jpeg,image/png,application/pdf">
+      <label for="premiumNote">Observação (opcional)</label><textarea id="premiumNote" rows="2" maxlength="500" placeholder="Informações adicionais sobre o pagamento"></textarea>
+      <button id="premiumSubmit" class="dark" onclick="submitPremiumPayment()">Enviar pedido para validação</button>
+      <p id="premiumFormMsg" class="sub" aria-live="polite"></p>
+    </div>
+    <div class="card"><div class="title">Os teus pedidos</div><div id="premiumRequests">A carregar...</div></div>
+  </section>
+  <section id="academyPage" class="hidden">
+    <button class="soft" onclick="showPage('homePage')">← Voltar</button>
+    <div class="title">🎓 Academia Zungueiro D’Benguela</div>
+    <p class="sub">Aprende, desenvolve competências e transforma conhecimento em oportunidades.</p>
+    <div class="card">
+      <label for="academyCategoryFilter">Categoria</label><select id="academyCategoryFilter"><option value="">Todas as categorias</option></select>
+      <label for="academyTypeFilter">Tipo de conteúdo</label><select id="academyTypeFilter"><option value="">Todos os conteúdos</option><option value="ebook">E-books</option><option value="online_course">Cursos online</option><option value="in_person">Formações presenciais</option></select>
+      <button class="soft" onclick="loadAcademy()">Actualizar catálogo</button>
+    </div>
+    <div id="academyCatalog" class="card">A carregar catálogo...</div>
+    <div id="academyCheckout" class="card hidden">
+      <div class="title">Comprar / Inscrever-me</div><div id="academySelectedProduct"></div>
+      <label for="academySelectedCohort">Turma presencial</label><select id="academySelectedCohort"><option value="">Selecciona uma turma</option></select>
+      <label for="academyPaymentMethod">Método de pagamento</label><select id="academyPaymentMethod"><option value="bank_transfer">Transferência bancária</option><option value="multicaixa_express">Multicaixa Express</option></select>
+      <div id="academyPaymentInstructions" class="notice">A carregar dados de pagamento...</div>
+      <label for="academyPayerName">Nome de quem efectuou o pagamento</label><input id="academyPayerName" maxlength="140" placeholder="Nome completo">
+      <label for="academyPayerPhone">Telefone utilizado</label><input id="academyPayerPhone" type="tel" maxlength="40" placeholder="9XXXXXXXX">
+      <label for="academyPaymentReference">Referência da operação</label><input id="academyPaymentReference" maxlength="120" placeholder="Referência ou número da transacção">
+      <label for="academyPaymentProof">Comprovativo (JPG, PNG ou PDF, até 5 MB)</label><input id="academyPaymentProof" type="file" accept="image/jpeg,image/png,application/pdf">
+      <label for="academyPaymentNote">Observação (opcional)</label><textarea id="academyPaymentNote" rows="2" maxlength="500"></textarea>
+      <button id="academySubmitOrder" class="dark" onclick="submitAcademyOrder()">Enviar pedido para validação</button>
+      <p id="academyCheckoutMsg" class="sub" aria-live="polite"></p>
+      <button class="soft" onclick="document.getElementById('academyCheckout').classList.add('hidden')">Cancelar</button>
+    </div>
+    <div class="card"><div class="title">📚 A minha biblioteca e inscrições</div><div id="academyMyOrders">A carregar...</div></div>
+    <div id="academyLibrary" class="card hidden"><div class="title">Biblioteca de aprendizagem</div><div id="academyLibraryContent"></div></div>
+    <div class="card"><div class="title">🔎 Validar certificado da Academia</div><p class="sub">Introduz o código impresso no certificado para confirmar a sua autenticidade.</p><label for="academyPublicCertCode">Código do certificado</label><input id="academyPublicCertCode" placeholder="AZB-2026-XXXXXXXXXX" maxlength="40"><button class="soft" onclick="verifyAcademyCertificate()">Validar código</button><div id="academyPublicCertResult" class="sub" aria-live="polite"></div></div>
+  </section>
+  <section id="historyPage" class="hidden"><button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">📚 Histórico de cálculos</div><div id="historyList" class="card">A carregar histórico...</div></section>
+  <section id="profilePage" class="hidden">
+    <button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">👤 Meu perfil</div>
+    <div class="card"><p id="profileEmail" class="sub"></p><label for="fullName">Nome completo</label><input id="fullName" maxlength="120" autocomplete="name" placeholder="O teu nome completo"><label for="phone">Telefone</label><input id="phone" type="tel" maxlength="32" autocomplete="tel" inputmode="tel" placeholder="9XXXXXXXX"><button id="saveProfileBtn" class="dark" onclick="saveProfile()">Guardar perfil</button><p id="profileMsg" class="sub" aria-live="polite"></p><hr><p class="sub">Suporte: aj6169905@gmail.com</p></div>
+  </section>
+</section>
+</main>
+<nav id="bottomNav" class="nav hidden">
+<button data-page="homePage" onclick="showPage('homePage')">⌂<br>Início</button><button data-page="aiPage" onclick="showPage('aiPage')">🤖<br>AI</button><button data-page="calcPage" onclick="showPage('calcPage')">🧮<br>Calcular</button><button data-page="supPage" onclick="showPage('supPage')">🌍<br>Fornecedores</button>
+</nav>
+<footer>IMPORTA ANGOLA • Zungueiro D'Benguela</footer>
+<script>
+'use strict';
+const SUPABASE_URL='https://cebzzqhdhwftoremfyys.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_PV9_3L9seUsNaGFYlQ_pBg_TpBuAajv';
+const authView=document.getElementById('authView');
+const appView=document.getElementById('appView');
+const bottomNav=document.getElementById('bottomNav');
+let sb=null,currentUser=null,busyAuth=false,activeUserId=null;
+
+function showMessage(id,text,success=false){
+  const el=document.getElementById(id);if(!el)return;
+  el.textContent=text;el.className='notice'+(success?' success':'');
+  el.classList.remove('hidden');
+}
+function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch]));}
+function safeHttpUrl(value){
+  try{const url=new URL(String(value||''));return url.protocol==='https:'||url.protocol==='http:'?url.href:'';}
+  catch(_){return '';}
+}
+function formatKz(value){return Number(value||0).toLocaleString('pt-AO',{maximumFractionDigits:2})+' Kz';}
+function setSession(user){
+  currentUser=user||null;
+  if(!currentUser){
+    activeUserId=null;authView.classList.remove('hidden');appView.classList.add('hidden');bottomNav.classList.add('hidden');return;
+  }
+  authView.classList.add('hidden');appView.classList.remove('hidden');bottomNav.classList.remove('hidden');
+  document.getElementById('userEmail').textContent=currentUser.email||'';
+  document.getElementById('profileEmail').textContent='Conta: '+(currentUser.email||'');
+  if(activeUserId!==currentUser.id){activeUserId=currentUser.id;showPage('homePage');loadProfile();}
+  refreshAiQuota();
+}
+function showPage(page){
+  if(!currentUser)return;
+  const pages=['homePage','aiPage','calcPage','supPage','premiumPage','academyPage','historyPage','profilePage'];
+  if(!pages.includes(page))return;
+  pages.forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==page));
+  document.querySelectorAll('.nav button').forEach(btn=>btn.classList.toggle('active',btn.dataset.page===page));
+  if(page==='supPage')loadSuppliers();
+  if(page==='historyPage')loadHistory();
+  if(page==='premiumPage')loadPremium();
+  if(page==='academyPage')loadAcademy();
+}
+async function signIn(){
+  if(!sb||busyAuth)return;
+  const email=document.getElementById('email').value.trim(),password=document.getElementById('password').value;
+  if(!email||!password){showMessage('authMsg','Preenche o email e a palavra-passe.');return;}
+  busyAuth=true;const btn=document.getElementById('loginBtn');btn.disabled=true;btn.textContent='A entrar...';
+  try{
+    const {data,error}=await sb.auth.signInWithPassword({email,password});
+    if(error)throw error;
+    if(data.user)setSession(data.user);
+  }catch(error){console.error('Login:',error);showMessage('authMsg',friendlyError(error));}
+  finally{busyAuth=false;btn.disabled=false;btn.textContent='Entrar';}
+}
+async function signUp(){
+  if(!sb||busyAuth)return;
+  const email=document.getElementById('email').value.trim(),password=document.getElementById('password').value;
+  if(!email||!password){showMessage('authMsg','Preenche o email e a palavra-passe.');return;}
+  if(password.length<8){showMessage('authMsg','A palavra-passe deve ter pelo menos 8 caracteres.');return;}
+  busyAuth=true;const btn=document.getElementById('registerBtn');btn.disabled=true;btn.textContent='A criar conta...';
+  try{
+    const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin}});
+    if(error)throw error;
+    if(data.session&&data.user)setSession(data.user);
+    else showMessage('authMsg','Conta criada! Verifica o teu email para confirmar o registo.',true);
+  }catch(error){console.error('Registo:',error);showMessage('authMsg',friendlyError(error));}
+  finally{busyAuth=false;btn.disabled=false;btn.textContent='Criar conta';}
+}
+function friendlyError(error){
+  const message=error?.message||String(error||'Erro desconhecido');
+  if(/failed to fetch|fetch failed|networkerror|load failed/i.test(message))return 'Não foi possível alcançar o Supabase. Confirma a internet, o domínio Cloudflare e se a ligação ao serviço está disponível. A aplicação não alterou os teus dados.';
+  if(/invalid login credentials/i.test(message))return 'Email ou palavra-passe incorrectos.';
+  if(/email not confirmed/i.test(message))return 'Confirma o teu email antes de iniciar sessão.';
+  return message;
+}
+async function signOut(){
+  if(!sb)return;
+  const {error}=await sb.auth.signOut();
+  if(error){alert('Erro ao sair: '+error.message);return;}
+  setSession(null);showMessage('authMsg','Sessão terminada.');
+}
+async function refreshAiQuota(){
+  const box=document.getElementById('quotaCounter');
+  if(!box||!sb||!currentUser){if(box)box.textContent='Inicia sessão para consultar o teu saldo.';return;}
+  try{
+    const {data,error}=await sb.rpc('get_ai_quota_status');
+    if(error)throw error;
+    if(data?.is_premium){box.textContent='Plano Premium activo — consultas sem limite diário gratuito.';return;}
+    const used=Math.max(0,Number(data?.used)||0),rawRemaining=Number(data?.remaining),remaining=Number.isFinite(rawRemaining)?Math.max(0,rawRemaining):Math.max(0,10-used);
+    box.textContent='Consumiste '+used+' '+(used===1?'consulta':'consultas')+'. Restam '+remaining+' das tuas 10 consultas gratuitas de hoje.';
+  }catch(error){console.error('Quota IMPORTA AI:',error);box.textContent='Não foi possível actualizar o contador de consultas.';}
+}
+async function askAI(){
+  const question=document.getElementById('aiQuestion').value.trim(),btn=document.getElementById('aiBtn');
+  const answerBox=document.getElementById('aiAnswer'),answerText=document.getElementById('aiAnswerText');
+  if(!question){showMessage('quotaMsg','Escreve a tua pergunta primeiro.');return;}
+  if(!currentUser){showMessage('quotaMsg','Inicia sessão para utilizar o IMPORTA AI.');return;}
+  btn.disabled=true;btn.textContent='A consultar...';answerBox.classList.add('hidden');answerText.textContent='';
+  showMessage('quotaMsg','A processar a tua pergunta...');
+  try{
+    const {data,error}=await sb.functions.invoke('importa-ai',{body:{message:question}});
+    if(error){
+      let detail=error.message||'Erro ao contactar a função.';
+      const status=error.context?.status;
+      try{if(error.context&&typeof error.context.clone==='function'){const body=await error.context.clone().json();detail=body.error||body.message||detail;}}catch(_){}
+      if(status===429){await refreshAiQuota();showMessage('quotaMsg','Atingiste o limite de 10 consultas gratuitas de hoje ou o limite temporário de pedidos. Consulta as opções Premium ou aguarda um minuto.');return;}
+      if(status===401){showMessage('quotaMsg','A tua sessão expirou. Sai da conta e entra novamente.');return;}
+      await refreshAiQuota();showMessage('quotaMsg','Não foi possível obter resposta: '+detail);return;
+    }
+    const answer=data?.answer||data?.response||data?.reply;
+    if(!answer){showMessage('quotaMsg','O servidor respondeu, mas não enviou uma resposta válida.');return;}
+    answerText.textContent=answer;answerBox.classList.remove('hidden');await refreshAiQuota();showMessage('quotaMsg','Resposta recebida com sucesso.',true);
+  }catch(error){console.error('IMPORTA AI:',error);await refreshAiQuota();showMessage('quotaMsg','Falha de ligação ao IMPORTA AI. Verifica a internet e tenta novamente.');}
+  finally{btn.disabled=false;btn.textContent='Enviar pergunta';}
+}
+async function calculate(){
+  const goods=Number(document.getElementById('goods').value),freight=Number(document.getElementById('freight').value),other=Number(document.getElementById('other').value),margin=Number(document.getElementById('margin').value);
+  if([goods,freight,other,margin].some(n=>!Number.isFinite(n)||n<0)){alert('Introduz valores válidos e não negativos.');return;}
+  const total=goods+freight+other,profit=total*margin/100,selling=total+profit;
+  const result=document.getElementById('calcResult');result.classList.remove('hidden');
+  result.innerHTML='<div class="title">Resultado da importação</div><div class="result"><b>Custo total:</b> '+formatKz(total)+'<br><b>Lucro estimado:</b> '+formatKz(profit)+'<br><b>Preço de venda sugerido:</b> '+formatKz(selling)+'<br><b>Margem aplicada:</b> '+margin+'%</div>';
+  if(currentUser){
+    try{
+      const {error}=await sb.from('calculation_history').insert({user_id:currentUser.id,goods_cost:goods,freight_cost:freight,other_cost:other,margin_percent:margin,total_cost:total,estimated_profit:profit,suggested_price:selling});
+      if(error)showMessage('calcResult','Cálculo feito, mas não foi possível guardar no histórico: '+error.message);
+    }catch(error){console.error('Histórico:',error);}
+  }
+}
+async function loadSuppliers(){
+  const box=document.getElementById('supplierList');box.textContent='A carregar fornecedores...';
+  try{
+    const {data,error}=await sb.from('suppliers').select('name,country,city,category,platform,website,contact,description,is_verified').eq('is_active',true).order('name',{ascending:true});
+    if(error)throw error;
+    if(!data||data.length===0){box.textContent='Ainda não existem fornecedores disponíveis.';return;}
+    box.innerHTML=data.map(item=>{
+      const safeWebsite=safeHttpUrl(item.website);
+      const website=safeWebsite?'<p><a href="'+escapeHTML(safeWebsite)+'" target="_blank" rel="noopener noreferrer">Visitar website</a></p>':'';
+      return '<div class="item"><strong>'+escapeHTML(item.name)+'</strong><p class="sub">'+escapeHTML([item.city,item.country].filter(Boolean).join(', '))+'</p><p>'+escapeHTML(item.category||item.platform||'')+'</p><p>'+escapeHTML(item.description||'')+'</p><p>'+escapeHTML(item.contact||'')+'</p>'+(item.is_verified?'<span class="pill">Fornecedor verificado</span>':'')+website+'</div>';
+    }).join('');
+  }catch(error){console.error('Fornecedores:',error);box.textContent='Não foi possível carregar os fornecedores. '+(error.message||'Verifica as permissões da tabela.');}
+}
+async function loadHistory(){
+  const box=document.getElementById('historyList');box.textContent='A carregar histórico...';
+  try{
+    const {data,error}=await sb.from('calculation_history').select('goods_cost,freight_cost,other_cost,margin_percent,total_cost,estimated_profit,suggested_price,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(50);
+    if(error)throw error;
+    if(!data||data.length===0){box.textContent='Ainda não tens cálculos guardados.';return;}
+    box.innerHTML=data.map(item=>'<div class="item"><strong>'+formatKz(item.total_cost)+'</strong><p class="sub">Produtos: '+formatKz(item.goods_cost)+' • Frete: '+formatKz(item.freight_cost)+' • Outros: '+formatKz(item.other_cost)+'</p><p>Lucro estimado: '+formatKz(item.estimated_profit)+'<br>Preço sugerido: '+formatKz(item.suggested_price)+'</p><p class="sub">'+new Date(item.created_at).toLocaleString('pt-AO')+'</p></div>').join('');
+  }catch(error){console.error('Histórico:',error);box.textContent='Não foi possível carregar o histórico: '+(error.message||'Erro de ligação.');}
+}
+let premiumPlans=[],premiumSettings=null;
+function premiumSetText(id,text,ok=false){const el=document.getElementById(id);if(el){el.textContent=text;el.className=ok?'notice success':'notice';}}
+function renderPremiumInstructions(){
+  const method=document.getElementById('premiumMethod')?.value;
+  const box=document.getElementById('premiumInstructions');if(!box)return;
+  if(!premiumSettings){box.textContent='Os dados de pagamento ainda não foram configurados pela administração.';return;}
+  if(method==='bank_transfer'){
+    const parts=[premiumSettings.bank_name?'Banco: '+premiumSettings.bank_name:'',premiumSettings.account_name?'Titular: '+premiumSettings.account_name:'',premiumSettings.iban?'IBAN: '+premiumSettings.iban:''].filter(Boolean);
+    box.textContent=(parts.join(' | ')||'Dados bancários ainda não configurados.')+(premiumSettings.payment_instructions?'\n'+premiumSettings.payment_instructions:'');
+  }else{
+    box.textContent=(premiumSettings.multicaixa_phone?'Multicaixa Express: '+premiumSettings.multicaixa_phone:'Número Multicaixa Express ainda não configurado.')+(premiumSettings.payment_instructions?'\n'+premiumSettings.payment_instructions:'');
+  }
+}
+document.getElementById('premiumMethod')?.addEventListener('change',renderPremiumInstructions);
+function selectPremiumPlan(planId){
+  const plan=premiumPlans.find(p=>p.id===planId);if(!plan)return;
+  const form=document.getElementById('premiumPaymentForm');
+  form.dataset.planId=plan.id;
+  const details=document.getElementById('premiumSelectedPlan');
+  if(details)details.innerHTML='<div class="item"><b>'+escapeHTML(plan.name)+'</b><p>'+escapeHTML(plan.description||'Acesso às vantagens Premium.')+'</p><strong>'+formatKz(plan.price_kz)+'</strong> · '+escapeHTML(plan.duration_days)+' dias</div>';
+}
+async function loadPremium(){
+  const status=document.getElementById('premiumStatus'),planBox=document.getElementById('premiumPlanCard'),form=document.getElementById('premiumPaymentForm'),reqBox=document.getElementById('premiumRequests');
+  status.textContent='A verificar a tua assinatura...';planBox.textContent='A carregar plano disponível...';form.classList.add('hidden');reqBox.textContent='A carregar...';
+  try{
+    const [plansRes,settingsRes,subsRes,requestsRes,eligibilityRes]=await Promise.all([
+      sb.from('premium_plans').select('id,name,description,duration_days,price_kz,requires_student_eligibility').eq('is_active',true).gt('price_kz',0).order('duration_days'),
+      sb.from('premium_payment_settings').select('bank_name,account_name,iban,multicaixa_phone,payment_instructions').eq('id',1).maybeSingle(),
+      sb.from('premium_subscriptions').select('id,starts_at,ends_at,status,premium_plans(name)').eq('user_id',currentUser.id).eq('status','active').gt('ends_at',new Date().toISOString()).order('ends_at',{ascending:false}).limit(1),
+      sb.from('premium_payment_requests').select('id,amount_kz,payment_method,status,transaction_reference,created_at,rejection_reason').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(10),
+      sb.from('importa_ja_students').select('is_eligible,benefit_permanent').eq('user_id',currentUser.id).maybeSingle()
+    ]);
+    if(plansRes.error)throw plansRes.error;if(settingsRes.error)throw settingsRes.error;if(subsRes.error)throw subsRes.error;if(requestsRes.error)throw requestsRes.error;if(eligibilityRes.error)throw eligibilityRes.error;
+    const studentEligible=eligibilityRes.data?.is_eligible===true&&eligibilityRes.data?.benefit_permanent===true;
+    premiumPlans=(plansRes.data||[]).filter(p=>!p.requires_student_eligibility||studentEligible);premiumSettings=settingsRes.data||null;
+    if(subsRes.data?.length){
+      const sub=subsRes.data[0];status.innerHTML='<b>⭐ Premium activo</b><p>Plano: '+escapeHTML(sub.premium_plans?.name||'Premium')+'</p><p>Válido até: '+escapeHTML(new Date(sub.ends_at).toLocaleString('pt-AO'))+'</p>';
+    }else{status.textContent='Ainda não tens uma assinatura Premium activa.';}
+    if(premiumPlans.length){
+      planBox.innerHTML='<label for="premiumPlanChoice">Escolhe o teu plano</label><select id="premiumPlanChoice" style="display:block;width:100%;padding:12px;margin:8px 0;border:1px solid #d6dce6;border-radius:10px;background:white"></select><div id="premiumSelectedPlan"></div><p class="sub">O acesso só será activado depois da confirmação manual do pagamento.</p>';
+      const choice=document.getElementById('premiumPlanChoice');
+      choice.innerHTML=premiumPlans.map(p=>'<option value="'+escapeHTML(p.id)+'">'+escapeHTML(p.name)+' — '+formatKz(p.price_kz)+'</option>').join('');
+      choice.addEventListener('change',()=>selectPremiumPlan(choice.value));
+      form.classList.remove('hidden');selectPremiumPlan(premiumPlans[0].id);renderPremiumInstructions();
+    }else{
+      planBox.textContent='Os planos Premium ainda estão a ser preparados. Consulta novamente mais tarde.';
+    }
+    if(!requestsRes.data?.length){reqBox.textContent='Ainda não enviaste pedidos de pagamento.';}
+    else{reqBox.innerHTML=requestsRes.data.map(x=>'<div class="item"><b>'+formatKz(x.amount_kz)+'</b> · '+(x.payment_method==='bank_transfer'?'Transferência bancária':'Multicaixa Express')+'<p class="sub">Estado: '+(x.status==='pending'?'Em análise':x.status==='approved'?'Aprovado':'Rejeitado')+' · '+escapeHTML(new Date(x.created_at).toLocaleString('pt-AO'))+'</p>'+(x.transaction_reference?'<p>Referência: '+escapeHTML(x.transaction_reference)+'</p>':'')+(x.rejection_reason?'<p class="sub">Motivo: '+escapeHTML(x.rejection_reason)+'</p>':'')+'</div>').join('');}
+  }catch(error){console.error('Premium:',error);status.textContent='Não foi possível carregar os dados Premium: '+(error.message||'Erro de ligação.');planBox.textContent='Tenta novamente mais tarde.';reqBox.textContent='Não foi possível carregar os pedidos.';}
+}
+async function submitPremiumPayment(){
+  const form=document.getElementById('premiumPaymentForm'),btn=document.getElementById('premiumSubmit'),msg=document.getElementById('premiumFormMsg');
+  const file=document.getElementById('premiumProof').files[0],payer=document.getElementById('premiumPayerName').value.trim(),reference=document.getElementById('premiumReference').value.trim();
+  if(!form.dataset.planId){msg.textContent='Não existe um plano disponível.';return;}
+  if(!payer||!reference||!file){msg.textContent='Preenche o nome, a referência da operação e anexa o comprovativo.';return;}
+  if(file.size>5*1024*1024||!['image/jpeg','image/png','application/pdf'].includes(file.type)){msg.textContent='O comprovativo deve ser JPG, PNG ou PDF e não pode ultrapassar 5 MB.';return;}
+  btn.disabled=true;btn.textContent='A enviar...';msg.textContent='A carregar comprovativo e a registar o pedido...';
+  let uploadedPath=null;
+  try{
+    const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-90);
+    uploadedPath=currentUser.id+'/'+crypto.randomUUID()+'-'+safeName;
+    const {error:uploadError}=await sb.storage.from('premium-proofs').upload(uploadedPath,file,{upsert:false,contentType:file.type});
+    if(uploadError)throw uploadError;
+    const payload={user_id:currentUser.id,plan_id:form.dataset.planId,payment_method:document.getElementById('premiumMethod').value,amount_kz:0,payer_name:payer,payer_phone:document.getElementById('premiumPayerPhone').value.trim()||null,transaction_reference:reference,proof_url:uploadedPath,user_note:document.getElementById('premiumNote').value.trim()||null};
+    const {error}=await sb.from('premium_payment_requests').insert(payload);
+    if(error)throw error;
+    msg.textContent='Pedido enviado! O administrador irá verificar o pagamento antes de activar o Premium.';
+    document.getElementById('premiumPayerName').value='';document.getElementById('premiumPayerPhone').value='';document.getElementById('premiumReference').value='';document.getElementById('premiumProof').value='';document.getElementById('premiumNote').value='';
+    await loadPremium();
+  }catch(error){
+    console.error('Pedido Premium:',error);msg.textContent='Não foi possível enviar o pedido: '+(error.message||'Erro desconhecido')+'.';
+    if(uploadedPath){try{await sb.storage.from('premium-proofs').remove([uploadedPath]);}catch(_){}}
+  }finally{btn.disabled=false;btn.textContent='Enviar pedido para validação';}
+}
+
+let academyProducts=[],academyCohorts=[],academySettings=null,academySelected=null;
+function renderAcademyPaymentInstructions(){
+ const method=document.getElementById('academyPaymentMethod')?.value,box=document.getElementById('academyPaymentInstructions');if(!box)return;
+ if(!academySettings){box.textContent='Os dados de pagamento ainda não foram configurados pela administração.';return;}
+ if(method==='bank_transfer'){
+  const parts=[academySettings.bank_name?'Banco: '+academySettings.bank_name:'',academySettings.account_name?'Titular: '+academySettings.account_name:'',academySettings.iban?'IBAN: '+academySettings.iban:''].filter(Boolean);
+  box.textContent=(parts.join(' | ')||'Dados bancários indisponíveis.')+(academySettings.payment_instructions?'\n'+academySettings.payment_instructions:'');
+ }else{box.textContent=(academySettings.multicaixa_phone?'Multicaixa Express: '+academySettings.multicaixa_phone:'Número Multicaixa Express indisponível.')+(academySettings.payment_instructions?'\n'+academySettings.payment_instructions:'');}
+}
+document.getElementById('academyPaymentMethod')?.addEventListener('change',renderAcademyPaymentInstructions);
+async function loadAcademy(){
+ const box=document.getElementById('academyCatalog');if(!box)return;box.textContent='A carregar catálogo...';
+ try{
+  const results=await Promise.all([
+   sb.from('academy_categories').select('id,name').eq('is_active',true).order('sort_order'),
+   sb.from('academy_products').select('id,title,slug,product_type,short_description,description,cover_url,price_kz,workload_hours,instructor_name,category_id,academy_categories(name)').eq('status','published').order('created_at',{ascending:false}),
+   sb.from('academy_cohorts').select('id,product_id,cohort_name,start_date,end_date,venue,capacity').eq('status','open').order('start_date'),
+   sb.from('premium_payment_settings').select('bank_name,account_name,iban,multicaixa_phone,payment_instructions').eq('id',1).maybeSingle()
+  ]);
+  results.forEach(x=>{if(x.error)throw x.error;});
+  academyProducts=results[1].data||[];academyCohorts=results[2].data||[];academySettings=results[3].data||null;
+  const cat=document.getElementById('academyCategoryFilter'),old=cat.value;
+  cat.innerHTML='<option value="">Todas as categorias</option>'+(results[0].data||[]).map(c=>'<option value="'+escapeHTML(c.id)+'">'+escapeHTML(c.name)+'</option>').join('');cat.value=old;
+  cat.onchange=renderAcademyCatalog;document.getElementById('academyTypeFilter').onchange=renderAcademyCatalog;
+  renderAcademyPaymentInstructions();renderAcademyCatalog();await loadAcademyMyOrders();
+ }catch(e){console.error('Academia:',e);box.textContent='Não foi possível carregar a Academia: '+(e.message||'Erro de ligação.');}
+}
+function renderAcademyCatalog(){
+ const box=document.getElementById('academyCatalog'),cat=document.getElementById('academyCategoryFilter').value,type=document.getElementById('academyTypeFilter').value;
+ const rows=academyProducts.filter(p=>(!cat||p.category_id===cat)&&(!type||p.product_type===type));
+ if(!rows.length){box.textContent='Ainda não existem conteúdos publicados nesta categoria. Volta mais tarde.';return;}
+ box.innerHTML=rows.map(p=>'<div class="item">'+(safeHttpUrl(p.cover_url)?'<img src="'+escapeHTML(safeHttpUrl(p.cover_url))+'" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:100%;max-height:170px;object-fit:cover;border-radius:10px">':'')+'<span class="pill">'+(p.product_type==='ebook'?'E-book':p.product_type==='online_course'?'Curso online':'Formação presencial')+'</span><h3>'+escapeHTML(p.title)+'</h3><p class="sub">'+escapeHTML(p.academy_categories?.name||'Academia')+'</p><p>'+escapeHTML(p.short_description||p.description||'Conteúdo da Academia.')+'</p>'+(p.instructor_name?'<p class="sub">Formador / autor: '+escapeHTML(p.instructor_name)+'</p>':'')+(p.workload_hours?'<p class="sub">Carga horária: '+escapeHTML(p.workload_hours)+' horas</p>':'')+'<strong>'+formatKz(p.price_kz)+'</strong><button class="dark" style="display:block;width:100%;margin-top:10px" onclick="openAcademyCheckout(\''+p.id+'\')">'+(p.product_type==='in_person'?'Inscrever-me':'Comprar agora')+'</button></div>').join('');
+}
+function openAcademyCheckout(id){
+ academySelected=academyProducts.find(p=>p.id===id);if(!academySelected)return;
+ document.getElementById('academySelectedProduct').innerHTML='<b>'+escapeHTML(academySelected.title)+'</b><p>'+formatKz(academySelected.price_kz)+'</p>';
+ const sel=document.getElementById('academySelectedCohort'),available=academyCohorts.filter(c=>c.product_id===id);
+ sel.innerHTML='<option value="">Selecciona uma turma</option>'+available.map(c=>'<option value="'+escapeHTML(c.id)+'">'+escapeHTML(c.cohort_name)+' · '+escapeHTML(c.start_date||'Data a definir')+(c.venue?' · '+escapeHTML(c.venue):'')+'</option>').join('');
+ sel.parentElement.style.display=academySelected.product_type==='in_person'?'block':'none';
+ document.getElementById('academyCheckout').classList.remove('hidden');document.getElementById('academyCheckoutMsg').textContent='';renderAcademyPaymentInstructions();document.getElementById('academyCheckout').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function submitAcademyOrder(){
+ const btn=document.getElementById('academySubmitOrder'),msg=document.getElementById('academyCheckoutMsg'),file=document.getElementById('academyPaymentProof').files[0];
+ if(!academySelected){msg.textContent='Selecciona primeiro um produto.';return;}
+ const payer=document.getElementById('academyPayerName').value.trim(),reference=document.getElementById('academyPaymentReference').value.trim(),cohort=document.getElementById('academySelectedCohort').value;
+ if(academySelected.product_type==='in_person'&&!cohort){msg.textContent='Selecciona uma turma aberta.';return;}
+ if(!payer||!reference||!file){msg.textContent='Preenche o nome, a referência e anexa o comprovativo.';return;}
+ if(file.size>5*1024*1024||!['image/jpeg','image/png','application/pdf'].includes(file.type)){msg.textContent='O comprovativo deve ser JPG, PNG ou PDF até 5 MB.';return;}
+ btn.disabled=true;btn.textContent='A enviar...';let uploaded=null;
+ try{
+  const order={user_id:currentUser.id,product_id:academySelected.id,cohort_id:academySelected.product_type==='in_person'?cohort:null,amount_kz:0,status:'pending'};
+  const created=await sb.from('academy_orders').insert(order).select('id').single();if(created.error)throw created.error;
+  const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-70);
+  uploaded=currentUser.id+'/academy-proofs/'+created.data.id+'/'+crypto.randomUUID()+'-'+safe;
+  const up=await sb.storage.from('academy-private').upload(uploaded,file,{upsert:false,contentType:file.type});if(up.error)throw up.error;
+  const pay={order_id:created.data.id,user_id:currentUser.id,payment_method:document.getElementById('academyPaymentMethod').value,payer_name:payer,payer_phone:document.getElementById('academyPayerPhone').value.trim()||null,transaction_reference:reference,proof_path:uploaded,user_note:document.getElementById('academyPaymentNote').value.trim()||null};
+  const sent=await sb.from('academy_payment_requests').insert(pay);if(sent.error)throw sent.error;
+  msg.textContent='Pedido enviado. A equipa da Academia irá verificar o pagamento. O acesso será concedido após aprovação.';
+  ['academyPayerName','academyPayerPhone','academyPaymentReference','academyPaymentProof','academyPaymentNote'].forEach(id=>document.getElementById(id).value='');
+  await loadAcademyMyOrders();
+ }catch(e){console.error('Compra Academia:',e);msg.textContent='Não foi possível enviar: '+(e.message||'Erro desconhecido')+'.';if(uploaded){try{await sb.storage.from('academy-private').remove([uploaded]);}catch(_){}}}
+ finally{btn.disabled=false;btn.textContent='Enviar pedido para validação';}
+}
+async function loadAcademyMyOrders(){
+ const box=document.getElementById('academyMyOrders');if(!box||!currentUser)return;box.textContent='A carregar...';
+ const {data,error}=await sb.from('academy_orders').select('id,product_id,amount_kz,status,created_at,academy_products(title,product_type,content_file_path),academy_payment_requests(status)').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(50);
+ if(error){box.textContent='Não foi possível carregar: '+error.message;return;}
+ if(!data?.length){box.textContent='Ainda não tens compras ou inscrições.';return;}
+ box.innerHTML=data.map(o=>'<div class="item"><b>'+escapeHTML(o.academy_products?.title||'Produto')+'</b><p>'+formatKz(o.amount_kz)+' · '+(o.status==='paid'?'Pagamento confirmado':o.status==='pending'?'Pagamento em análise':o.status==='rejected'?'Pedido rejeitado':escapeHTML(o.status))+'</p><small class="sub">'+escapeHTML(new Date(o.created_at).toLocaleString('pt-AO'))+'</small>'+(o.status==='paid'?'<button class="dark" style="margin-top:8px" onclick="openAcademyLibrary(\''+o.product_id+'\')">Abrir conteúdo / certificado</button>':'')+'</div>').join('');
+}
+
+async function openAcademyLibrary(productId){
+ const box=document.getElementById('academyLibrary'),content=document.getElementById('academyLibraryContent');box.classList.remove('hidden');content.textContent='A abrir conteúdo...';box.scrollIntoView({behavior:'smooth',block:'start'});
+ try{
+  const order=await sb.from('academy_orders').select('id,product_id,academy_products(title,product_type,content_file_path)').eq('user_id',currentUser.id).eq('product_id',productId).eq('status','paid').limit(1).maybeSingle();
+  if(order.error)throw order.error;if(!order.data)throw new Error('Não existe uma compra confirmada para este conteúdo.');
+  const product=order.data.academy_products;let html='<h3>'+escapeHTML(product.title)+'</h3>';
+  if(product.product_type==='ebook'){
+   if(!product.content_file_path)html+='<p class="sub">O ficheiro deste e-book ainda não foi disponibilizado pela Academia.</p>';
+   else{const signed=await sb.storage.from('academy-private').createSignedUrl(product.content_file_path,900);if(signed.error)throw signed.error;html+='<p><a href="'+escapeHTML(signed.data.signedUrl)+'" target="_blank" rel="noopener noreferrer">Abrir / descarregar e-book</a></p>';}
+  }else if(product.product_type==='online_course'){
+   const modules=await sb.from('academy_course_modules').select('id,title,description,sort_order,academy_course_lessons(id,title,description,lesson_type,video_url,content_text,file_path,duration_seconds,sort_order,is_published)').eq('product_id',productId).order('sort_order');
+   if(modules.error)throw modules.error;
+   const {data:progressRows,error:progressError}=await sb.from('academy_lesson_progress').select('lesson_id,completed').eq('user_id',currentUser.id);
+   if(progressError)throw progressError;
+   const completedLessons=new Set((progressRows||[]).filter(x=>x.completed).map(x=>x.lesson_id));
+   const allPublished=(modules.data||[]).flatMap(m=>(m.academy_course_lessons||[]).filter(x=>x.is_published));
+   const completedCount=allPublished.filter(x=>completedLessons.has(x.id)).length;
+   html+='<div class="item"><b>Progresso do curso: '+completedCount+' de '+allPublished.length+' aulas concluídas</b><p class="sub">'+(allPublished.length&&completedCount===allPublished.length?'Concluíste todas as aulas publicadas. A Academia já pode validar a tua conclusão.':'Continua a estudar e marca cada aula quando terminares.')+'</p></div>';
+   if(!modules.data?.length)html+='<p class="sub">As aulas deste curso ainda estão a ser preparadas.</p>';
+   for(const m of modules.data){
+    html+='<div class="item"><h3>'+escapeHTML(m.title)+'</h3>'+(m.description?'<p>'+escapeHTML(m.description)+'</p>':'');
+    for(const l of (m.academy_course_lessons||[]).filter(x=>x.is_published).sort((a,b)=>a.sort_order-b.sort_order)){
+     html+='<div class="item"><b>'+escapeHTML(l.title)+'</b>'+(l.description?'<p>'+escapeHTML(l.description)+'</p>':'');
+     if(l.lesson_type==='text')html+='<div class="answer">'+escapeHTML(l.content_text||'')+'</div>';
+     if(l.file_path){const signed=await sb.storage.from('academy-private').createSignedUrl(l.file_path,900);if(signed.error)throw signed.error;html+='<p><a href="'+escapeHTML(signed.data.signedUrl)+'" target="_blank" rel="noopener noreferrer">Abrir material da aula</a></p>';}
+     if(l.lesson_type==='video'&&l.file_path){const signed=await sb.storage.from('academy-private').createSignedUrl(l.file_path,900);if(signed.error)throw signed.error;html+='<video controls playsinline preload="metadata" style="width:100%;border-radius:10px" data-lesson="'+escapeHTML(l.id)+'"><source src="'+escapeHTML(signed.data.signedUrl)+'"></video>';}
+     if(l.lesson_type==='video'&&!l.file_path&&l.video_url)html+='<p class="sub">O vídeo desta aula ainda não está configurado num ficheiro privado.</p>';
+     html+=(completedLessons.has(l.id)?'<p class="sub">✓ Aula concluída</p>':'<button class="soft" data-mark-lesson="'+escapeHTML(l.id)+'">Marcar como concluída</button>')+'</div>';
+    }
+    html+='</div>';
+   }
+  }else{
+   const enrollment=await sb.from('academy_enrollments').select('id,status,academy_cohorts(cohort_name,start_date,end_date,venue)').eq('user_id',currentUser.id).eq('product_id',productId).order('enrolled_at',{ascending:false}).limit(1).maybeSingle();
+   if(enrollment.error)throw enrollment.error;
+   if(!enrollment.data){html+='<p class="sub">O pagamento foi confirmado. A inscrição está a ser sincronizada pela Academia.</p>';}
+   else{
+    const e=enrollment.data,attendance=await sb.from('academy_attendance').select('session_date,present,notes').eq('enrollment_id',e.id).order('session_date');
+    if(attendance.error)throw attendance.error;
+    const present=(attendance.data||[]).filter(x=>x.present).length,total=(attendance.data||[]).length;
+    html+='<div class="item"><h3>Inscrição presencial</h3><p><b>'+escapeHTML(e.academy_cohorts?.cohort_name||'Turma')+'</b></p><p class="sub">Estado: '+(e.status==='completed'?'Formação concluída':e.status==='confirmed'?'Inscrição confirmada':escapeHTML(e.status))+'</p>'+(e.academy_cohorts?.start_date?'<p class="sub">Início: '+escapeHTML(e.academy_cohorts.start_date)+'</p>':'')+(e.academy_cohorts?.end_date?'<p class="sub">Fim: '+escapeHTML(e.academy_cohorts.end_date)+'</p>':'')+(e.academy_cohorts?.venue?'<p class="sub">Local: '+escapeHTML(e.academy_cohorts.venue)+'</p>':'')+'<p>Presenças registadas: '+present+' de '+total+' sessões.</p>';
+    if(total)html+='<ul>'+(attendance.data||[]).map(a=>'<li>'+escapeHTML(a.session_date)+' — '+(a.present?'Presente':'Ausente')+(a.notes?' · '+escapeHTML(a.notes):'')+'</li>').join('')+'</ul>';
+    html+='</div>';
+   }
+  }
+  const cert=await sb.from('academy_certificates').select('certificate_code,recipient_name,issue_date,certificate_type,file_path,status').eq('user_id',currentUser.id).eq('product_id',productId).eq('status','issued').order('issue_date',{ascending:false});
+  if(cert.error)throw cert.error;
+  if(cert.data?.length){html+='<div class="item"><h3>Certificados</h3>'+await Promise.all(cert.data.map(async c=>{let link='';if(c.file_path){const signed=await sb.storage.from('academy-private').createSignedUrl(c.file_path,900);if(!signed.error)link='<p><a href="'+escapeHTML(signed.data.signedUrl)+'" target="_blank" rel="noopener noreferrer">Ver certificado</a></p>';}return '<p><b>'+escapeHTML(c.recipient_name)+'</b><br><span class="sub">Código: '+escapeHTML(c.certificate_code)+' · '+escapeHTML(c.issue_date)+' · '+escapeHTML(c.certificate_type)+'</span></p>'+link;})).then(x=>x.join(''))+'</div>';}
+  content.innerHTML=html;
+  content.querySelectorAll('[data-mark-lesson]').forEach(btn=>btn.addEventListener('click',()=>markAcademyLessonComplete(btn.dataset.markLesson)));
+ }catch(e){console.error('Biblioteca Academia:',e);content.textContent='Não foi possível abrir este conteúdo: '+(e.message||'Erro de ligação.');}
+}
+async function markAcademyLessonComplete(lessonId){
+ const {error:saveError}=await sb.from('academy_lesson_progress').upsert({user_id:currentUser.id,lesson_id:lessonId,completed:true,last_position_seconds:0,updated_at:new Date().toISOString()},{onConflict:'user_id,lesson_id'});
+ if(saveError){alert('Não foi possível guardar o progresso: '+saveError.message);return;}
+ const {data:lesson,error:lessonError}=await sb.from('academy_course_lessons').select('module_id').eq('id',lessonId).single();
+ if(lessonError){alert('A aula foi marcada, mas não foi possível actualizar a página: '+lessonError.message);return;}
+ const {data:module,error:moduleError}=await sb.from('academy_course_modules').select('product_id').eq('id',lesson.module_id).single();
+ if(moduleError){alert('A aula foi marcada, mas não foi possível actualizar a página: '+moduleError.message);return;}
+ await openAcademyLibrary(module.product_id);
+}
+
+
+async function verifyAcademyCertificate(){
+ const code=document.getElementById('academyPublicCertCode').value.trim(),result=document.getElementById('academyPublicCertResult');
+ if(!code){result.textContent='Introduz o código do certificado.';return;}
+ result.textContent='A verificar...';
+ try{
+  const {data,error}=await sb.rpc('academy_verify_certificate',{p_code:code});
+  if(error)throw error;
+  if(!data?.length){result.textContent='Certificado não encontrado, revogado ou código inválido.';return;}
+  const c=data[0];result.innerHTML='<b>✓ Certificado válido</b><br>Formando: '+escapeHTML(c.recipient_name)+'<br>Formação: '+escapeHTML(c.product_title)+'<br>Data de emissão: '+escapeHTML(c.issue_date)+'<br>Modalidade: '+escapeHTML(c.certificate_type)+'<br>Código: '+escapeHTML(c.certificate_code);
+ }catch(e){result.textContent='Não foi possível validar: '+(e.message||'erro de ligação.');}
+}
+
+async function loadProfile(){
+  if(!currentUser)return;
+  const message=document.getElementById('profileMsg');
+  try{
+    const {data,error}=await sb.from('profiles').select('full_name,phone').eq('id',currentUser.id).maybeSingle();
+    if(error)throw error;
+    document.getElementById('fullName').value=data?.full_name||'';
+    document.getElementById('phone').value=data?.phone||'';
+    message.textContent='';
+  }catch(error){
+    console.error('Perfil:',error);
+    message.textContent='Não foi possível carregar o perfil: '+(error.message||'Erro de ligação.');
+    message.className='notice';
+  }
+}
+async function saveProfile(){
+  if(!currentUser||!sb)return;
+  const btn=document.getElementById('saveProfileBtn'),message=document.getElementById('profileMsg');
+  const fullName=document.getElementById('fullName').value.trim();
+  const phone=document.getElementById('phone').value.trim();
+  if(!fullName||!phone){
+    message.textContent='Preenche o nome completo e o número de telefone antes de guardar.';
+    message.className='notice';return;
+  }
+  if(fullName.length>120||phone.length>32){
+    message.textContent='Confirma o limite de 120 caracteres no nome e 32 no telefone.';
+    message.className='notice';return;
+  }
+  btn.disabled=true;btn.textContent='A guardar...';
+  try{
+    const {data,error}=await sb.rpc('save_my_profile',{p_full_name:fullName,p_phone:phone});
+    if(error)throw error;
+    const saved=Array.isArray(data)?data[0]:data;
+    if(!saved||saved.id!==currentUser.id)throw new Error('O servidor não confirmou a gravação do teu perfil.');
+    document.getElementById('fullName').value=saved.full_name||fullName;
+    document.getElementById('phone').value=saved.phone||phone;
+    message.textContent='Perfil guardado com sucesso. Os teus dados já estão associados à tua conta.';
+    message.className='notice success';
+  }catch(error){
+    console.error('Guardar perfil:',error);
+    message.textContent='Não foi possível guardar: '+(error.message||'Erro desconhecido');
+    message.className='notice';
+  }finally{
+    btn.disabled=false;btn.textContent='Guardar perfil';
+  }
+}
+function initialize(){
+  if(!window.supabase||typeof window.supabase.createClient!=='function'){
+    showMessage('authMsg','A biblioteca de ligação não foi carregada. Actualiza a página e confirma a internet.');return;
+  }
+  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  sb.auth.onAuthStateChange((event,session)=>{setSession(session?.user||null);});
+  sb.auth.getSession().then(({data,error})=>{
+    if(error)throw error;
+    setSession(data.session?.user||null);
+  }).catch(error=>{console.error('Sessão:',error);showMessage('authMsg','Não foi possível verificar a sessão: '+friendlyError(error));});
+}
+initialize();
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Service worker:',error)));
+}
+</script>
+</body>
+</html>
