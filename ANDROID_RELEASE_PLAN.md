@@ -10,7 +10,7 @@ Estado: preparação técnica em curso. Ainda não existe AAB assinado nem submi
 - Application ID / package name Android: `ao.importaangola.app` (confirmado pelo proprietário em 05-12-2026).
 - Origem da aplicação: https://importa-angola1.aj6169905.workers.dev
 - Repositório: aj6169905-crypto/Importa-Angola1, branch main.
-- Identidade visual: ícone 3D original escolhido pelo proprietário; ficheiro original ainda será enviado. Não substituir pelo ícone SVG provisório.
+- Identidade visual: arte original quadrada do IMPORTA ANGOLA recebida em 05-12-2026; PNGs 192 × 192 e 512 × 512 preparados localmente. Os ficheiros binários ainda não foram adicionados ao repositório.
 - Contacto de suporte actualmente apresentado na aplicação: aj6169905@gmail.com.
 
 ## 2. Arquitectura
@@ -36,10 +36,7 @@ Limitação: offline significa apenas que a estrutura básica pode abrir. Login,
 
 ## 4. Ícone da aplicação
 
-O manifesto e a página ainda apontam para ícones SVG provisórios. O proprietário confirmou que enviará posteriormente a imagem original 3D escolhida. Até receber o ficheiro:
-- Não declarar o ícone actual como identidade final.
-- Não fechar os recursos gráficos da Play Store.
-- Após recepção, preparar PNGs adequados para launcher, adaptive icon e ficha da loja, preservando a arte original.
+A arte original do logótipo foi recebida e convertida localmente para PNG RGBA em 192 × 192 e 512 × 512, preservando o desenho fornecido. Os PNGs ainda não foram enviados para `public/icons/`, pelo que o manifesto de produção continua a apontar para os SVG provisórios. Não alterar o manifesto para apontar para imagens que ainda não estão publicadas. A arte tem detalhes junto às margens; não a declarar `maskable` sem criar e validar uma versão com zona segura.
 
 ## 5. Conta pessoal Play Console — preparação
 
@@ -62,7 +59,7 @@ A conta pessoal nova fica sujeita a teste fechado com pelo menos 12 testadores i
 Verificação externa da produção Cloudflare:
 - A raiz da aplicação responde e apresenta o ecrã de autenticação.
 - /manifest.webmanifest está acessível e declara IMPORTA ANGOLA, pt-AO, modo standalone e orientação portrait.
-- O manifesto publicado ainda referencia apenas ícones SVG provisórios (192 e 512). Preparar PNGs raster adequados para a embalagem Android quando a arte original for recebida.
+- O manifesto publicado ainda referencia apenas ícones SVG provisórios (192 e 512). A arte original já foi recebida e os PNGs foram preparados localmente; falta adicioná-los ao repositório e actualizar/publicar o manifesto.
 - /.well-known/assetlinks.json ainda não está configurado: o pedido está a receber a página HTML da aplicação (fallback SPA), não um JSON Digital Asset Links. Não criar um ficheiro fictício nem publicar fingerprints inventados.
 - O manifesto na raiz do repositório difere do manifesto em public/; o Worker serve os recursos de public/. Manter esta distinção em futuras alterações para não editar o ficheiro errado.
 
@@ -78,7 +75,7 @@ Workflow remoto criado em `.github/workflows/android-twa-build.yml`:
 - Exige `android/twa-manifest.json` e quatro segredos Actions: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` e `ANDROID_KEY_PASSWORD`.
 - O keystore é restaurado apenas no runner temporário e removido no fim do trabalho.
 - O AAB, quando produzido, é guardado como artefacto temporário por 7 dias.
-- O workflow ainda não foi executado: o projecto TWA, o ícone final e a chave de assinatura ainda não existem.
+- O workflow ainda não foi executado: o projecto TWA e a chave de assinatura ainda não existem. A arte oficial foi recebida e convertida, mas os PNGs ainda não estão publicados no repositório.
 
 Próximas acções técnicas:
 - Gerar projecto TWA com Bubblewrap usando o manifesto publicado e package name confirmado.
@@ -140,7 +137,7 @@ Estratégia provisória: não activar compras digitais na versão Play até esta
 
 ## 12. Próximos passos
 
-1. Receber a imagem original do ícone e preparar os recursos gráficos Android.
+1. Adicionar os PNGs oficiais preparados a `public/icons/`, actualizar o manifesto PWA e verificar os recursos servidos em produção.
 2. Fechar política de privacidade e procedimento real de eliminação de dados.
 3. Gerar o projecto TWA com Bubblewrap num ambiente Android confiável.
 4. Criar e guardar a chave de assinatura sob controlo do proprietário; obter o fingerprint correcto.
