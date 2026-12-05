@@ -18,13 +18,34 @@ Este documento prepara a geração da aplicação Android oficial a partir da PW
 - [x] PWA publicada e manifesto acessível.
 - [x] Package name confirmado pelo proprietário.
 - [x] Nome público do programador confirmado.
+- [x] Workflow de compilação Android remota criado (execução manual, sem publicação automática).
 - [ ] Ícone original fornecido e convertido em recursos Android/Play Store.
 - [ ] Projecto TWA gerado a partir do manifesto publicado.
 - [ ] Chave de assinatura criada e cópia de segurança guardada pelo proprietário.
+- [ ] Segredos de assinatura configurados no GitHub Actions.
 - [ ] Certificado SHA-256 de assinatura confirmado.
 - [ ] Digital Asset Links publicado e validado.
 - [ ] AAB construído e instalado/testado em Android real.
 - [ ] Conta Play Console criada e verificada.
+
+## Compilação remota preparada
+
+Foi criado o workflow manual `.github/workflows/android-twa-build.yml`.
+
+- Só é iniciado manualmente no separador **Actions** do GitHub.
+- Não faz deploy, não publica na Play Store e não altera a PWA.
+- Exige previamente `android/twa-manifest.json` e os segredos privados abaixo.
+- Produz um artefacto AAB com retenção temporária de 7 dias, se todos os pré-requisitos estiverem correctos.
+- Remove a cópia temporária do keystore do runner no fim do trabalho.
+
+Segredos necessários em **GitHub → Settings → Secrets and variables → Actions**:
+
+- `ANDROID_KEYSTORE_BASE64`: conteúdo Base64 do keystore privado de upload.
+- `ANDROID_KEYSTORE_PASSWORD`: password do keystore.
+- `ANDROID_KEY_ALIAS`: alias da chave.
+- `ANDROID_KEY_PASSWORD`: password da chave.
+
+Não inserir estes valores em ficheiros, mensagens, issues, código, commits ou variáveis públicas. O workflow ainda não pode ser executado com sucesso enquanto o projecto TWA e os segredos não existirem.
 
 ## Procedimento técnico
 
@@ -36,10 +57,11 @@ Executar num computador ou ambiente de build Android confiável, com Node.js, Ja
 4. Confirmar no assistente o nome IMPORTA ANGOLA, package `ao.importaangola.app`, domínio de produção e target SDK compatível com API 36+.
 5. Rever a configuração gerada em `twa-manifest.json`. Não assumir que valores inferidos pelo assistente estão correctos.
 6. Criar/seleccionar a chave de assinatura em ambiente seguro. Guardar o keystore e passwords fora do GitHub, Cloudflare, frontend e pastas públicas. Manter duas cópias de segurança seguras sob controlo do proprietário.
-7. Construir com `bubblewrap build`, usando a chave protegida. Confirmar que o AAB foi produzido e está assinado.
-8. Extrair o SHA-256 do certificado exacto que assina a versão distribuída. Se Play App Signing estiver activo, confirmar também o certificado de assinatura de aplicação disponibilizado no Play Console; o certificado de upload pode ser diferente.
-9. Só depois publicar `/.well-known/assetlinks.json` com o package name e fingerprint(s) exactos, relação `delegate_permission/common.handle_all_urls`, resposta HTTP 200 e Content-Type `application/json`.
-10. Validar a associação Digital Asset Links e testar a TWA num Android real antes de submeter.
+7. Configurar os quatro segredos GitHub Actions indicados acima. O workflow recebe a chave apenas durante a compilação.
+8. Construir com `bubblewrap build`, usando a chave protegida. Confirmar que o AAB foi produzido e está assinado.
+9. Extrair o SHA-256 do certificado exacto que assina a versão distribuída. Se Play App Signing estiver activo, confirmar também o certificado de assinatura de aplicação disponibilizado no Play Console; o certificado de upload pode ser diferente.
+10. Só depois publicar `/.well-known/assetlinks.json` com o package name e fingerprint(s) exactos, relação `delegate_permission/common.handle_all_urls`, resposta HTTP 200 e Content-Type `application/json`.
+11. Validar a associação Digital Asset Links e testar a TWA num Android real antes de submeter.
 
 ## Segurança e bloqueios
 
