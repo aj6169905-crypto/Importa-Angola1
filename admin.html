@@ -58,7 +58,29 @@
  <div class="toolbar"><input id="supplierSearch" placeholder="Pesquisar por nome, país ou categoria"><button class="secondary" id="reloadSuppliers">Actualizar lista</button></div><div id="suppliersData" class="status">A carregar fornecedores...</div>
 </section>
 <section id="ai" class="page"><h2>IMPORTA AI</h2><div class="toolbar"><button id="loadAI">Actualizar utilização</button></div><div id="aiData" class="status">Consulta dos registos diários.</div><p class="muted">Os registos são apresentados para acompanhamento. A quota gratuita continua definida no serviço de backend.</p></section>
-<section id="premium" class="page"><h2>Premium e pagamentos</h2><div class="notice">Esta área ainda não está ligada a um sistema de subscrições ou pagamentos. Não serão aceites nem confirmados pagamentos por este painel até existir um fluxo seguro de registo, validação e activação.</div><div class="panel"><h3>Próxima implementação</h3><ul><li>Planos, preços e duração.</li><li>Pedidos de pagamento e comprovativos.</li><li>Validação administrativa com histórico de auditoria.</li><li>Activação e expiração de Premium.</li></ul></div></section>
+<section id="premium" class="page"><h2>Premium e pagamentos</h2>
+<div class="notice">Confirma sempre a entrada efectiva do dinheiro na conta antes de aprovar um pedido. A aprovação cria a assinatura Premium de forma automática.</div>
+<div class="panel"><h3>Configurar plano Premium</h3><form id="premiumPlanForm">
+<input type="hidden" id="premiumPlanId">
+<div class="form-grid">
+<div class="field"><label for="premiumPlanName">Nome do plano</label><input id="premiumPlanName" required maxlength="100" value="Premium mensal"></div>
+<div class="field"><label for="premiumPlanDays">Duração (dias)</label><input id="premiumPlanDays" type="number" min="1" max="3650" required value="30"></div>
+<div class="field"><label for="premiumPlanPrice">Preço (Kz)</label><input id="premiumPlanPrice" type="number" min="1" step="1" required placeholder="Ex.: 5000"></div>
+<div class="field"><label><input id="premiumPlanActive" type="checkbox" style="width:auto"> Plano disponível aos utilizadores</label></div>
+<div class="field full"><label for="premiumPlanDescription">Descrição</label><textarea id="premiumPlanDescription" rows="2" maxlength="500"></textarea></div>
+</div><div class="toolbar"><button id="savePremiumPlan" type="submit">Guardar plano</button><button id="clearPremiumPlan" class="secondary" type="button">Limpar</button></div><div id="premiumPlanMsg" class="status">Define o preço antes de activar o plano.</div>
+</form><div id="premiumPlansData" class="status">A carregar planos...</div></div>
+<div class="panel"><h3>Dados para receber pagamentos</h3><form id="premiumSettingsForm">
+<div class="form-grid">
+<div class="field"><label for="payBank">Banco</label><input id="payBank" maxlength="120"></div>
+<div class="field"><label for="payHolder">Titular da conta</label><input id="payHolder" maxlength="160"></div>
+<div class="field full"><label for="payIban">IBAN / número da conta</label><input id="payIban" maxlength="80"></div>
+<div class="field"><label for="payExpress">Número Multicaixa Express</label><input id="payExpress" maxlength="40"></div>
+<div class="field full"><label for="payInstructions">Instruções adicionais</label><textarea id="payInstructions" rows="3" maxlength="1000" placeholder="Indica ao cliente como identificar o pagamento."></textarea></div>
+</div><button type="submit">Guardar dados de pagamento</button><div id="premiumSettingsMsg" class="status">Configura os dados que serão apresentados aos clientes.</div>
+</form></div>
+<div class="panel"><h3>Pedidos de pagamento</h3><div class="toolbar"><button id="reloadPremiumRequests">Actualizar pedidos</button></div><div id="premiumRequestsData" class="status">A carregar pedidos...</div></div>
+</section>
 <section id="settings" class="page"><h2>Estado do sistema</h2><div class="panel"><p><b>Autenticação:</b> Supabase Auth</p><p><b>Base de dados:</b> Supabase</p><p><b>Aplicação:</b> Cloudflare Workers</p><p><b>IMPORTA AI:</b> Cloudflare Workers AI → OpenRouter → Gemini (Gemini fica fora dos testes desta fase).</p><div id="systemStatus" class="status">Sessão administrativa protegida por verificação de função no Supabase.</div></div></section>
 </main></div></div>
 <script>
@@ -88,7 +110,7 @@ async function currentSession(){
 }
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;msg("loginMsg","A autenticar...");try{await login($("email").value.trim(),$("password").value);$("password").value=""}catch(e){msg("loginMsg",e.message,true)}finally{$("loginBtn").disabled=false}});
 $("logoutBtn").onclick=async()=>{await db.auth.signOut();location.reload()};
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.page).classList.add("active");if(b.dataset.page==="suppliers")loadSuppliers();if(b.dataset.page==="users")loadUsers();if(b.dataset.page==="ai")loadAI()});
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.page).classList.add("active");if(b.dataset.page==="suppliers")loadSuppliers();if(b.dataset.page==="users")loadUsers();if(b.dataset.page==="ai")loadAI();if(b.dataset.page==="premium")loadPremiumAdmin()});
 async function count(table){const {count,error}=await db.from(table).select("*",{count:"exact",head:true});if(error)throw error;return count??0}
 async function refreshOverview(){try{const [u,s,a]=await Promise.all([count("profiles"),count("suppliers"),count("ai_daily_usage")]);$("nUsers").textContent=u;$("nSuppliers").textContent=s;$("nAI").textContent=a;msg("connection","Ligação confirmada. Estatísticas actualizadas.")}catch(e){msg("connection","Erro ao consultar estatísticas: "+e.message,true)}}
 $("refreshBtn").onclick=refreshOverview;
@@ -104,6 +126,74 @@ async function deleteSupplier(id){if(!confirm("Eliminar definitivamente este for
 $("reloadSuppliers").onclick=loadSuppliers;$("supplierSearch").addEventListener("input",()=>loadSuppliers());
 async function loadAI(){msg("aiData","A consultar utilização...");const {data,error}=await db.from("ai_daily_usage").select("user_id,usage_date,consultations").order("usage_date",{ascending:false}).limit(300);if(error){msg("aiData",error.message,true);return}if(!data.length){msg("aiData","Ainda não existem registos de utilização.");return}$("aiData").innerHTML='<div class="table-wrap"><table><thead><tr><th>Utilizador</th><th>Data</th><th>Consultas</th></tr></thead><tbody>'+data.map(x=>'<tr><td><small>'+esc(x.user_id)+'</small></td><td>'+esc(x.usage_date)+'</td><td>'+esc(x.consultations)+'</td></tr>').join("")+'</tbody></table></div>'}
 $("loadAI").onclick=loadAI;
+
+function clearPremiumPlan(){
+ $("premiumPlanForm").reset();$("premiumPlanId").value="";$("premiumPlanName").value="Premium mensal";$("premiumPlanDays").value="30";$("premiumPlanActive").checked=false;$("savePremiumPlan").textContent="Guardar plano";
+}
+$("clearPremiumPlan").onclick=clearPremiumPlan;
+$("premiumPlanForm").addEventListener("submit",async e=>{
+ e.preventDefault();const id=$("premiumPlanId").value;
+ const payload={name:$("premiumPlanName").value.trim(),description:$("premiumPlanDescription").value.trim()||null,duration_days:Number($("premiumPlanDays").value),price_kz:Number($("premiumPlanPrice").value),is_active:$("premiumPlanActive").checked,updated_at:new Date().toISOString()};
+ if(!payload.name||!Number.isInteger(payload.duration_days)||payload.duration_days<1||!Number.isFinite(payload.price_kz)||payload.price_kz<=0){msg("premiumPlanMsg","Indica um nome, duração e preço válidos. O preço deve ser superior a zero.",true);return}
+ if(payload.is_active&&payload.price_kz<=0){msg("premiumPlanMsg","Um plano activo precisa de preço superior a zero.",true);return}
+ $("savePremiumPlan").disabled=true;
+ try{const q=id?db.from("premium_plans").update(payload).eq("id",id):db.from("premium_plans").insert(payload);const {error}=await q;if(error)throw error;msg("premiumPlanMsg","Plano guardado com sucesso.");clearPremiumPlan();await loadPremiumAdmin()}
+ catch(err){msg("premiumPlanMsg","Não foi possível guardar o plano: "+err.message,true)}
+ finally{$("savePremiumPlan").disabled=false}
+});
+function editPremiumPlan(p){
+ $("premiumPlanId").value=p.id;$("premiumPlanName").value=p.name||"";$("premiumPlanDescription").value=p.description||"";$("premiumPlanDays").value=p.duration_days;$("premiumPlanPrice").value=p.price_kz;$("premiumPlanActive").checked=!!p.is_active;$("savePremiumPlan").textContent="Actualizar plano";window.scrollTo({top:0,behavior:"smooth"});
+}
+$("premiumSettingsForm").addEventListener("submit",async e=>{
+ e.preventDefault();const payload={id:1,bank_name:$("payBank").value.trim()||null,account_name:$("payHolder").value.trim()||null,iban:$("payIban").value.trim()||null,multicaixa_phone:$("payExpress").value.trim()||null,payment_instructions:$("payInstructions").value.trim()||null,updated_at:new Date().toISOString()};
+ try{const {error}=await db.from("premium_payment_settings").upsert(payload,{onConflict:"id"});if(error)throw error;msg("premiumSettingsMsg","Dados de pagamento actualizados.");}
+ catch(err){msg("premiumSettingsMsg","Não foi possível guardar: "+err.message,true)}
+});
+async function loadPremiumAdmin(){
+ msg("premiumPlansData","A consultar planos...");
+ const [plansRes,settingsRes]=await Promise.all([
+  db.from("premium_plans").select("id,name,description,duration_days,price_kz,is_active").order("duration_days"),
+  db.from("premium_payment_settings").select("bank_name,account_name,iban,multicaixa_phone,payment_instructions").eq("id",1).maybeSingle()
+ ]);
+ if(plansRes.error)msg("premiumPlansData",plansRes.error.message,true);
+ else if(!plansRes.data.length)msg("premiumPlansData","Ainda não existem planos.");
+ else{
+  const plans=plansRes.data;
+  $("premiumPlansData").innerHTML='<div class="table-wrap"><table><thead><tr><th>Plano</th><th>Preço</th><th>Duração</th><th>Estado</th><th>Acção</th></tr></thead><tbody>'+plans.map(p=>'<tr><td><b>'+esc(p.name)+'</b></td><td>'+Number(p.price_kz).toLocaleString("pt-AO")+' Kz</td><td>'+esc(p.duration_days)+' dias</td><td>'+(p.is_active?'<span class="tag">Activo</span>':'<span class="tag off">Inactivo</span>')+'</td><td><button class="secondary" data-plan-edit="'+esc(p.id)+'">Editar</button></td></tr>').join("")+'</tbody></table></div>';
+  $("premiumPlansData").querySelectorAll("[data-plan-edit]").forEach(b=>b.onclick=()=>editPremiumPlan(plans.find(p=>p.id===b.dataset.planEdit)));
+ }
+ if(settingsRes.error)msg("premiumSettingsMsg",settingsRes.error.message,true);
+ else{const s=settingsRes.data||{};$("payBank").value=s.bank_name||"";$("payHolder").value=s.account_name||"";$("payIban").value=s.iban||"";$("payExpress").value=s.multicaixa_phone||"";$("payInstructions").value=s.payment_instructions||"";}
+ await loadPremiumRequests();
+}
+async function loadPremiumRequests(){
+ msg("premiumRequestsData","A consultar pedidos...");
+ const {data,error}=await db.from("premium_payment_requests").select("id,user_id,plan_id,payment_method,amount_kz,payer_name,payer_phone,transaction_reference,proof_url,user_note,status,rejection_reason,created_at").order("created_at",{ascending:false}).limit(300);
+ if(error){msg("premiumRequestsData",error.message,true);return}
+ if(!data.length){msg("premiumRequestsData","Ainda não existem pedidos de pagamento.");return}
+ const rows=await Promise.all(data.map(async r=>{
+  let proof="";
+  if(r.proof_url){const {data:signed}=await db.storage.from("premium-proofs").createSignedUrl(r.proof_url,600);if(signed?.signedUrl)proof='<a href="'+esc(signed.signedUrl)+'" target="_blank" rel="noopener noreferrer">Abrir comprovativo</a>';}
+  const method=r.payment_method==="bank_transfer"?"Transferência bancária":"Multicaixa Express";
+  const state=r.status==="pending"?"Pendente":r.status==="approved"?"Aprovado":"Rejeitado";
+  const actions=r.status==="pending"?'<div class="actions"><button data-approve="'+esc(r.id)+'">Aprovar e activar</button><button class="danger" data-reject="'+esc(r.id)+'">Rejeitar</button></div>':(r.rejection_reason?'<small class="muted">Motivo: '+esc(r.rejection_reason)+'</small>':"—");
+  return '<tr><td><b>'+esc(r.payer_name)+'</b><br><small>'+esc(r.user_id)+'</small></td><td>'+method+'<br>'+esc(r.payer_phone||"")+'</td><td><b>'+Number(r.amount_kz).toLocaleString("pt-AO")+' Kz</b><br><small>Ref.: '+esc(r.transaction_reference||"—")+'</small></td><td>'+proof+(r.user_note?'<p>'+esc(r.user_note)+'</p>':"")+'</td><td>'+state+'<br><small>'+new Date(r.created_at).toLocaleString("pt-AO")+'</small></td><td>'+actions+'</td></tr>';
+ }));
+ $("premiumRequestsData").innerHTML='<div class="table-wrap"><table><thead><tr><th>Pagador / Utilizador</th><th>Método</th><th>Valor / Referência</th><th>Comprovativo</th><th>Estado</th><th>Acção</th></tr></thead><tbody>'+rows.join("")+'</tbody></table></div>';
+ $("premiumRequestsData").querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>reviewPremiumPayment(b.dataset.approve,"approved"));
+ $("premiumRequestsData").querySelectorAll("[data-reject]").forEach(b=>b.onclick=()=>reviewPremiumPayment(b.dataset.reject,"rejected"));
+}
+async function reviewPremiumPayment(id,decision){
+ let reason=null;
+ if(decision==="approved"){if(!confirm("Confirmaste a entrada do dinheiro? Ao aprovar, o Premium será activado."))return}
+ else{reason=prompt("Indica o motivo da rejeição (opcional):") ;if(reason===null)return;if(!confirm("Confirmas a rejeição deste pedido?"))return}
+ const {data,error}=await db.rpc("review_premium_payment",{p_request_id:id,p_decision:decision,p_rejection_reason:reason});
+ if(error){msg("premiumRequestsData","Não foi possível analisar o pedido: "+error.message,true);return}
+ msg("premiumRequestsData",decision==="approved"?"Pagamento aprovado e assinatura activada.":"Pedido rejeitado.");
+ await loadPremiumRequests();await refreshOverview();
+}
+$("reloadPremiumRequests").onclick=loadPremiumRequests;
+
 currentSession().catch(e=>msg("loginMsg",e.message,true));
 </script>
 </body></html>
