@@ -49,7 +49,7 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
   <p class="sub">Entra na tua conta ou cria uma conta para começar.</p>
   <div id="authMsg" class="notice hidden" role="status" aria-live="polite"></div>
   <label for="email">Email</label><input id="email" type="email" autocomplete="email" placeholder="O teu email">
-  <label for="password">Palavra-passe</label><input id="password" type="password" autocomplete="current-password" placeholder="Mínimo de 6 caracteres">
+  <label for="password">Palavra-passe</label><input id="password" type="password" autocomplete="current-password" placeholder="Mínimo de 8 caracteres">
   <div class="row"><button id="loginBtn" class="dark" onclick="signIn()">Entrar</button><button id="registerBtn" class="primary" onclick="signUp()">Criar conta</button></div>
   <p class="sub">Se a confirmação por email estiver activa, confirma o teu endereço antes de entrar.</p>
 </section>
@@ -202,7 +202,7 @@ async function signUp(){
   if(!sb||busyAuth)return;
   const email=document.getElementById('email').value.trim(),password=document.getElementById('password').value;
   if(!email||!password){showMessage('authMsg','Preenche o email e a palavra-passe.');return;}
-  if(password.length<6){showMessage('authMsg','A palavra-passe deve ter pelo menos 6 caracteres.');return;}
+  if(password.length<8){showMessage('authMsg','A palavra-passe deve ter pelo menos 8 caracteres.');return;}
   busyAuth=true;const btn=document.getElementById('registerBtn');btn.disabled=true;btn.textContent='A criar conta...';
   try{
     const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin}});
