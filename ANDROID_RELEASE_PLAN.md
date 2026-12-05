@@ -68,7 +68,9 @@ Verificação externa da produção Cloudflare:
 
 Conclusão: PWA publicada, mas a associação Android ainda não está verificada. Não existe AAB assinado nem pacote pronto para Play Store.
 
-## 7. TWA / assinatura — por fazer
+## 7. TWA / assinatura — preparação documentada; build ainda por fazer
+
+Guia técnico criado em `ANDROID_TWA_SETUP.md`, com valores confirmados, sequência Bubblewrap, requisitos de assinatura, Digital Asset Links e critérios de aceitação. Nenhum keystore foi criado ou guardado no repositório.
 
 - Gerar projecto TWA com Bubblewrap usando o manifesto publicado e package name confirmado.
 - Configurar target SDK 36 ou superior.
@@ -128,10 +130,11 @@ Estratégia provisória: não activar compras digitais na versão Play até esta
 
 ## 12. Próximos passos
 
-1. Receber a imagem original do ícone.
-2. Escolher o nome público do programador e ponderar a exposição de dados pessoais.
-3. Fechar política de privacidade e procedimento real de eliminação de dados.
-4. Gerar TWA, assinatura, Digital Asset Links e AAB.
-5. Testar em dispositivos reais e preparar a ficha Play Store.
-6. Organizar 12 testadores reais para o teste fechado de 14 dias, quando a conta e a versão estiverem prontas.
-7. Executar testes exigidos pela Play Console e submeter para revisão.
+1. Receber a imagem original do ícone e preparar os recursos gráficos Android.
+2. Fechar política de privacidade e procedimento real de eliminação de dados.
+3. Gerar o projecto TWA com Bubblewrap num ambiente Android confiável.
+4. Criar e guardar a chave de assinatura sob controlo do proprietário; obter o fingerprint correcto.
+5. Publicar e validar Digital Asset Links; construir e testar o AAB assinado.
+6. Criar/verificar a conta Play Console pessoal e preparar a ficha da loja.
+7. Organizar 12 testadores reais para o teste fechado de 14 dias, quando a conta e a versão estiverem prontas.
+8. Executar testes exigidos pela Play Console e submeter para revisão.
