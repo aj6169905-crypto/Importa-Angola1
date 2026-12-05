@@ -4,13 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101d35">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://cebzzqhdhwftoremfyys.supabase.co wss://cebzzqhdhwftoremfyys.supabase.co; font-src 'self' data: https://cdn.jsdelivr.net; media-src 'self' blob: https://cebzzqhdhwftoremfyys.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
 <meta name="description" content="IMPORTA ANGOLA - Aprende, calcula e importa.">
 <link rel="manifest" href="./manifest.webmanifest">
 <title>IMPORTA ANGOLA</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <style>
 :root{--navy:#101d35;--navy2:#1b3154;--gold:#d8ad4b;--bg:#f3f5f8;--text:#172033;--muted:#697386;--line:#e3e8ef}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{min-height:100vh;margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
 button,input,textarea{font:inherit}button{border:0;border-radius:11px;padding:13px 16px;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.6;cursor:wait}.hidden{display:none!important}
 header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:white;padding:25px 18px;border-radius:0 0 22px 22px}
@@ -22,15 +23,22 @@ label{font-size:13px;font-weight:bold}input,textarea{display:block;width:100%;bo
 textarea{resize:vertical}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .tile{min-height:105px;text-align:left;background:white;color:var(--text);border:1px solid var(--line);padding:15px}
 .tile b{display:block;margin:8px 0 4px}.tile small{color:var(--muted)}.icon{font-size:23px}
+.ai-mark{display:block;width:48px;height:48px;flex:0 0 48px;border-radius:14px;box-shadow:0 5px 14px rgba(16,29,53,.16)}
+.ai-tile{border-color:rgba(216,173,75,.45);background:linear-gradient(145deg,#fff,#fbfaf6)}
+.ai-title{display:flex;align-items:center;gap:11px}.ai-title .ai-mark{width:44px;height:44px;flex-basis:44px}
+.account-row{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}.account-meta{flex:1 1 220px;min-width:0}.account-meta strong{display:block;overflow-wrap:anywhere;word-break:break-word}.account-row .account-logout{flex:0 0 auto;white-space:nowrap}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid rgba(216,173,75,.65);outline-offset:2px}
+button{transition:transform .15s ease,filter .15s ease}button:hover:not(:disabled){filter:brightness(1.04)}.tile:hover{transform:translateY(-2px);box-shadow:0 7px 18px rgba(16,29,53,.08)}
 .primary{background:var(--gold);color:#172033}.dark{background:var(--navy);color:white}.soft{background:#edf1f6;color:var(--navy)}
 .row{display:flex;gap:9px;align-items:center}.row>*{flex:1;min-width:0}
 .notice{background:#fff5d9;color:#624b12;border-radius:11px;padding:12px;font-size:13px;line-height:1.5;margin:10px 0}
 .success{background:#e9f7ef;color:#155d3c}.result{font-size:14px;line-height:1.7}.answer{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
 .item{padding:12px 0;border-bottom:1px solid var(--line)}.pill{display:inline-block;padding:5px 10px;background:#eef1f6;border-radius:20px;font-size:11px}
-.nav{position:sticky;bottom:0;display:flex;justify-content:space-around;background:white;border-top:1px solid var(--line);padding:7px 2px;z-index:5}
+.nav{position:sticky;bottom:0;display:flex;justify-content:space-around;background:white;border-top:1px solid var(--line);padding:7px 2px calc(7px + env(safe-area-inset-bottom));z-index:5}
 .nav button{background:white;color:#606b7c;padding:8px 5px;font-size:11px}.nav button.active{background:#eef1f6;color:var(--navy)}
 footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
-@media(max-width:360px){.row{flex-wrap:wrap}.row>*{flex:1 1 100%}}
+@media(max-width:420px){main{padding:12px;padding-bottom:22px}.card{padding:15px}.grid{gap:8px}.tile{padding:13px;min-height:112px}.account-row{align-items:stretch}.account-row .account-logout{margin-left:auto}}
+@media(max-width:360px){.row{flex-wrap:wrap}.row>*{flex:1 1 100%}.account-row .account-logout{flex:0 0 auto}}
 </style>
 </head>
 <body>
@@ -41,16 +49,16 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
   <p class="sub">Entra na tua conta ou cria uma conta para começar.</p>
   <div id="authMsg" class="notice hidden" role="status" aria-live="polite"></div>
   <label for="email">Email</label><input id="email" type="email" autocomplete="email" placeholder="O teu email">
-  <label for="password">Palavra-passe</label><input id="password" type="password" autocomplete="current-password" placeholder="Mínimo de 6 caracteres">
+  <label for="password">Palavra-passe</label><input id="password" type="password" autocomplete="current-password" placeholder="Mínimo de 8 caracteres">
   <div class="row"><button id="loginBtn" class="dark" onclick="signIn()">Entrar</button><button id="registerBtn" class="primary" onclick="signUp()">Criar conta</button></div>
   <p class="sub">Se a confirmação por email estiver activa, confirma o teu endereço antes de entrar.</p>
 </section>
 <section id="appView" class="hidden">
-  <div class="card"><div class="row"><div><div class="sub">Bem-vindo(a) ao teu espaço de negócios</div><strong id="userEmail"></strong></div><button class="soft" onclick="signOut()">Sair</button></div><p><span class="pill">IMPORTA ANGOLA</span></p></div>
+  <div class="card"><div class="row account-row"><div class="account-meta"><div class="sub">Bem-vindo(a) ao teu espaço de negócios</div><strong id="userEmail"></strong></div><button class="soft account-logout" onclick="signOut()">Sair</button></div><p><span class="pill">IMPORTA ANGOLA</span></p></div>
   <section id="homePage">
     <div class="title">O que pretendes fazer hoje?</div>
     <div class="grid">
-      <button class="tile" onclick="showPage('aiPage')"><span class="icon">🤖</span><b>IMPORTA AI</b><small>Assistente inteligente</small></button>
+      <button class="tile ai-tile" onclick="showPage('aiPage')"><img class="ai-mark" src="./importa-ai.svg" alt=""><b>IMPORTA AI</b><small>Assistente inteligente</small></button>
       <button class="tile" onclick="showPage('calcPage')"><span class="icon">🧮</span><b>Calculadora</b><small>Calcular custos e lucros</small></button>
       <button class="tile" onclick="showPage('supPage')"><span class="icon">🌍</span><b>Fornecedores</b><small>Consultar fornecedores</small></button>
       <button class="tile" onclick="showPage('premiumPage')"><span class="icon">⭐</span><b>Premium</b><small>Funcionalidades exclusivas</small></button>
@@ -61,9 +69,10 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
     <div class="notice">Pesquisa sempre a reputação dos fornecedores antes de efectuares pagamentos.</div>
   </section>
   <section id="aiPage" class="hidden">
-    <button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">🤖 IMPORTA AI</div>
+    <button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title ai-title"><img class="ai-mark" src="./importa-ai.svg" alt=""><span>IMPORTA AI</span></div>
     <p class="sub">Assistente para importação, fornecedores, logística e negócios em Angola.</p>
     <div id="quotaMsg" class="notice">Tens até 10 consultas gratuitas por dia.</div>
+    <div id="quotaCounter" class="notice" aria-live="polite">A carregar o teu saldo de consultas...</div>
     <label for="aiQuestion">Escreve a tua pergunta</label><textarea id="aiQuestion" rows="4" placeholder="Ex.: Como importar produtos da China para Angola?"></textarea>
     <button id="aiBtn" class="dark" onclick="askAI()">Enviar pergunta</button>
     <div id="aiAnswer" class="card hidden"><div class="title">Resposta do IMPORTA AI</div><div id="aiAnswerText" class="answer"></div></div>
@@ -127,7 +136,7 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
   <section id="historyPage" class="hidden"><button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">📚 Histórico de cálculos</div><div id="historyList" class="card">A carregar histórico...</div></section>
   <section id="profilePage" class="hidden">
     <button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">👤 Meu perfil</div>
-    <div class="card"><p id="profileEmail" class="sub"></p><label for="fullName">Nome completo</label><input id="fullName" placeholder="O teu nome completo"><label for="phone">Telefone</label><input id="phone" type="tel" placeholder="9XXXXXXXX"><button id="saveProfileBtn" class="dark" onclick="saveProfile()">Guardar perfil</button><p id="profileMsg" class="sub" aria-live="polite"></p><hr><p class="sub">Suporte: aj6169905@gmail.com</p></div>
+    <div class="card"><p id="profileEmail" class="sub"></p><label for="fullName">Nome completo</label><input id="fullName" maxlength="120" autocomplete="name" placeholder="O teu nome completo"><label for="phone">Telefone</label><input id="phone" type="tel" maxlength="32" autocomplete="tel" inputmode="tel" placeholder="9XXXXXXXX"><button id="saveProfileBtn" class="dark" onclick="saveProfile()">Guardar perfil</button><p id="profileMsg" class="sub" aria-live="polite"></p><hr><p class="sub">Suporte: aj6169905@gmail.com</p></div>
   </section>
 </section>
 </main>
@@ -150,6 +159,10 @@ function showMessage(id,text,success=false){
   el.classList.remove('hidden');
 }
 function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch]));}
+function safeHttpUrl(value){
+  try{const url=new URL(String(value||''));return url.protocol==='https:'||url.protocol==='http:'?url.href:'';}
+  catch(_){return '';}
+}
 function formatKz(value){return Number(value||0).toLocaleString('pt-AO',{maximumFractionDigits:2})+' Kz';}
 function setSession(user){
   currentUser=user||null;
@@ -160,6 +173,7 @@ function setSession(user){
   document.getElementById('userEmail').textContent=currentUser.email||'';
   document.getElementById('profileEmail').textContent='Conta: '+(currentUser.email||'');
   if(activeUserId!==currentUser.id){activeUserId=currentUser.id;showPage('homePage');loadProfile();}
+  refreshAiQuota();
 }
 function showPage(page){
   if(!currentUser)return;
@@ -188,7 +202,7 @@ async function signUp(){
   if(!sb||busyAuth)return;
   const email=document.getElementById('email').value.trim(),password=document.getElementById('password').value;
   if(!email||!password){showMessage('authMsg','Preenche o email e a palavra-passe.');return;}
-  if(password.length<6){showMessage('authMsg','A palavra-passe deve ter pelo menos 6 caracteres.');return;}
+  if(password.length<8){showMessage('authMsg','A palavra-passe deve ter pelo menos 8 caracteres.');return;}
   busyAuth=true;const btn=document.getElementById('registerBtn');btn.disabled=true;btn.textContent='A criar conta...';
   try{
     const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin}});
@@ -211,6 +225,17 @@ async function signOut(){
   if(error){alert('Erro ao sair: '+error.message);return;}
   setSession(null);showMessage('authMsg','Sessão terminada.');
 }
+async function refreshAiQuota(){
+  const box=document.getElementById('quotaCounter');
+  if(!box||!sb||!currentUser){if(box)box.textContent='Inicia sessão para consultar o teu saldo.';return;}
+  try{
+    const {data,error}=await sb.rpc('get_ai_quota_status');
+    if(error)throw error;
+    if(data?.is_premium){box.textContent='Plano Premium activo — consultas sem limite diário gratuito.';return;}
+    const used=Math.max(0,Number(data?.used)||0),rawRemaining=Number(data?.remaining),remaining=Number.isFinite(rawRemaining)?Math.max(0,rawRemaining):Math.max(0,10-used);
+    box.textContent='Consumiste '+used+' '+(used===1?'consulta':'consultas')+'. Restam '+remaining+' das tuas 10 consultas gratuitas de hoje.';
+  }catch(error){console.error('Quota IMPORTA AI:',error);box.textContent='Não foi possível actualizar o contador de consultas.';}
+}
 async function askAI(){
   const question=document.getElementById('aiQuestion').value.trim(),btn=document.getElementById('aiBtn');
   const answerBox=document.getElementById('aiAnswer'),answerText=document.getElementById('aiAnswerText');
@@ -224,14 +249,14 @@ async function askAI(){
       let detail=error.message||'Erro ao contactar a função.';
       const status=error.context?.status;
       try{if(error.context&&typeof error.context.clone==='function'){const body=await error.context.clone().json();detail=body.error||body.message||detail;}}catch(_){}
-      if(status===429){showMessage('quotaMsg','Atingiste o limite de 10 consultas gratuitas de hoje. Consulta as opções Premium.');return;}
+      if(status===429){await refreshAiQuota();showMessage('quotaMsg','Atingiste o limite de 10 consultas gratuitas de hoje ou o limite temporário de pedidos. Consulta as opções Premium ou aguarda um minuto.');return;}
       if(status===401){showMessage('quotaMsg','A tua sessão expirou. Sai da conta e entra novamente.');return;}
-      showMessage('quotaMsg','Não foi possível obter resposta: '+detail);return;
+      await refreshAiQuota();showMessage('quotaMsg','Não foi possível obter resposta: '+detail);return;
     }
     const answer=data?.answer||data?.response||data?.reply;
     if(!answer){showMessage('quotaMsg','O servidor respondeu, mas não enviou uma resposta válida.');return;}
-    answerText.textContent=answer;answerBox.classList.remove('hidden');showMessage('quotaMsg','Resposta recebida com sucesso.',true);
-  }catch(error){console.error('IMPORTA AI:',error);showMessage('quotaMsg','Falha de ligação ao IMPORTA AI. Verifica a internet e tenta novamente.');}
+    answerText.textContent=answer;answerBox.classList.remove('hidden');await refreshAiQuota();showMessage('quotaMsg','Resposta recebida com sucesso.',true);
+  }catch(error){console.error('IMPORTA AI:',error);await refreshAiQuota();showMessage('quotaMsg','Falha de ligação ao IMPORTA AI. Verifica a internet e tenta novamente.');}
   finally{btn.disabled=false;btn.textContent='Enviar pergunta';}
 }
 async function calculate(){
@@ -254,7 +279,8 @@ async function loadSuppliers(){
     if(error)throw error;
     if(!data||data.length===0){box.textContent='Ainda não existem fornecedores disponíveis.';return;}
     box.innerHTML=data.map(item=>{
-      const website=item.website?'<p><a href="'+escapeHTML(item.website)+'" target="_blank" rel="noopener noreferrer">Visitar website</a></p>':'';
+      const safeWebsite=safeHttpUrl(item.website);
+      const website=safeWebsite?'<p><a href="'+escapeHTML(safeWebsite)+'" target="_blank" rel="noopener noreferrer">Visitar website</a></p>':'';
       return '<div class="item"><strong>'+escapeHTML(item.name)+'</strong><p class="sub">'+escapeHTML([item.city,item.country].filter(Boolean).join(', '))+'</p><p>'+escapeHTML(item.category||item.platform||'')+'</p><p>'+escapeHTML(item.description||'')+'</p><p>'+escapeHTML(item.contact||'')+'</p>'+(item.is_verified?'<span class="pill">Fornecedor verificado</span>':'')+website+'</div>';
     }).join('');
   }catch(error){console.error('Fornecedores:',error);box.textContent='Não foi possível carregar os fornecedores. '+(error.message||'Verifica as permissões da tabela.');}
@@ -375,7 +401,7 @@ function renderAcademyCatalog(){
  const box=document.getElementById('academyCatalog'),cat=document.getElementById('academyCategoryFilter').value,type=document.getElementById('academyTypeFilter').value;
  const rows=academyProducts.filter(p=>(!cat||p.category_id===cat)&&(!type||p.product_type===type));
  if(!rows.length){box.textContent='Ainda não existem conteúdos publicados nesta categoria. Volta mais tarde.';return;}
- box.innerHTML=rows.map(p=>'<div class="item">'+(p.cover_url?'<img src="'+escapeHTML(p.cover_url)+'" alt="" style="width:100%;max-height:170px;object-fit:cover;border-radius:10px">':'')+'<span class="pill">'+(p.product_type==='ebook'?'E-book':p.product_type==='online_course'?'Curso online':'Formação presencial')+'</span><h3>'+escapeHTML(p.title)+'</h3><p class="sub">'+escapeHTML(p.academy_categories?.name||'Academia')+'</p><p>'+escapeHTML(p.short_description||p.description||'Conteúdo da Academia.')+'</p>'+(p.instructor_name?'<p class="sub">Formador / autor: '+escapeHTML(p.instructor_name)+'</p>':'')+(p.workload_hours?'<p class="sub">Carga horária: '+escapeHTML(p.workload_hours)+' horas</p>':'')+'<strong>'+formatKz(p.price_kz)+'</strong><button class="dark" style="display:block;width:100%;margin-top:10px" onclick="openAcademyCheckout(\''+p.id+'\')">'+(p.product_type==='in_person'?'Inscrever-me':'Comprar agora')+'</button></div>').join('');
+ box.innerHTML=rows.map(p=>'<div class="item">'+(safeHttpUrl(p.cover_url)?'<img src="'+escapeHTML(safeHttpUrl(p.cover_url))+'" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:100%;max-height:170px;object-fit:cover;border-radius:10px">':'')+'<span class="pill">'+(p.product_type==='ebook'?'E-book':p.product_type==='online_course'?'Curso online':'Formação presencial')+'</span><h3>'+escapeHTML(p.title)+'</h3><p class="sub">'+escapeHTML(p.academy_categories?.name||'Academia')+'</p><p>'+escapeHTML(p.short_description||p.description||'Conteúdo da Academia.')+'</p>'+(p.instructor_name?'<p class="sub">Formador / autor: '+escapeHTML(p.instructor_name)+'</p>':'')+(p.workload_hours?'<p class="sub">Carga horária: '+escapeHTML(p.workload_hours)+' horas</p>':'')+'<strong>'+formatKz(p.price_kz)+'</strong><button class="dark" style="display:block;width:100%;margin-top:10px" onclick="openAcademyCheckout(\''+p.id+'\')">'+(p.product_type==='in_person'?'Inscrever-me':'Comprar agora')+'</button></div>').join('');
 }
 function openAcademyCheckout(id){
  academySelected=academyProducts.find(p=>p.id===id);if(!academySelected)return;
@@ -491,12 +517,18 @@ async function verifyAcademyCertificate(){
 
 async function loadProfile(){
   if(!currentUser)return;
+  const message=document.getElementById('profileMsg');
   try{
     const {data,error}=await sb.from('profiles').select('full_name,phone').eq('id',currentUser.id).maybeSingle();
     if(error)throw error;
     document.getElementById('fullName').value=data?.full_name||'';
     document.getElementById('phone').value=data?.phone||'';
-  }catch(error){console.error('Perfil:',error);document.getElementById('profileMsg').textContent='Não foi possível carregar o perfil: '+(error.message||'Erro de ligação.');}
+    message.textContent='';
+  }catch(error){
+    console.error('Perfil:',error);
+    message.textContent='Não foi possível carregar o perfil: '+(error.message||'Erro de ligação.');
+    message.className='notice';
+  }
 }
 async function saveProfile(){
   if(!currentUser||!sb)return;
@@ -507,22 +539,27 @@ async function saveProfile(){
     message.textContent='Preenche o nome completo e o número de telefone antes de guardar.';
     message.className='notice';return;
   }
+  if(fullName.length>120||phone.length>32){
+    message.textContent='Confirma o limite de 120 caracteres no nome e 32 no telefone.';
+    message.className='notice';return;
+  }
   btn.disabled=true;btn.textContent='A guardar...';
   try{
-    const {data,error}=await sb.from('profiles')
-      .upsert({id:currentUser.id,full_name:fullName,phone:phone},{onConflict:'id'})
-      .select('id,full_name,phone').single();
+    const {data,error}=await sb.rpc('save_my_profile',{p_full_name:fullName,p_phone:phone});
     if(error)throw error;
-    if(!data||data.id!==currentUser.id)throw new Error('O Supabase não confirmou a gravação do perfil.');
-    document.getElementById('fullName').value=data.full_name||fullName;
-    document.getElementById('phone').value=data.phone||phone;
+    const saved=Array.isArray(data)?data[0]:data;
+    if(!saved||saved.id!==currentUser.id)throw new Error('O servidor não confirmou a gravação do teu perfil.');
+    document.getElementById('fullName').value=saved.full_name||fullName;
+    document.getElementById('phone').value=saved.phone||phone;
     message.textContent='Perfil guardado com sucesso. Os teus dados já estão associados à tua conta.';
     message.className='notice success';
   }catch(error){
     console.error('Guardar perfil:',error);
     message.textContent='Não foi possível guardar: '+(error.message||'Erro desconhecido');
     message.className='notice';
-  }finally{btn.disabled=false;btn.textContent='Guardar perfil';}
+  }finally{
+    btn.disabled=false;btn.textContent='Guardar perfil';
+  }
 }
 function initialize(){
   if(!window.supabase||typeof window.supabase.createClient!=='function'){
