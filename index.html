@@ -499,16 +499,30 @@ async function loadProfile(){
   }catch(error){console.error('Perfil:',error);document.getElementById('profileMsg').textContent='Não foi possível carregar o perfil: '+(error.message||'Erro de ligação.');}
 }
 async function saveProfile(){
-  if(!currentUser)return;
+  if(!currentUser||!sb)return;
   const btn=document.getElementById('saveProfileBtn'),message=document.getElementById('profileMsg');
+  const fullName=document.getElementById('fullName').value.trim();
+  const phone=document.getElementById('phone').value.trim();
+  if(!fullName||!phone){
+    message.textContent='Preenche o nome completo e o número de telefone antes de guardar.';
+    message.className='notice';return;
+  }
   btn.disabled=true;btn.textContent='A guardar...';
   try{
-    const {data,error}=await sb.from('profiles').update({full_name:document.getElementById('fullName').value.trim(),phone:document.getElementById('phone').value.trim()}).eq('id',currentUser.id).select('id').maybeSingle();
+    const {data,error}=await sb.from('profiles')
+      .upsert({id:currentUser.id,full_name:fullName,phone:phone},{onConflict:'id'})
+      .select('id,full_name,phone').single();
     if(error)throw error;
-    if(!data)throw new Error('O perfil não foi encontrado. Termina sessão e volta a entrar para criar/carregar o perfil.');
-    message.textContent='Perfil guardado com sucesso.';
-  }catch(error){console.error('Guardar perfil:',error);message.textContent='Não foi possível guardar: '+(error.message||'Erro desconhecido');}
-  finally{btn.disabled=false;btn.textContent='Guardar perfil';}
+    if(!data||data.id!==currentUser.id)throw new Error('O Supabase não confirmou a gravação do perfil.');
+    document.getElementById('fullName').value=data.full_name||fullName;
+    document.getElementById('phone').value=data.phone||phone;
+    message.textContent='Perfil guardado com sucesso. Os teus dados já estão associados à tua conta.';
+    message.className='notice success';
+  }catch(error){
+    console.error('Guardar perfil:',error);
+    message.textContent='Não foi possível guardar: '+(error.message||'Erro desconhecido');
+    message.className='notice';
+  }finally{btn.disabled=false;btn.textContent='Guardar perfil';}
 }
 function initialize(){
   if(!window.supabase||typeof window.supabase.createClient!=='function'){
