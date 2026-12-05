@@ -4,7 +4,8 @@ Estado: preparação técnica em curso. Ainda não existe AAB assinado nem submi
 
 ## 1. Decisões confirmadas
 
-- Nome público: IMPORTA ANGOLA.
+- Nome público da aplicação: IMPORTA ANGOLA.
+- Tipo de conta Play Console: pessoal (escolhido pelo proprietário em 05-12-2026).
 - Application ID / package name Android: `ao.importaangola.app` (confirmado pelo proprietário em 05-12-2026).
 - Origem da aplicação: https://importa-angola1.aj6169905.workers.dev
 - Repositório: aj6169905-crypto/Importa-Angola1, branch main.
@@ -39,7 +40,23 @@ O manifesto e a página ainda apontam para ícones SVG provisórios. O propriet�
 - Não fechar os recursos gráficos da Play Store.
 - Após recepção, preparar PNGs adequados para launcher, adaptive icon e ficha da loja, preservando a arte original.
 
-## 5. TWA / assinatura — por fazer
+## 5. Conta pessoal Play Console — preparação
+
+O proprietário escolheu uma conta pessoal. Para a criação/verificação, preparar directamente no Play Console:
+- Conta Google activa e acesso ao e-mail/telefone de contacto.
+- Nome público do programador (pode ser diferente do nome legal).
+- Nome legal e morada exactamente como constam no perfil Google Payments.
+- Documento de identificação angolano válido, emitido pelo Estado.
+- Comprovativo de morada em nome do titular, com morada completa correspondente exactamente ao perfil e emissão nos últimos 90 dias (por exemplo, factura de serviço ou extracto bancário/cartão, conforme aceitação indicada pela Google).
+- Verificação de e-mail, telefone e identidade.
+- Verificação de acesso a um dispositivo Android através da aplicação móvel Play Console, quando solicitada.
+- Taxa de registo única indicada pela Google: US$25; não pagar nem iniciar registo sem autorização expressa do proprietário.
+
+Atenção à privacidade: a Google informa que, em contas pessoais, o nome legal, país e e-mail do programador são mostrados na Google Play. Se houver monetização através da Play, a morada completa também pode ser mostrada. O titular deve considerar isto antes de concluir o perfil. Não inserir documentos de identificação ou comprovativos neste repositório nem enviá-los no chat; introduzi-los apenas no fluxo oficial seguro da Google.
+
+A conta pessoal nova fica sujeita a teste fechado com pelo menos 12 testadores inscritos continuamente durante 14 dias antes de pedir acesso à produção. O proprietário deve organizar testadores reais e recolher feedback; não comprar inscrições nem simular actividade.
+
+## 6. TWA / assinatura — por fazer
 
 - Gerar projecto TWA com Bubblewrap usando o manifesto publicado e package name confirmado.
 - Configurar target SDK 36 ou superior.
@@ -51,7 +68,7 @@ O manifesto e a página ainda apontam para ícones SVG provisórios. O propriet�
 - Testar em Android real: login, navegação, links externos, uploads de comprovativos, botão voltar, sessão, permissões e rede.
 - Confirmar TWA verificada; sem Digital Asset Links válidos, pode abrir como Custom Tab com interface do navegador.
 
-## 6. Privacidade e eliminação de conta
+## 7. Privacidade e eliminação de conta
 
 Página publicada: https://importa-angola1.aj6169905.workers.dev/delete-account
 
@@ -64,7 +81,7 @@ A página explica como iniciar um pedido por e-mail e declara que a abertura da 
 
 Não inventar prazos de retenção, entidades legais, partilha de dados ou garantias que ainda não foram confirmadas.
 
-## 7. Funcionalidades e pagamentos — validação antes da produção
+## 8. Funcionalidades e pagamentos — validação antes da produção
 
 A interface actual inclui autenticação, perfil, IMPORTA AI, calculadora, fornecedores, Premium, pedidos de pagamento, Academia, biblioteca, certificados e histórico. A presença de um ecrã não prova que o fluxo esteja operacional ou pronto para utilizadores públicos.
 
@@ -76,14 +93,13 @@ Antes de produção:
 - Confirmar acesso administrativo e suporte.
 - Testar eliminação efectiva dos dados de um utilizador de teste.
 
-## 8. Google Play — requisitos e dependências
+## 9. Google Play — requisitos e dependências
 
-- Conta Play Console verificada e taxa de registo aplicável.
-- Decidir conta pessoal ou organização conforme a situação legal real do titular.
+- Conta Play Console pessoal verificada e taxa de registo aplicável.
 - Ficha da loja: descrição, categoria, contacto, screenshots, ícone e classificação de conteúdo.
 - Política de privacidade e formulário Data safety.
 - Declarações de anúncios, público-alvo e acesso de revisão.
-- Testes internos e, quando aplicável, teste fechado exigido à conta.
+- Testes internos e teste fechado obrigatório para novas contas pessoais abrangidas.
 
 A documentação oficial consultada indica que Angola suporta registo de programadores, mas não registo de comerciantes. Não assumir que o perfil angolano pode receber pagamentos de aplicações ou configurar todos os produtos Google Play Billing.
 
@@ -91,18 +107,19 @@ Antes de activar compras digitais na versão Play, confirmar a disponibilidade e
 
 Estratégia provisória: não activar compras digitais na versão Play até esta análise estar concluída.
 
-## 9. Segurança operacional
+## 10. Segurança operacional
 
 - Nunca colocar chaves Supabase service-role, chaves de IA ou chaves privadas de assinatura no frontend ou no repositório.
 - Nunca publicar keystore, passwords ou AAB assinado no repositório público.
 - Não activar pagamentos reais sem confirmar beneficiário, instruções, comprovativos e reconciliação.
 - Não declarar a aplicação invulnerável; realizar testes de segurança e de ponta a ponta antes da produção.
 
-## 10. Próximos passos
+## 11. Próximos passos
 
 1. Receber a imagem original do ícone.
-2. Confirmar se a conta Play Console será pessoal ou de organização.
+2. Escolher o nome público do programador e ponderar a exposição de dados pessoais.
 3. Fechar política de privacidade e procedimento real de eliminação de dados.
 4. Gerar TWA, assinatura, Digital Asset Links e AAB.
 5. Testar em dispositivos reais e preparar a ficha Play Store.
-6. Executar testes exigidos pela Play Console e submeter para revisão.
+6. Organizar 12 testadores reais para o teste fechado de 14 dias, quando a conta e a versão estiverem prontas.
+7. Executar testes exigidos pela Play Console e submeter para revisão.
