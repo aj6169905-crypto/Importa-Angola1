@@ -153,6 +153,10 @@
  <div class="field"><label for="academyCohortCapacity">Vagas (vazio = ilimitado)</label><input id="academyCohortCapacity" type="number" min="1"></div>
  <div class="field"><label for="academyCohortStatus">Estado</label><select id="academyCohortStatus"><option value="draft">Rascunho</option><option value="open">Inscrições abertas</option><option value="closed">Fechada</option><option value="completed">Concluída</option><option value="cancelled">Cancelada</option></select></div>
  </div><div class="toolbar"><button type="submit">Criar turma</button></div><div id="academyCohortMsg" class="status">As turmas abertas ficam visíveis aos utilizadores.</div></form><div id="academyCohortsData" class="status">A carregar turmas...</div></div>
+ <div class="panel"><h3>Formandos, presenças e conclusão das turmas</h3>
+ <p class="muted">Regista presenças por data. A conclusão é validada manualmente pela coordenação.</p>
+ <div class="form-grid"><div class="field"><label for="academyAttendanceCohort">Turma</label><select id="academyAttendanceCohort"><option value="">Selecciona uma turma</option></select></div><div class="field"><label for="academyAttendanceDate">Data da sessão</label><input id="academyAttendanceDate" type="date"></div></div>
+ <div class="toolbar"><button type="button" id="academyLoadRoster">Carregar formandos</button></div><div id="academyAttendanceMsg" class="status">Escolhe uma turma e a data.</div><div id="academyRosterData" class="status">A lista aparecerá aqui.</div></div>
  <div class="panel"><h3>Emissão e gestão de certificados</h3>
 <p class="muted">A emissão exige pagamento confirmado. Para cursos online, todas as aulas publicadas devem estar concluídas. O código é gerado pelo servidor.</p>
 <form id="academyCertificateForm"><div class="form-grid">
@@ -369,11 +373,44 @@ $("academyCohortForm").addEventListener("submit",async e=>{
  msg("academyCohortMsg","Turma criada.");$("academyCohortForm").reset();await loadAcademyCohorts();
 });
 async function loadAcademyCohorts(){
- const {data,error}=await db.from("academy_cohorts").select("id,cohort_name,start_date,end_date,venue,capacity,status,academy_products(title)").order("created_at",{ascending:false}).limit(200);
+ const {data,error}=await db.from("academy_cohorts").select("id,product_id,cohort_name,start_date,end_date,venue,capacity,status,academy_products(title)").order("created_at",{ascending:false}).limit(200);
  if(error){msg("academyCohortsData",error.message,true);return}
  if(!data.length){msg("academyCohortsData","Ainda não existem turmas.");return}
  $("academyCohortsData").innerHTML='<div class="table-wrap"><table><thead><tr><th>Turma</th><th>Datas / Local</th><th>Vagas</th><th>Estado</th></tr></thead><tbody>'+data.map(c=>'<tr><td><b>'+esc(c.cohort_name)+'</b><br><small>'+esc(c.academy_products?.title||"")+'</small></td><td>'+esc(c.start_date||"A definir")+' – '+esc(c.end_date||"A definir")+'<br>'+esc(c.venue||"")+'</td><td>'+esc(c.capacity??"Ilimitadas")+'</td><td>'+esc(c.status)+'</td></tr>').join("")+'</tbody></table></div>';
+ $("academyAttendanceCohort").innerHTML='<option value="">Selecciona uma turma</option>'+data.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.cohort_name)+' · '+esc(x.academy_products?.title||"")+"</option>").join("");
 }
+
+async function loadAcademyRoster(){
+ const cohortId=$("academyAttendanceCohort").value,date=$("academyAttendanceDate").value;
+ if(!cohortId||!date){msg("academyAttendanceMsg","Selecciona turma e data.",true);return}
+ msg("academyRosterData","A carregar...");
+ const {data:cohort,error:ce}=await db.from("academy_cohorts").select("id,product_id,cohort_name").eq("id",cohortId).single();
+ if(ce){msg("academyRosterData",ce.message,true);return}
+ const {data:enrollments,error}=await db.from("academy_enrollments").select("id,user_id,product_id,status,enrolled_at").eq("cohort_id",cohortId).in("status",["confirmed","completed"]).order("enrolled_at");
+ if(error){msg("academyRosterData",error.message,true);return}
+ if(!enrollments?.length){msg("academyRosterData","Não há inscrições confirmadas.");return}
+ const ids=enrollments.map(x=>x.user_id);
+ const [pr,at]=await Promise.all([db.from("profiles").select("id,full_name,phone").in("id",ids),db.from("academy_attendance").select("enrollment_id,present,notes").eq("cohort_id",cohortId).eq("session_date",date)]);
+ if(pr.error||at.error){msg("academyRosterData",(pr.error||at.error).message,true);return}
+ const pm=new Map((pr.data||[]).map(x=>[x.id,x])),am=new Map((at.data||[]).map(x=>[x.enrollment_id,x]));
+ $("academyRosterData").innerHTML='<div class="table-wrap"><table><thead><tr><th>Formando</th><th>Contacto / UUID</th><th>Presença</th><th>Conclusão</th><th>Certificado</th></tr></thead><tbody>'+
+ enrollments.map(e=>{const p=pm.get(e.user_id)||{},a=am.get(e.id);return '<tr><td>'+esc(p.full_name||"Sem nome")+'</td><td>'+esc(p.phone||"—")+'<br><small>'+esc(e.user_id)+'</small></td><td><label><input type="checkbox" data-att="'+esc(e.id)+'" '+(a?.present?'checked':'')+' style="width:auto"> Presente</label><br><input data-note="'+esc(e.id)+'" value="'+esc(a?.notes||'')+'" placeholder="Observação" style="margin-top:5px"></td><td><select data-status="'+esc(e.id)+'"><option value="confirmed" '+(e.status==="confirmed"?"selected":"")+'>Inscrito</option><option value="completed" '+(e.status==="completed"?"selected":"")+'>Concluído</option></select></td><td><button class="secondary" data-cert="'+esc(e.user_id)+'" data-name="'+esc(p.full_name||"")+'" data-product="'+esc(cohort.product_id)+'">Preparar</button></td></tr>'}).join("")+
+ '</tbody></table></div><button type="button" id="academySaveAttendance">Guardar presenças e estados</button>';
+ $("academyRosterData").querySelectorAll("[data-cert]").forEach(b=>b.onclick=()=>{$("academyCertUser").value=b.dataset.cert;$("academyCertName").value=b.dataset.name;$("academyCertProduct").value=b.dataset.product;msg("academyCertMsg","Confirma os dados antes de emitir.")});
+ $("academySaveAttendance").onclick=()=>saveAcademyAttendance(cohortId,date,enrollments);
+ msg("academyAttendanceMsg",enrollments.length+" formando(s) carregados.");
+}
+async function saveAcademyAttendance(cohortId,date,enrollments){
+ const {data,error:ae}=await db.auth.getUser();if(ae||!data.user){msg("academyAttendanceMsg","Sessão inválida.",true);return}
+ const rows=enrollments.map(e=>({enrollment_id:e.id,cohort_id:cohortId,user_id:e.user_id,session_date:date,present:$("academyRosterData").querySelector('[data-att="'+e.id+'"]').checked,notes:$("academyRosterData").querySelector('[data-note="'+e.id+'"]').value.trim()||null,recorded_by:data.user.id,recorded_at:new Date().toISOString()}));
+ const {error}=await db.from("academy_attendance").upsert(rows,{onConflict:"enrollment_id,session_date"});
+ if(error){msg("academyAttendanceMsg",error.message,true);return}
+ for(const e of enrollments){const status=$("academyRosterData").querySelector('[data-status="'+e.id+'"]').value;if(status!==e.status){const r=await db.from("academy_enrollments").update({status}).eq("id",e.id);if(r.error){msg("academyAttendanceMsg","Presenças guardadas; erro no estado: "+r.error.message,true);return}}}
+ msg("academyAttendanceMsg","Presenças e estados guardados.");await loadAcademyRoster();
+}
+$("academyLoadRoster").onclick=loadAcademyRoster;
+$("academyAttendanceDate").value=new Date().toISOString().slice(0,10);
+
 async function loadAcademyPayments(){
  msg("academyPaymentsData","A consultar pedidos...");
  const {data,error}=await db.from("academy_payment_requests").select("id,user_id,payment_method,payer_name,payer_phone,transaction_reference,status,proof_path,created_at,academy_orders(amount_kz,product_id,academy_products(title))").order("created_at",{ascending:false}).limit(300);
