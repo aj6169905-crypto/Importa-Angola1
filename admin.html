@@ -99,7 +99,35 @@
 <div class="panel"><h3>Pedidos de pagamento</h3><div class="toolbar"><button id="reloadPremiumRequests">Actualizar pedidos</button></div><div id="premiumRequestsData" class="status">A carregar pedidos...</div></div>
 <div class="panel"><h3>Assinaturas Premium</h3><div id="premiumSubscriptionsData" class="status">A carregar assinaturas...</div></div>
 </section>
-<section id="settings" class="page"><h2>Estado do sistema</h2><div class="panel"><p><b>Autenticação:</b> Supabase Auth</p><p><b>Base de dados:</b> Supabase</p><p><b>Aplicação:</b> Cloudflare Workers</p><p><b>IMPORTA AI:</b> Cloudflare Workers AI → OpenRouter → Gemini (Gemini fica fora dos testes desta fase).</p><div id="systemStatus" class="status">Sessão administrativa protegida por verificação de função no Supabase.</div></div></section>
+<section id="academy" class="page"><h2>Academia Zungueiro D’Benguela</h2><p class="muted">Gestão de e-books, cursos digitais, formações presenciais e pagamentos.</p>
+ <div class="panel"><h3 id="academyProductTitle">Publicar produto</h3><form id="academyProductForm"><input type="hidden" id="academyProductId"><div class="form-grid">
+ <div class="field"><label for="academyProductType">Tipo de produto</label><select id="academyProductType"><option value="ebook">E-book</option><option value="online_course">Curso online</option><option value="in_person">Formação presencial</option></select></div>
+ <div class="field"><label for="academyProductCategory">Categoria</label><select id="academyProductCategory" required></select></div>
+ <div class="field"><label for="academyProductName">Título</label><input id="academyProductName" required maxlength="180"></div>
+ <div class="field"><label for="academyProductSlug">Identificador (slug)</label><input id="academyProductSlug" required maxlength="180" placeholder="exemplo-de-curso"></div>
+ <div class="field"><label for="academyProductPrice">Preço (Kz)</label><input id="academyProductPrice" type="number" min="0" step="1" required></div>
+ <div class="field"><label for="academyProductHours">Carga horária (horas)</label><input id="academyProductHours" type="number" min="0" step="0.5"></div>
+ <div class="field"><label for="academyProductInstructor">Formador / autor</label><input id="academyProductInstructor" maxlength="160"></div>
+ <div class="field"><label for="academyProductCover">URL da capa (opcional)</label><input id="academyProductCover" type="url" placeholder="https://..."></div>
+ <div class="field full"><label for="academyProductShort">Resumo curto</label><input id="academyProductShort" maxlength="240"></div>
+ <div class="field full"><label for="academyProductDescription">Descrição completa</label><textarea id="academyProductDescription" rows="4" maxlength="5000"></textarea></div>
+ <div class="field"><label for="academyProductStatus">Estado</label><select id="academyProductStatus"><option value="draft">Rascunho</option><option value="published">Publicado</option><option value="archived">Arquivado</option></select></div>
+ <div class="field"><label for="academyProductAccess">Acesso (dias, vazio = permanente)</label><input id="academyProductAccess" type="number" min="1" max="3650"></div>
+ </div><div class="toolbar"><button id="academyProductSave" type="submit">Guardar produto</button><button class="secondary" id="academyProductClear" type="button">Limpar</button></div><div id="academyProductMsg" class="status">Publica primeiro os produtos. Os conteúdos serão associados depois.</div></form></div>
+ <div class="panel"><div class="toolbar"><h3>Produtos da Academia</h3><button class="secondary" id="academyReloadProducts">Actualizar</button></div><div id="academyProductsData" class="status">A carregar produtos...</div></div>
+ <div class="panel"><h3>Criar turma presencial</h3><form id="academyCohortForm"><div class="form-grid">
+ <div class="field full"><label for="academyCohortProduct">Formação presencial</label><select id="academyCohortProduct" required></select></div>
+ <div class="field"><label for="academyCohortName">Nome da turma</label><input id="academyCohortName" required maxlength="140" placeholder="Ex.: Importa Já — 2.ª edição"></div>
+ <div class="field"><label for="academyCohortVenue">Local</label><input id="academyCohortVenue" maxlength="240"></div>
+ <div class="field"><label for="academyCohortStart">Data de início</label><input id="academyCohortStart" type="date"></div>
+ <div class="field"><label for="academyCohortEnd">Data de fim</label><input id="academyCohortEnd" type="date"></div>
+ <div class="field"><label for="academyCohortDeadline">Prazo de inscrição</label><input id="academyCohortDeadline" type="date"></div>
+ <div class="field"><label for="academyCohortCapacity">Vagas (vazio = ilimitado)</label><input id="academyCohortCapacity" type="number" min="1"></div>
+ <div class="field"><label for="academyCohortStatus">Estado</label><select id="academyCohortStatus"><option value="draft">Rascunho</option><option value="open">Inscrições abertas</option><option value="closed">Fechada</option><option value="completed">Concluída</option><option value="cancelled">Cancelada</option></select></div>
+ </div><div class="toolbar"><button type="submit">Criar turma</button></div><div id="academyCohortMsg" class="status">As turmas abertas ficam visíveis aos utilizadores.</div></form><div id="academyCohortsData" class="status">A carregar turmas...</div></div>
+ <div class="panel"><div class="toolbar"><h3>Compras e pagamentos da Academia</h3><button class="secondary" id="academyReloadPayments">Actualizar</button></div><div class="notice">Confirma a entrada efectiva do dinheiro antes de aprovar. A aprovação liberta o conteúdo comprado ou confirma a inscrição presencial.</div><div id="academyPaymentsData" class="status">A carregar pagamentos...</div></div>
+ </section>
+ <section id="settings" class="page"><h2>Estado do sistema</h2><div class="panel"><p><b>Autenticação:</b> Supabase Auth</p><p><b>Base de dados:</b> Supabase</p><p><b>Aplicação:</b> Cloudflare Workers</p><p><b>IMPORTA AI:</b> Cloudflare Workers AI → OpenRouter → Gemini (Gemini fica fora dos testes desta fase).</p><div id="systemStatus" class="status">Sessão administrativa protegida por verificação de função no Supabase.</div></div></section>
 </main></div></div>
 <script>
 const SUPABASE_URL="https://cebzzqhdhwftoremfyys.supabase.co";
@@ -128,7 +156,7 @@ async function currentSession(){
 }
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;msg("loginMsg","A autenticar...");try{await login($("email").value.trim(),$("password").value);$("password").value=""}catch(e){msg("loginMsg",e.message,true)}finally{$("loginBtn").disabled=false}});
 $("logoutBtn").onclick=async()=>{await db.auth.signOut();location.reload()};
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.page).classList.add("active");if(b.dataset.page==="suppliers")loadSuppliers();if(b.dataset.page==="users")loadUsers();if(b.dataset.page==="ai")loadAI();if(b.dataset.page==="premium")loadPremiumAdmin()});
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.page).classList.add("active");if(b.dataset.page==="suppliers")loadSuppliers();if(b.dataset.page==="users")loadUsers();if(b.dataset.page==="ai")loadAI();if(b.dataset.page==="premium")loadPremiumAdmin();if(b.dataset.page==="academy")loadAcademyAdmin()});
 async function count(table){const {count,error}=await db.from(table).select("*",{count:"exact",head:true});if(error)throw error;return count??0}
 async function refreshOverview(){try{const [u,s,a]=await Promise.all([count("profiles"),count("suppliers"),count("ai_daily_usage")]);$("nUsers").textContent=u;$("nSuppliers").textContent=s;$("nAI").textContent=a;msg("connection","Ligação confirmada. Estatísticas actualizadas.")}catch(e){msg("connection","Erro ao consultar estatísticas: "+e.message,true)}}
 $("refreshBtn").onclick=refreshOverview;
@@ -262,6 +290,73 @@ async function reviewPremiumPayment(id,decision){
  await loadPremiumRequests();await refreshOverview();
 }
 $("reloadPremiumRequests").onclick=loadPremiumRequests;
+
+
+async function loadAcademyCategories(){
+ const {data,error}=await db.from("academy_categories").select("id,name").eq("is_active",true).order("sort_order");
+ if(error)throw error;
+ $("academyProductCategory").innerHTML=data.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join("");
+}
+function resetAcademyProduct(){
+ $("academyProductForm").reset();$("academyProductId").value="";$("academyProductTitle").textContent="Publicar produto";$("academyProductSave").textContent="Guardar produto";
+}
+$("academyProductClear").onclick=resetAcademyProduct;
+$("academyProductForm").addEventListener("submit",async e=>{
+ e.preventDefault();const id=$("academyProductId").value;
+ const payload={product_type:$("academyProductType").value,category_id:$("academyProductCategory").value||null,title:$("academyProductName").value.trim(),slug:$("academyProductSlug").value.trim().toLowerCase(),price_kz:Number($("academyProductPrice").value),workload_hours:$("academyProductHours").value?Number($("academyProductHours").value):null,instructor_name:$("academyProductInstructor").value.trim()||null,cover_url:$("academyProductCover").value.trim()||null,short_description:$("academyProductShort").value.trim()||null,description:$("academyProductDescription").value.trim()||null,status:$("academyProductStatus").value,access_days:$("academyProductAccess").value?Number($("academyProductAccess").value):null,updated_at:new Date().toISOString()};
+ if(!payload.title||!payload.slug||!Number.isFinite(payload.price_kz)||payload.price_kz<0){msg("academyProductMsg","Preenche o título, slug e preço válido.",true);return}
+ try{const {data:{user}}=await db.auth.getUser();if(!id)payload.created_by=user?.id||null;const q=id?db.from("academy_products").update(payload).eq("id",id):db.from("academy_products").insert(payload);const {error}=await q;if(error)throw error;msg("academyProductMsg",id?"Produto actualizado.":"Produto criado.");resetAcademyProduct();await loadAcademyProducts()}catch(err){msg("academyProductMsg","Não foi possível guardar: "+err.message,true)}
+});
+async function loadAcademyProducts(){
+ msg("academyProductsData","A consultar produtos...");
+ const {data,error}=await db.from("academy_products").select("id,title,slug,product_type,price_kz,status,academy_categories(name)").order("created_at",{ascending:false}).limit(300);
+ if(error){msg("academyProductsData",error.message,true);return}
+ if(!data.length){msg("academyProductsData","Ainda não existem produtos. Cria o primeiro acima.");$("academyCohortProduct").innerHTML="";return}
+ $("academyProductsData").innerHTML='<div class="table-wrap"><table><thead><tr><th>Produto</th><th>Categoria</th><th>Preço</th><th>Estado</th><th>Acções</th></tr></thead><tbody>'+data.map(p=>'<tr><td><b>'+esc(p.title)+'</b><br><small>'+esc(p.product_type)+'</small></td><td>'+esc(p.academy_categories?.name||"—")+'</td><td>'+Number(p.price_kz).toLocaleString("pt-AO")+' Kz</td><td>'+esc(p.status)+'</td><td><div class="actions"><button class="secondary" data-academy-edit="'+esc(p.id)+'">Editar</button><button class="secondary" data-academy-archive="'+esc(p.id)+'">Arquivar</button></div></td></tr>').join("")+'</tbody></table></div>';
+ $("academyProductsData").querySelectorAll("[data-academy-edit]").forEach(b=>b.onclick=()=>editAcademyProduct(data.find(p=>p.id===b.dataset.academyEdit)));
+ $("academyProductsData").querySelectorAll("[data-academy-archive]").forEach(b=>b.onclick=()=>archiveAcademyProduct(b.dataset.academyArchive));
+ const inPerson=data.filter(p=>p.product_type==="in_person");$("academyCohortProduct").innerHTML=inPerson.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.title)+'</option>').join("");
+}
+function editAcademyProduct(p){
+ if(!p)return;$("academyProductId").value=p.id;$("academyProductType").value=p.product_type;$("academyProductCategory").value=p.category_id||"";$("academyProductName").value=p.title||"";$("academyProductSlug").value=p.slug||"";$("academyProductPrice").value=p.price_kz;$("academyProductHours").value=p.workload_hours??"";$("academyProductInstructor").value=p.instructor_name||"";$("academyProductCover").value=p.cover_url||"";$("academyProductShort").value=p.short_description||"";$("academyProductDescription").value=p.description||"";$("academyProductStatus").value=p.status;$("academyProductAccess").value=p.access_days??"";$("academyProductTitle").textContent="Editar produto";$("academyProductSave").textContent="Actualizar produto";window.scrollTo({top:0,behavior:"smooth"});
+}
+async function archiveAcademyProduct(id){if(!confirm("Arquivar este produto? Não será apresentado para novas compras."))return;const {error}=await db.from("academy_products").update({status:"archived",updated_at:new Date().toISOString()}).eq("id",id);if(error){msg("academyProductsData",error.message,true);return}await loadAcademyProducts()}
+$("academyReloadProducts").onclick=loadAcademyProducts;
+$("academyCohortForm").addEventListener("submit",async e=>{
+ e.preventDefault();const payload={product_id:$("academyCohortProduct").value,cohort_name:$("academyCohortName").value.trim(),venue:$("academyCohortVenue").value.trim()||null,start_date:$("academyCohortStart").value||null,end_date:$("academyCohortEnd").value||null,registration_deadline:$("academyCohortDeadline").value||null,capacity:$("academyCohortCapacity").value?Number($("academyCohortCapacity").value):null,status:$("academyCohortStatus").value};
+ if(!payload.product_id){msg("academyCohortMsg","Cria primeiro um produto do tipo formação presencial.",true);return}
+ const {error}=await db.from("academy_cohorts").insert(payload);if(error){msg("academyCohortMsg","Não foi possível criar turma: "+error.message,true);return}
+ msg("academyCohortMsg","Turma criada.");$("academyCohortForm").reset();await loadAcademyCohorts();
+});
+async function loadAcademyCohorts(){
+ const {data,error}=await db.from("academy_cohorts").select("id,cohort_name,start_date,end_date,venue,capacity,status,academy_products(title)").order("created_at",{ascending:false}).limit(200);
+ if(error){msg("academyCohortsData",error.message,true);return}
+ if(!data.length){msg("academyCohortsData","Ainda não existem turmas.");return}
+ $("academyCohortsData").innerHTML='<div class="table-wrap"><table><thead><tr><th>Turma</th><th>Datas / Local</th><th>Vagas</th><th>Estado</th></tr></thead><tbody>'+data.map(c=>'<tr><td><b>'+esc(c.cohort_name)+'</b><br><small>'+esc(c.academy_products?.title||"")+'</small></td><td>'+esc(c.start_date||"A definir")+' – '+esc(c.end_date||"A definir")+'<br>'+esc(c.venue||"")+'</td><td>'+esc(c.capacity??"Ilimitadas")+'</td><td>'+esc(c.status)+'</td></tr>').join("")+'</tbody></table></div>';
+}
+async function loadAcademyPayments(){
+ msg("academyPaymentsData","A consultar pedidos...");
+ const {data,error}=await db.from("academy_payment_requests").select("id,user_id,payment_method,payer_name,payer_phone,transaction_reference,status,proof_path,created_at,academy_orders(amount_kz,product_id,academy_products(title))").order("created_at",{ascending:false}).limit(300);
+ if(error){msg("academyPaymentsData",error.message,true);return}
+ if(!data.length){msg("academyPaymentsData","Ainda não existem pagamentos submetidos.");return}
+ const rows=await Promise.all(data.map(async r=>{let proof="";if(r.proof_path){const {data:s}=await db.storage.from("academy-private").createSignedUrl(r.proof_path,600);if(s?.signedUrl)proof='<a href="'+esc(s.signedUrl)+'" target="_blank" rel="noopener noreferrer">Ver comprovativo</a>'}
+ const actions=r.status==="pending"?'<div class="actions"><button data-academy-approve="'+esc(r.id)+'">Aprovar</button><button class="danger" data-academy-reject="'+esc(r.id)+'">Rejeitar</button></div>':esc(r.status);
+ return '<tr><td>'+esc(r.payer_name)+'<br><small>'+esc(r.user_id)+'</small></td><td>'+esc(r.academy_orders?.academy_products?.title||"Produto")+'</td><td>'+Number(r.academy_orders?.amount_kz||0).toLocaleString("pt-AO")+' Kz<br>'+esc(r.transaction_reference||"—")+'</td><td>'+proof+'</td><td>'+esc(r.status)+'</td><td>'+actions+'</td></tr>'}));
+ $("academyPaymentsData").innerHTML='<div class="table-wrap"><table><thead><tr><th>Pagador</th><th>Produto</th><th>Valor / Ref.</th><th>Comprovativo</th><th>Estado</th><th>Acção</th></tr></thead><tbody>'+rows.join("")+'</tbody></table></div>';
+ $("academyPaymentsData").querySelectorAll("[data-academy-approve]").forEach(b=>b.onclick=()=>reviewAcademyPayment(b.dataset.academyApprove,"approved"));
+ $("academyPaymentsData").querySelectorAll("[data-academy-reject]").forEach(b=>b.onclick=()=>reviewAcademyPayment(b.dataset.academyReject,"rejected"));
+}
+async function reviewAcademyPayment(id,decision){
+ let reason=null;if(decision==="approved"){if(!confirm("Confirmaste a entrada do dinheiro? A compra será libertada."))return}else{reason=prompt("Motivo da rejeição (opcional):");if(reason===null)return;if(!confirm("Confirmas a rejeição?"))return}
+ const {error}=await db.rpc("academy_review_payment",{p_payment_request_id:id,p_decision:decision,p_rejection_reason:reason});
+ if(error){msg("academyPaymentsData","Não foi possível analisar: "+error.message,true);return}
+ msg("academyPaymentsData",decision==="approved"?"Pagamento aprovado e acesso concedido.":"Pagamento rejeitado.");await loadAcademyPayments();
+}
+$("academyReloadPayments").onclick=loadAcademyPayments;
+async function loadAcademyAdmin(){
+ try{await loadAcademyCategories();await Promise.all([loadAcademyProducts(),loadAcademyCohorts(),loadAcademyPayments()])}
+ catch(e){msg("academyProductMsg","Erro ao carregar Academia: "+e.message,true)}
+}
 
 currentSession().catch(e=>msg("loginMsg",e.message,true));
 </script>
