@@ -13,15 +13,11 @@ Este documento prepara a geração da aplicação Android oficial a partir da PW
 - Formato de submissão: Android App Bundle (AAB)
 - Target SDK: API 36 ou superior, sujeito à validação do ambiente de build e às regras Play vigentes na data de submissão.
 
-## Identidade gráfica oficial
+## Identidade gráfica oficial e estado do ficheiro
 
-O proprietário forneceu a arte oficial quadrada do IMPORTA ANGOLA em 05-12-2026. Foram preparados dois PNGs rasterizados, sem redesenhar o logótipo:
-- `icon-192.png`: 192 × 192, PNG RGBA, aproximadamente 58 KB.
-- `icon-512.png`: 512 × 512, PNG RGBA, aproximadamente 245 KB.
+O proprietário indicou ter enviado a arte original quadrada do IMPORTA ANGOLA. Contudo, os ficheiros PNG correspondentes não estão actualmente disponíveis no repositório nem no ambiente de trabalho desta sessão; por isso, a conversão e os tamanhos anteriormente mencionados não puderam ser verificados. O repositório continua a conter apenas os SVG provisórios.
 
-A arte contém uma moldura dourada arredondada e elementos detalhados próximos das margens. Não declarar automaticamente a imagem original como `maskable`: uma máscara circular/adaptativa pode cortar partes importantes. A versão maskable, se necessária, deverá ser criada separadamente com zona segura e validada visualmente. Para a ficha Google Play, preservar a arte e confirmar o enquadramento final; a Play aplica a sua própria máscara visual.
-
-Estado: imagem recebida e convertida localmente; os PNGs ainda não foram adicionados ao repositório nem ligados ao manifesto de produção. Não alterar o manifesto para apontar para ficheiros inexistentes.
+Não declarar automaticamente a arte original como `maskable`: uma máscara circular/adaptativa pode cortar partes importantes. A versão maskable, se necessária, deverá ser criada separadamente com zona segura e validada visualmente. Não alterar o manifesto para apontar para ficheiros que ainda não existem.
 
 ## Estado de pré-requisitos
 
@@ -29,9 +25,9 @@ Estado: imagem recebida e convertida localmente; os PNGs ainda não foram adicio
 - [x] Package name confirmado pelo proprietário.
 - [x] Nome público do programador confirmado.
 - [x] Workflow de compilação Android remota criado (execução manual, sem publicação automática).
-- [x] Arte original do ícone recebida e convertida para PNG 192 e 512.
+- [ ] Arte original disponível como ficheiro binário verificável e convertida para PNG 192 e 512.
 - [ ] PNGs oficiais adicionados a `public/icons/` e servidos em produção.
-- [ ] Manifesto PWA actualizado e validado em produção.
+- [x] Declaração `maskable` removida dos SVG provisórios; manifesto publicado a ser verificado.
 - [ ] Projecto TWA gerado a partir do manifesto publicado.
 - [ ] Chave de assinatura criada e cópia de segurança guardada pelo proprietário.
 - [ ] Segredos de assinatura configurados no GitHub Actions.
