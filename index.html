@@ -263,14 +263,16 @@ async function loadPremium(){
   const status=document.getElementById('premiumStatus'),planBox=document.getElementById('premiumPlanCard'),form=document.getElementById('premiumPaymentForm'),reqBox=document.getElementById('premiumRequests');
   status.textContent='A verificar a tua assinatura...';planBox.textContent='A carregar plano disponível...';form.classList.add('hidden');reqBox.textContent='A carregar...';
   try{
-    const [plansRes,settingsRes,subsRes,requestsRes]=await Promise.all([
-      sb.from('premium_plans').select('id,name,description,duration_days,price_kz').eq('is_active',true).gt('price_kz',0).order('duration_days'),
+    const [plansRes,settingsRes,subsRes,requestsRes,eligibilityRes]=await Promise.all([
+      sb.from('premium_plans').select('id,name,description,duration_days,price_kz,requires_student_eligibility').eq('is_active',true).gt('price_kz',0).order('duration_days'),
       sb.from('premium_payment_settings').select('bank_name,account_name,iban,multicaixa_phone,payment_instructions').eq('id',1).maybeSingle(),
       sb.from('premium_subscriptions').select('id,starts_at,ends_at,status,premium_plans(name)').eq('user_id',currentUser.id).eq('status','active').gt('ends_at',new Date().toISOString()).order('ends_at',{ascending:false}).limit(1),
-      sb.from('premium_payment_requests').select('id,amount_kz,payment_method,status,transaction_reference,created_at,rejection_reason').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(10)
+      sb.from('premium_payment_requests').select('id,amount_kz,payment_method,status,transaction_reference,created_at,rejection_reason').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(10),
+      sb.from('importa_ja_students').select('is_eligible,benefit_permanent').eq('user_id',currentUser.id).maybeSingle()
     ]);
-    if(plansRes.error)throw plansRes.error;if(settingsRes.error)throw settingsRes.error;if(subsRes.error)throw subsRes.error;if(requestsRes.error)throw requestsRes.error;
-    premiumPlans=plansRes.data||[];premiumSettings=settingsRes.data||null;
+    if(plansRes.error)throw plansRes.error;if(settingsRes.error)throw settingsRes.error;if(subsRes.error)throw subsRes.error;if(requestsRes.error)throw requestsRes.error;if(eligibilityRes.error)throw eligibilityRes.error;
+    const studentEligible=eligibilityRes.data?.is_eligible===true&&eligibilityRes.data?.benefit_permanent===true;
+    premiumPlans=(plansRes.data||[]).filter(p=>!p.requires_student_eligibility||studentEligible);premiumSettings=settingsRes.data||null;
     if(subsRes.data?.length){
       const sub=subsRes.data[0];status.innerHTML='<b>⭐ Premium activo</b><p>Plano: '+escapeHTML(sub.premium_plans?.name||'Premium')+'</p><p>Válido até: '+escapeHTML(new Date(sub.ends_at).toLocaleString('pt-AO'))+'</p>';
     }else{status.textContent='Ainda não tens uma assinatura Premium activa.';}
