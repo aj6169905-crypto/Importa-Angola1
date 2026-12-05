@@ -517,20 +517,49 @@ async function verifyAcademyCertificate(){
 
 async function loadProfile(){
   if(!currentUser)return;
+  const message=document.getElementById('profileMsg');
+  try{
+    const {data,error}=await sb.from('profiles').select('full_name,phone').eq('id',currentUser.id).maybeSingle();
+    if(error)throw error;
+    document.getElementById('fullName').value=data?.full_name||'';
+    document.getElementById('phone').value=data?.phone||'';
+    message.textContent='';
+  }catch(error){
+    console.error('Perfil:',error);
+    message.textContent='Não foi possível carregar o perfil: '+(error.message||'Erro de ligação.');
+    message.className='notice';
+  }
+}
+async function saveProfile(){
+  if(!currentUser||!sb)return;
+  const btn=document.getElementById('saveProfileBtn'),message=document.getElementById('profileMsg');
+  const fullName=document.getElementById('fullName').value.trim();
+  const phone=document.getElementById('phone').value.trim();
+  if(!fullName||!phone){
+    message.textContent='Preenche o nome completo e o número de telefone antes de guardar.';
+    message.className='notice';return;
+  }
+  if(fullName.length>120||phone.length>32){
+    message.textContent='Confirma o limite de 120 caracteres no nome e 32 no telefone.';
+    message.className='notice';return;
+  }
+  btn.disabled=true;btn.textContent='A guardar...';
   try{
     const {data,error}=await sb.rpc('save_my_profile',{p_full_name:fullName,p_phone:phone});
-     if(error)throw error;
-     const saved=Array.isArray(data)?data[0]:data;
-     if(!saved||saved.id!==currentUser.id)throw new Error('O servidor não confirmou a gravação do teu perfil.');
-     document.getElementById('fullName').value=saved.full_name||fullName;
-     document.getElementById('phone').value=saved.phone||phone;
+    if(error)throw error;
+    const saved=Array.isArray(data)?data[0]:data;
+    if(!saved||saved.id!==currentUser.id)throw new Error('O servidor não confirmou a gravação do teu perfil.');
+    document.getElementById('fullName').value=saved.full_name||fullName;
+    document.getElementById('phone').value=saved.phone||phone;
     message.textContent='Perfil guardado com sucesso. Os teus dados já estão associados à tua conta.';
     message.className='notice success';
   }catch(error){
     console.error('Guardar perfil:',error);
     message.textContent='Não foi possível guardar: '+(error.message||'Erro desconhecido');
     message.className='notice';
-  }finally{btn.disabled=false;btn.textContent='Guardar perfil';}
+  }finally{
+    btn.disabled=false;btn.textContent='Guardar perfil';
+  }
 }
 function initialize(){
   if(!window.supabase||typeof window.supabase.createClient!=='function'){
