@@ -442,7 +442,7 @@ async function openAcademyLibrary(productId){
      if(l.file_path){const signed=await sb.storage.from('academy-private').createSignedUrl(l.file_path,900);if(signed.error)throw signed.error;html+='<p><a href="'+escapeHTML(signed.data.signedUrl)+'" target="_blank" rel="noopener noreferrer">Abrir material da aula</a></p>';}
      if(l.lesson_type==='video'&&l.file_path){const signed=await sb.storage.from('academy-private').createSignedUrl(l.file_path,900);if(signed.error)throw signed.error;html+='<video controls playsinline preload="metadata" style="width:100%;border-radius:10px" data-lesson="'+escapeHTML(l.id)+'"><source src="'+escapeHTML(signed.data.signedUrl)+'"></video>';}
      if(l.lesson_type==='video'&&!l.file_path&&l.video_url)html+='<p class="sub">O vídeo desta aula ainda não está configurado num ficheiro privado.</p>';
-     html+=(completedLessons.has(l.id)?'<p class="sub">✓ Aula concluída</p>':'<button class="soft" onclick="markAcademyLessonComplete(\\''+l.id+'\\')">Marcar como concluída</button>')+'</div>';
+     html+=(completedLessons.has(l.id)?'<p class="sub">✓ Aula concluída</p>':'<button class="soft" data-mark-lesson="'+escapeHTML(l.id)+'">Marcar como concluída</button>')+'</div>';
     }
     html+='</div>';
    }
@@ -451,6 +451,7 @@ async function openAcademyLibrary(productId){
   if(cert.error)throw cert.error;
   if(cert.data?.length){html+='<div class="item"><h3>Certificados</h3>'+await Promise.all(cert.data.map(async c=>{let link='';if(c.file_path){const signed=await sb.storage.from('academy-private').createSignedUrl(c.file_path,900);if(!signed.error)link='<p><a href="'+escapeHTML(signed.data.signedUrl)+'" target="_blank" rel="noopener noreferrer">Ver certificado</a></p>';}return '<p><b>'+escapeHTML(c.recipient_name)+'</b><br><span class="sub">Código: '+escapeHTML(c.certificate_code)+' · '+escapeHTML(c.issue_date)+' · '+escapeHTML(c.certificate_type)+'</span></p>'+link;})).then(x=>x.join(''))+'</div>';}
   content.innerHTML=html;
+  content.querySelectorAll('[data-mark-lesson]').forEach(btn=>btn.addEventListener('click',()=>markAcademyLessonComplete(btn.dataset.markLesson)));
  }catch(e){console.error('Biblioteca Academia:',e);content.textContent='Não foi possível abrir este conteúdo: '+(e.message||'Erro de ligação.');}
 }
 async function markAcademyLessonComplete(lessonId){
