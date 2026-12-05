@@ -155,3 +155,12 @@ Estratégia provisória: não activar compras digitais na versão Play até esta
 - A compilação ainda não pode ser executada: falta gerar/rever `android/twa-manifest.json` e configurar os quatro segredos de assinatura.
 - Os PNGs oficiais ainda não estão no repositório; o manifesto de produção não foi apontado para ficheiros inexistentes.
 - Digital Asset Links permanece bloqueado até existir o certificado SHA-256 real. Não foi criado fingerprint fictício.
+
+
+## Chave de assinatura — decisão do proprietário (05-12-2026)
+
+Opção confirmada: GitHub Actions Secrets para a compilação e cópia de segurança privada do keystore sob controlo do proprietário.
+
+O workflow foi corrigido para passar o alias de assinatura ao Bubblewrap através de `ANDROID_KEY_ALIAS`. A integração GitHub disponível não permite ao assistente criar ou ler repository secrets. O proprietário deve criar o keystore num ambiente privado, guardar duas cópias de segurança e adicionar manualmente os quatro segredos documentados em `ANDROID_TWA_SETUP.md`.
+
+Estado: decisão e procedimento registados; chave ainda não criada, segredos ainda não configurados e projecto TWA ainda não inicializado. Não executar build até os três pré-requisitos existirem.
