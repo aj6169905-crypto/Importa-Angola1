@@ -7,6 +7,10 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://cebzzqhdhwftoremfyys.supabase.co wss://cebzzqhdhwftoremfyys.supabase.co; font-src 'self' data: https://cdn.jsdelivr.net; media-src 'self' blob: https://cebzzqhdhwftoremfyys.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
 <meta name="description" content="IMPORTA ANGOLA - Aprende, calcula e importa.">
 <link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icons/icon-192.svg">
+<link rel="apple-touch-icon" href="./icons/icon-192.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>IMPORTA ANGOLA</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <style>
@@ -44,6 +48,12 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
 <body>
 <header><div class="logo">IMPORTA <span>ANGOLA</span></div><div class="tagline">Aprende, calcula, importa e transforma oportunidades em negócios.</div></header>
 <main>
+<div id="appInstallBanner" class="card hidden" role="region" aria-label="Instalar IMPORTA ANGOLA" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+  <img src="./icons/icon-192.svg" alt="" width="48" height="48" style="border-radius:12px">
+  <div style="flex:1;min-width:170px"><strong>Leva o IMPORTA ANGOLA contigo</strong><div class="sub">Instala a aplicação no teu Android para abrir a partir do ecrã inicial.</div></div>
+  <button id="appInstallBtn" class="primary" type="button">Instalar aplicação</button>
+  <button id="appInstallDismiss" class="soft" type="button" aria-label="Fechar aviso de instalação">Agora não</button>
+</div>
 <section id="authView" class="card">
   <div class="title">Bem-vindo ao IMPORTA ANGOLA</div>
   <p class="sub">Entra na tua conta ou cria uma conta para começar.</p>
@@ -573,6 +583,32 @@ function initialize(){
     setSession(data.session?.user||null);
   }).catch(error=>{console.error('Sessão:',error);showMessage('authMsg','Não foi possível verificar a sessão: '+friendlyError(error));});
 }
+let deferredInstallPrompt = null;
+const installBanner = document.getElementById('appInstallBanner');
+const installButton = document.getElementById('appInstallBtn');
+const installDismiss = document.getElementById('appInstallDismiss');
+
+if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+  installBanner?.classList.add('hidden');
+}
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  installBanner?.classList.remove('hidden');
+});
+installButton?.addEventListener('click', async () => {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  const choice = await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  if (choice?.outcome === 'accepted') installBanner?.classList.add('hidden');
+});
+installDismiss?.addEventListener('click', () => installBanner?.classList.add('hidden'));
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  installBanner?.classList.add('hidden');
+});
+
 initialize();
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
   window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Service worker:',error)));
