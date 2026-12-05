@@ -1,4 +1,4 @@
-const CACHE_NAME = 'importa-angola-v2';
+const CACHE_NAME = 'importa-angola-v3';
 
 const FILES_TO_CACHE = [
   './',
