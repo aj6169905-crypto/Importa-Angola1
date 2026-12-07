@@ -1,4 +1,4 @@
-const CACHE_NAME = 'importa-angola-shell-v5';
+const CACHE_NAME = 'importa-angola-shell-v6';
 const APP_SHELL = [
   './',
   './index.html',
