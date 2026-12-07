@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#101d35">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://cebzzqhdhwftoremfyys.supabase.co wss://cebzzqhdhwftoremfyys.supabase.co; font-src 'self' data: https://cdn.jsdelivr.net; media-src 'self' blob: https://cebzzqhdhwftoremfyys.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
 <title>IMPORTA ANGOLA | Administração</title>
+<script src="./app-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{color-scheme:dark;--bg:#081426;--panel:#11233d;--panel2:#172c49;--gold:#d9b45b;--muted:#9eafc5;--line:#29415f;--green:#1e9b70;--red:#c65b5b}
@@ -176,8 +177,14 @@
  <section id="settings" class="page"><h2>Estado do sistema</h2><div class="panel"><p><b>Autenticação:</b> Supabase Auth</p><p><b>Base de dados:</b> Supabase</p><p><b>Aplicação:</b> Cloudflare Workers</p><p><b>IMPORTA AI:</b> Cloudflare Workers AI → OpenRouter → Gemini (Gemini fica fora dos testes desta fase).</p><div id="systemStatus" class="status">Sessão administrativa protegida por verificação de função no Supabase.</div></div></section>
 </main></div></div>
 <script>
-const SUPABASE_URL="https://cebzzqhdhwftoremfyys.supabase.co";
-const SUPABASE_KEY="sb_publishable_PV9_3L9seUsNaGFYlQ_pBg_TpBuAajv";
+const APP_CONFIG=window.IMPORTA_ANGOLA_CONFIG;
+if(!APP_CONFIG||!APP_CONFIG.services?.supabase?.url||!APP_CONFIG.services?.supabase?.publishableKey){
+  throw new Error("A configuração pública da aplicação não foi carregada.");
+}
+const SUPABASE_URL=APP_CONFIG.services.supabase.url;
+const SUPABASE_KEY=APP_CONFIG.services.supabase.publishableKey;
+document.title=APP_CONFIG.brand.name+" | Administração";
+document.querySelectorAll(".brand").forEach(el=>{el.textContent=APP_CONFIG.brand.name;});
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
