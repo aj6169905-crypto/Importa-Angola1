@@ -55,13 +55,16 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Install Android SDK platform tools
+      - name: Set up Android SDK
         uses: android-actions/setup-android@v3
-        with:
-          packages: |-
-            platform-tools
-            platforms;android-35
-            build-tools;35.0.0
+
+      - name: Install required Android SDK packages
+        run: |
+          set -euo pipefail
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          test -x "$ANDROID_SDK_ROOT/platform-tools/adb"
+          test -d "$ANDROID_SDK_ROOT/platforms/android-35"
+          test -d "$ANDROID_SDK_ROOT/build-tools/35.0.0"
 
       - name: Install Bubblewrap
         run: npm install --global @bubblewrap/cli
