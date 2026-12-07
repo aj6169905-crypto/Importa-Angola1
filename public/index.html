@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101d35">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://cebzzqhdhwftoremfyys.supabase.co wss://cebzzqhdhwftoremfyys.supabase.co; font-src 'self' data: https://cdn.jsdelivr.net; media-src 'self' blob: https://cebzzqhdhwftoremfyys.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
-<meta name="description" content="IMPORTA ANGOLA - Aprende, calcula e importa.">
+<meta name="description" id="appMetaDescription" content="IMPORTA ANGOLA - Aprende, calcula e importa.">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icons/icon-192.svg">
 <link rel="apple-touch-icon" href="./icons/icon-192.svg">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>IMPORTA ANGOLA</title>
+<script src="./app-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <style>
 :root{--navy:#101d35;--navy2:#1b3154;--gold:#d8ad4b;--bg:#f3f5f8;--text:#172033;--muted:#697386;--line:#e3e8ef}
@@ -46,7 +47,7 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
 </style>
 </head>
 <body>
-<header><div class="logo">IMPORTA <span>ANGOLA</span></div><div class="tagline">Aprende, calcula, importa e transforma oportunidades em negócios.</div></header>
+<header><div class="logo" id="appBrand">IMPORTA ANGOLA</div><div class="tagline" id="appTagline">Aprende, calcula, importa e transforma oportunidades em negócios.</div></header>
 <main>
 <div id="appInstallBanner" class="card hidden" role="region" aria-label="Instalar IMPORTA ANGOLA" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
   <img src="./icons/icon-192.svg" alt="" width="48" height="48" style="border-radius:12px">
@@ -55,7 +56,7 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
   <button id="appInstallDismiss" class="soft" type="button" aria-label="Fechar aviso de instalação">Agora não</button>
 </div>
 <section id="authView" class="card">
-  <div class="title">Bem-vindo ao IMPORTA ANGOLA</div>
+  <div class="title" id="authWelcomeTitle">Bem-vindo ao IMPORTA ANGOLA</div>
   <p class="sub">Entra na tua conta ou cria uma conta para começar.</p>
   <div id="authMsg" class="notice hidden" role="status" aria-live="polite"></div>
   <label for="email">Email</label><input id="email" type="email" autocomplete="email" placeholder="O teu email">
@@ -64,7 +65,7 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
   <p class="sub">Se a confirmação por email estiver activa, confirma o teu endereço antes de entrar.</p>
 </section>
 <section id="appView" class="hidden">
-  <div class="card"><div class="row account-row"><div class="account-meta"><div class="sub">Bem-vindo(a) ao teu espaço de negócios</div><strong id="userEmail"></strong></div><button class="soft account-logout" onclick="signOut()">Sair</button></div><p><span class="pill">IMPORTA ANGOLA</span></p></div>
+  <div class="card"><div class="row account-row"><div class="account-meta"><div class="sub">Bem-vindo(a) ao teu espaço de negócios</div><strong id="userEmail"></strong></div><button class="soft account-logout" onclick="signOut()">Sair</button></div><p><span class="pill" id="accountBrand">IMPORTA ANGOLA</span></p></div>
   <section id="homePage">
     <div class="title">O que pretendes fazer hoje?</div>
     <div class="grid">
@@ -97,7 +98,7 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
   </section>
   <section id="supPage" class="hidden"><button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">🌍 Fornecedores</div><div id="supplierList" class="card">A carregar fornecedores...</div></section>
   <section id="premiumPage" class="hidden">
-    <button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">⭐ IMPORTA ANGOLA PREMIUM</div>
+    <button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title" id="premiumBrandTitle">⭐ IMPORTA ANGOLA PREMIUM</div>
     <div id="premiumStatus" class="card">A verificar a tua assinatura...</div>
     <div id="premiumPlanCard" class="card">A carregar plano disponível...</div>
     <div id="premiumPaymentForm" class="card hidden">
@@ -153,11 +154,29 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
 <nav id="bottomNav" class="nav hidden">
 <button data-page="homePage" onclick="showPage('homePage')">⌂<br>Início</button><button data-page="aiPage" onclick="showPage('aiPage')">🤖<br>AI</button><button data-page="calcPage" onclick="showPage('calcPage')">🧮<br>Calcular</button><button data-page="supPage" onclick="showPage('supPage')">🌍<br>Fornecedores</button>
 </nav>
-<footer>IMPORTA ANGOLA • Zungueiro D'Benguela</footer>
+<footer id="appFooter">IMPORTA ANGOLA • Zungueiro D'Benguela</footer>
 <script>
 'use strict';
-const SUPABASE_URL='https://cebzzqhdhwftoremfyys.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY='sb_publishable_PV9_3L9seUsNaGFYlQ_pBg_TpBuAajv';
+const APP_CONFIG=window.IMPORTA_ANGOLA_CONFIG;
+if(!APP_CONFIG||!APP_CONFIG.services?.supabase?.url||!APP_CONFIG.services?.supabase?.publishableKey){
+  throw new Error('A configuração pública da aplicação não foi carregada.');
+}
+const SUPABASE_URL=APP_CONFIG.services.supabase.url;
+const SUPABASE_PUBLISHABLE_KEY=APP_CONFIG.services.supabase.publishableKey;
+function applyBrandConfiguration(){
+  const brand=APP_CONFIG.brand;
+  document.title=brand.name;
+  const meta=document.getElementById('appMetaDescription');
+  if(meta)meta.content=brand.name+' - '+brand.description;
+  const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+  set('appBrand',brand.name);
+  set('appTagline',brand.tagline);
+  set('authWelcomeTitle','Bem-vindo ao '+brand.name);
+  set('accountBrand',brand.name);
+  set('premiumBrandTitle','⭐ '+brand.name+' PREMIUM');
+  set('appFooter',brand.name+' • Zungueiro D\'Benguela');
+}
+applyBrandConfiguration();
 const authView=document.getElementById('authView');
 const appView=document.getElementById('appView');
 const bottomNav=document.getElementById('bottomNav');
