@@ -634,6 +634,7 @@ window.addEventListener('appinstalled', () => {
 
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshVisiblePublicData();});
 window.addEventListener('focus',refreshVisiblePublicData);
+window.setInterval(refreshVisiblePublicData,60000);
 
 initialize();
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
