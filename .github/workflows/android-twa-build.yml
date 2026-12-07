@@ -79,6 +79,13 @@ jobs:
             exit 1
           fi
           CMDLINE_BIN="$(dirname "$SDKMANAGER")"
+          # Bubblewrap validates an SDK root containing tools/ or bin/.
+          # Modern Android SDKs expose sdkmanager under cmdline-tools/latest/bin instead.
+          mkdir -p "$SDK/bin"
+          if [ ! -e "$SDK/bin/sdkmanager" ]; then
+            ln -s "$SDKMANAGER" "$SDK/bin/sdkmanager"
+          fi
+          test -x "$SDK/bin/sdkmanager"
           echo "Using Android SDK: $SDK"
           echo "Using sdkmanager: $SDKMANAGER"
           echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
