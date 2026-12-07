@@ -51,7 +51,7 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
 <main>
 <div id="appInstallBanner" class="card hidden" role="region" aria-label="Instalar IMPORTA ANGOLA" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
   <img src="./icons/icon-192.svg" alt="" width="48" height="48" style="border-radius:12px">
-  <div style="flex:1;min-width:170px"><strong>Leva o IMPORTA ANGOLA contigo</strong><div class="sub">Instala a aplicação no teu Android para abrir a partir do ecrã inicial.</div></div>
+  <div style="flex:1;min-width:170px"><strong id="appInstallHeading">Leva o IMPORTA ANGOLA contigo</strong><div class="sub">Instala a aplicação no teu Android para abrir a partir do ecrã inicial.</div></div>
   <button id="appInstallBtn" class="primary" type="button">Instalar aplicação</button>
   <button id="appInstallDismiss" class="soft" type="button" aria-label="Fechar aviso de instalação">Agora não</button>
 </div>
@@ -170,6 +170,9 @@ function applyBrandConfiguration(){
   if(meta)meta.content=brand.name+' - '+brand.description;
   const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
   set('appBrand',brand.name);
+  const installBanner=document.getElementById('appInstallBanner');
+  if(installBanner)installBanner.setAttribute('aria-label','Instalar '+brand.name);
+  set('appInstallHeading','Leva o '+brand.name+' contigo');
   set('appTagline',brand.tagline);
   set('authWelcomeTitle','Bem-vindo ao '+brand.name);
   set('accountBrand',brand.name);
