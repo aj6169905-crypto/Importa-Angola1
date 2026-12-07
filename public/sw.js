@@ -1,8 +1,9 @@
-const CACHE_NAME = 'importa-angola-shell-v5';
+const CACHE_NAME = 'importa-angola-shell-v6';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './app-config.js',
   './icons/icon-192.svg',
   './icons/icon-512.svg',
   './importa-ai.svg'
