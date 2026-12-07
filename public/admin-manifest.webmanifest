@@ -1,0 +1,25 @@
+{
+  "id": "/admin.html",
+  "name": "IMPORTA ANGOLA ADMINISTRAÇÃO",
+  "short_name": "IA ADMIN",
+  "description": "Aplicação privada de administração do IMPORTA ANGOLA",
+  "lang": "pt-AO",
+  "start_url": "/admin.html?source=installed",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#081426",
+  "theme_color": "#101d35",
+  "categories": [
+    "business",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "/admin-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
