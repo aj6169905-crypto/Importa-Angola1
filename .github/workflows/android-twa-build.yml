@@ -58,7 +58,10 @@ jobs:
       - name: Install Android SDK platform tools
         uses: android-actions/setup-android@v3
         with:
-          packages: platform-tools
+          packages: |-
+            platform-tools
+            platforms;android-35
+            build-tools;35.0.0
 
       - name: Install Bubblewrap
         run: npm install --global @bubblewrap/cli
