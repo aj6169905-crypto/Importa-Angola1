@@ -110,7 +110,8 @@ jobs:
           test -x "$ANDROID_SDK_ROOT/platform-tools/adb"
 
       - name: Generate Android project from reviewed TWA manifest
-        run: bubblewrap update --manifest=android/twa-manifest.json --skipVersionUpgrade
+        working-directory: android
+        run: bubblewrap update --manifest=twa-manifest.json --skipVersionUpgrade
 
       - name: Restore private signing key
         env:
