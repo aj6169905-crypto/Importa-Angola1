@@ -1,9 +1,11 @@
-const CACHE_NAME = 'importa-angola-v4';
+const CACHE_NAME = 'importa-angola-v5';
 
 const FILES_TO_CACHE = [
   './',
   './index.html',
-  './manifest.webmanifest'
+  './manifest.webmanifest',
+  './icons/icon-192.svg',
+  './icons/icon-512.svg'
 ];
 
 self.addEventListener('install', event => {
