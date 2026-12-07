@@ -63,7 +63,9 @@ A origem futura registada no ficheiro de configuração é apenas uma preferênc
 - [x] Configuração pública central criada.
 - [x] PWA e painel administrativo preparados para ler a mesma configuração de marca e Supabase.
 - [x] Service Worker actualizado para guardar o novo ficheiro de configuração e renovar a cache.
-- [ ] Verificação funcional automatizada e revisão do diff.
+- [x] Script de validação automatizada criado em `scripts/validate-pwa-config.mjs`.
+- [ ] Executar a validação automática depois da integração, porque este workflow novo ainda não existe na branch principal.
+- [ ] Teste funcional do preview; o Netlify Deploy Preview está protegido por Team Access e não expôs a aplicação para teste anónimo.
 - [ ] Aprovação e integração na branch principal.
 - [ ] Deploy de produção e testes pós-deploy.
 
