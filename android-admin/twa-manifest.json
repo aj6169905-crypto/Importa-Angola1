@@ -1,0 +1,30 @@
+{
+  "generatorApp": "bubblewrap-cli",
+  "host": "importa-angola1.aj6169905.workers.dev",
+  "startUrl": "/admin.html?source=installed",
+  "name": "IMPORTA ANGOLA ADMINISTRAÇÃO",
+  "launcherName": "IA Administração",
+  "packageId": "ao.importaangola.admin",
+  "appVersionCode": 1,
+  "display": "standalone",
+  "orientation": "portrait",
+  "themeColor": "#101d35",
+  "themeColorDark": "#101d35",
+  "backgroundColor": "#081426",
+  "navigationColor": "#081426",
+  "navigationColorDark": "#081426",
+  "navigationDividerColor": "#101d35",
+  "navigationDividerColorDark": "#101d35",
+  "iconUrl": "https://importa-angola1.aj6169905.workers.dev/admin-icon.svg",
+  "webManifestUrl": "https://importa-angola1.aj6169905.workers.dev/admin-manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "enableNotifications": false,
+  "enableSiteSettingsShortcut": true,
+  "splashScreenFadeOutDuration": 300,
+  "minSdkVersion": 24,
+  "signingKey": {
+    "path": "android-keystore",
+    "alias": "importa-angola-upload"
+  },
+  "appVersion": "1.0.0"
+}
