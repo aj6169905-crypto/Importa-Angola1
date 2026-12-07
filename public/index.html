@@ -162,6 +162,28 @@ const authView=document.getElementById('authView');
 const appView=document.getElementById('appView');
 const bottomNav=document.getElementById('bottomNav');
 let sb=null,currentUser=null,busyAuth=false,activeUserId=null;
+let publicDataChannel=null;
+
+function refreshVisiblePublicData(){
+  if(!currentUser||document.hidden)return;
+  if(!document.getElementById('supPage')?.classList.contains('hidden'))loadSuppliers();
+  if(!document.getElementById('premiumPage')?.classList.contains('hidden'))loadPremium();
+  if(!document.getElementById('academyPage')?.classList.contains('hidden'))loadAcademy();
+}
+function startPublicDataSync(){
+  if(!sb||!currentUser)return;
+  if(publicDataChannel){sb.removeChannel(publicDataChannel);publicDataChannel=null;}
+  const tables=['suppliers','premium_plans','premium_payment_settings','importa_ja_students','academy_categories','academy_products','academy_cohorts'];
+  let channel=sb.channel('public-data-sync-'+currentUser.id);
+  for(const table of tables){
+    channel=channel.on('postgres_changes',{event:'*',schema:'public',table},()=>refreshVisiblePublicData());
+  }
+  publicDataChannel=channel.subscribe(status=>{
+    if(status==='SUBSCRIBED')console.info('Sincronização de dados públicos activa.');
+    if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Realtime indisponível; será usada a actualização ao regressar à aplicação.');
+  });
+}
+
 
 function showMessage(id,text,success=false){
   const el=document.getElementById(id);if(!el)return;
@@ -177,12 +199,13 @@ function formatKz(value){return Number(value||0).toLocaleString('pt-AO',{maximum
 function setSession(user){
   currentUser=user||null;
   if(!currentUser){
+    if(publicDataChannel&&sb){sb.removeChannel(publicDataChannel);publicDataChannel=null;}
     activeUserId=null;authView.classList.remove('hidden');appView.classList.add('hidden');bottomNav.classList.add('hidden');return;
   }
   authView.classList.add('hidden');appView.classList.remove('hidden');bottomNav.classList.remove('hidden');
   document.getElementById('userEmail').textContent=currentUser.email||'';
   document.getElementById('profileEmail').textContent='Conta: '+(currentUser.email||'');
-  if(activeUserId!==currentUser.id){activeUserId=currentUser.id;showPage('homePage');loadProfile();}
+  if(activeUserId!==currentUser.id){activeUserId=currentUser.id;showPage('homePage');loadProfile();startPublicDataSync();}
   refreshAiQuota();
 }
 function showPage(page){
@@ -608,6 +631,9 @@ window.addEventListener('appinstalled', () => {
   deferredInstallPrompt = null;
   installBanner?.classList.add('hidden');
 });
+
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshVisiblePublicData();});
+window.addEventListener('focus',refreshVisiblePublicData);
 
 initialize();
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
