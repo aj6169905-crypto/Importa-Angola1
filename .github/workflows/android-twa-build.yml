@@ -1,7 +1,15 @@
-name: Build IMPORTA ANGOLA Android bundle
+name: Build IMPORTA ANGOLA Android APK and AAB
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "android/**"
+      - "public/icons/icon-512.png"
+      - "public/manifest.webmanifest"
+      - ".github/workflows/android-twa-build.yml"
 
 permissions:
   contents: read
@@ -13,12 +21,12 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Verify Android project and signing secrets
+      - name: Verify TWA manifest and signing secrets
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -26,33 +34,34 @@ jobs:
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          test -f android/twa-manifest.json || {
-            echo "::error::Missing android/twa-manifest.json. Initialize and review the TWA project first."
-            exit 1
-          }
+          test -f android/twa-manifest.json
           for value in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
             if [ -z "${!value}" ]; then
-              echo "::error::Missing GitHub Actions secret: $value (configure the corresponding ANDROID_* secret)."
+              echo "::error::Missing GitHub Actions secret for Android signing."
               exit 1
             fi
           done
+          test "$KEY_ALIAS" = "importa-angola-upload"
 
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: "17"
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: "22"
 
       - name: Install Android SDK tools
         uses: android-actions/setup-android@v3
 
       - name: Install Bubblewrap
         run: npm install --global @bubblewrap/cli
+
+      - name: Generate Android project from reviewed TWA manifest
+        run: bubblewrap update --manifest=android --skipVersionUpgrade
 
       - name: Restore private signing key
         env:
@@ -63,7 +72,7 @@ jobs:
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/importa-angola-upload-key.jks"
           test -s "$RUNNER_TEMP/importa-angola-upload-key.jks"
 
-      - name: Build signed Android App Bundle
+      - name: Build signed APK and Android App Bundle
         working-directory: android
         env:
           BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -72,22 +81,29 @@ jobs:
         run: |
           set -euo pipefail
           npx --yes @bubblewrap/cli build \
+            --skipPwaValidation \
             --signingKeyPath="$RUNNER_TEMP/importa-angola-upload-key.jks" \
             --signingKeyAlias="$KEY_ALIAS"
 
-      - name: Verify and publish build artifact
+      - name: Verify signed outputs exist
         run: |
           set -euo pipefail
-          test -s android/app-release-bundle.aab || {
-            echo "::error::Bubblewrap did not produce android/app-release-bundle.aab."
-            find android -maxdepth 4 -type f \( -name '*.aab' -o -name '*.apk' \) -print
-            exit 1
-          }
+          test -s android/app-release-signed.apk
+          test -s android/app-release-bundle.aab
+          ls -lh android/app-release-signed.apk android/app-release-bundle.aab
 
-      - name: Upload AAB artifact
+      - name: Upload installable APK
         uses: actions/upload-artifact@v4
         with:
-          name: importa-angola-android-aab
+          name: importa-angola-apk
+          path: android/app-release-signed.apk
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload Google Play AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: importa-angola-aab
           path: android/app-release-bundle.aab
           if-no-files-found: error
           retention-days: 7

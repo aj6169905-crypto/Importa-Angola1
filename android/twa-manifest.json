@@ -1,0 +1,30 @@
+{
+  "generatorApp": "bubblewrap-cli",
+  "host": "importa-angola1.aj6169905.workers.dev",
+  "startUrl": "/",
+  "name": "IMPORTA ANGOLA",
+  "launcherName": "Importa AO",
+  "packageId": "ao.importaangola.app",
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "display": "standalone",
+  "orientation": "portrait",
+  "themeColor": "#101d35",
+  "themeColorDark": "#101d35",
+  "backgroundColor": "#101d35",
+  "navigationColor": "#101d35",
+  "navigationColorDark": "#101d35",
+  "navigationDividerColor": "#101d35",
+  "navigationDividerColorDark": "#101d35",
+  "iconUrl": "https://importa-angola1.aj6169905.workers.dev/icons/icon-512.png",
+  "webManifestUrl": "https://importa-angola1.aj6169905.workers.dev/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "enableNotifications": false,
+  "enableSiteSettingsShortcut": true,
+  "splashScreenFadeOutDuration": 300,
+  "minSdkVersion": 24,
+  "signingKey": {
+    "path": "android-keystore",
+    "alias": "importa-angola-upload"
+  }
+}
