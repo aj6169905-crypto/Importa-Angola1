@@ -1,4 +1,5 @@
 name: Build IMPORTA ANGOLA Android APK and AAB
+# Re-trigger Android build after signing secret repair
 
 on:
   workflow_dispatch:
