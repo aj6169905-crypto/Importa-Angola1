@@ -54,8 +54,10 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Install Android SDK tools
+      - name: Install Android SDK platform tools
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
       - name: Install Bubblewrap
         run: npm install --global @bubblewrap/cli
