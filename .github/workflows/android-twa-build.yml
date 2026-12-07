@@ -1,5 +1,5 @@
 name: Build IMPORTA ANGOLA Android APK and AAB
-# Re-trigger Android build after signing secret repair
+# Build signed Android release artifacts
 
 on:
   workflow_dispatch:
@@ -55,17 +55,38 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Configure preinstalled Android SDK
+      - name: Locate and configure Android SDK
         run: |
           set -euo pipefail
-          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
-          test -x "$SDK/cmdline-tools/16.0/bin/sdkmanager"
+          candidates=()
+          [ -n "${ANDROID_SDK_ROOT:-}" ] && candidates+=("$ANDROID_SDK_ROOT")
+          [ -n "${ANDROID_HOME:-}" ] && candidates+=("$ANDROID_HOME")
+          candidates+=("/usr/local/lib/android/sdk" "/opt/android-sdk" "/usr/lib/android-sdk")
+          SDK=""
+          SDKMANAGER=""
+          for candidate in "${candidates[@]}"; do
+            [ -d "$candidate" ] || continue
+            manager="$(find "$candidate/cmdline-tools" -type f -name sdkmanager -perm -u+x -print -quit 2>/dev/null || true)"
+            if [ -n "$manager" ]; then
+              SDK="$candidate"
+              SDKMANAGER="$manager"
+              break
+            fi
+          done
+          if [ -z "$SDKMANAGER" ]; then
+            echo "::error::Android SDK command-line tools were not found on this runner."
+            find /usr/local/lib/android /opt /usr/lib -maxdepth 5 -name sdkmanager -type f 2>/dev/null | head -30 || true
+            exit 1
+          fi
+          CMDLINE_BIN="$(dirname "$SDKMANAGER")"
+          echo "Using Android SDK: $SDK"
+          echo "Using sdkmanager: $SDKMANAGER"
           echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
           echo "$SDK/platform-tools" >> "$GITHUB_PATH"
-          echo "$SDK/cmdline-tools/16.0/bin" >> "$GITHUB_PATH"
-          yes | "$SDK/cmdline-tools/16.0/bin/sdkmanager" --licenses >/dev/null || true
-          "$SDK/cmdline-tools/16.0/bin/sdkmanager" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          echo "$CMDLINE_BIN" >> "$GITHUB_PATH"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
           test -x "$SDK/platform-tools/adb"
           test -d "$SDK/platforms/android-35"
           test -d "$SDK/build-tools/35.0.0"
