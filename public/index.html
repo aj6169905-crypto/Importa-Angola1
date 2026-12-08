@@ -77,23 +77,44 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
       <button class="tile" onclick="showPage('profilePage')"><span class="icon">👤</span><b>Meu perfil</b><small>Dados da tua conta</small></button>
     </div>
     <div class="notice">Pesquisa sempre a reputação dos fornecedores antes de efectuares pagamentos.</div>
+    <div class="notice" style="background:#fdf5df;color:#604a15"><b>⭐ Desbloqueia mais oportunidades com o Premium</b><p>Mais vantagens para acompanhares os teus negócios e importações.</p><button class="primary" onclick="showPage('premiumPage')">Conhecer o Premium</button></div>
+    <div class="card"><div class="title">🤝 Acompanhamento para os teus negócios</div><p class="sub">Precisas de orientação para importar, desenvolver o teu negócio ou participar numa formação? Fala directamente com a equipa Zungueiro D’Benguela.</p><a href="https://wa.me/244975689718" target="_blank" rel="noopener noreferrer"><button class="dark" style="width:100%">Falar no WhatsApp</button></a><p class="sub">Suporte: <a href="mailto:zungueirobenguela@gmail.com">zungueirobenguela@gmail.com</a><br>Telefone: <a href="tel:+244956175802">+244 956 175 802</a></p></div>
   </section>
   <section id="aiPage" class="hidden">
     <button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title ai-title"><img class="ai-mark" src="./importa-ai.svg" alt=""><span>IMPORTA AI</span></div>
     <p class="sub">Assistente para importação, fornecedores, logística e negócios em Angola.</p>
-    <div id="quotaMsg" class="notice">Tens até 10 consultas gratuitas por dia.</div>
+    <div id="quotaMsg" class="notice">Tens até 3 consultas gratuitas por dia.</div>
     <div id="quotaCounter" class="notice" aria-live="polite">A carregar o teu saldo de consultas...</div>
     <label for="aiQuestion">Escreve a tua pergunta</label><textarea id="aiQuestion" rows="4" placeholder="Ex.: Como importar produtos da China para Angola?"></textarea>
     <button id="aiBtn" class="dark" onclick="askAI()">Enviar pergunta</button>
     <div id="aiAnswer" class="card hidden"><div class="title">Resposta do IMPORTA AI</div><div id="aiAnswerText" class="answer"></div></div>
   </section>
   <section id="calcPage" class="hidden">
-    <button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">🧮 Calculadora de importação</div>
-    <label for="goods">Preço dos produtos (Kz)</label><input id="goods" type="number" min="0" step="0.01" placeholder="0">
-    <label for="freight">Frete internacional (Kz)</label><input id="freight" type="number" min="0" step="0.01" placeholder="0">
-    <label for="other">Outros custos (Kz)</label><input id="other" type="number" min="0" step="0.01" placeholder="0">
-    <label for="margin">Margem de lucro (%)</label><input id="margin" type="number" min="0" step="0.01" value="30">
-    <button class="dark" onclick="calculate()">Calcular</button><div id="calcResult" class="card hidden"></div>
+    <button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">🧮 Calculadoras práticas</div>
+    <div class="row" style="flex-wrap:wrap;margin:12px 0"><button class="dark" id="calcTabImport" onclick="showCalculator('import')">Importação</button><button class="soft" id="calcTabCurrency" onclick="showCalculator('currency')">Moedas</button><button class="soft" id="calcTabProfit" onclick="showCalculator('profit')">Lucro</button><button class="soft" id="calcTabIdeal" onclick="showCalculator('ideal')">Preço ideal</button></div>
+    <div id="calcImportPanel" class="card"><div class="title">Custo estimado da importação</div><p class="sub">Introduz os valores na mesma moeda ou converte-os antes.</p>
+      <label for="goods">Valor dos produtos (Kz)</label><input id="goods" type="number" min="0" step="0.01" placeholder="Ex.: 150000">
+      <label for="freight">Frete e transporte (Kz)</label><input id="freight" type="number" min="0" step="0.01" placeholder="Ex.: 35000">
+      <label for="other">Outros custos (Kz)</label><input id="other" type="number" min="0" step="0.01" placeholder="0">
+      <label for="margin">Margem de lucro (%)</label><input id="margin" type="number" min="0" step="0.01" value="30">
+      <button class="dark" onclick="calculate()">Calcular importação</button><div id="calcResult" class="card hidden"></div>
+    </div>
+    <div id="calcCurrencyPanel" class="card hidden"><div class="title">Conversor de moedas</div><p class="sub">Insere a taxa de câmbio que pretendes utilizar. A taxa não é actualizada automaticamente.</p>
+      <label for="currencyAmount">Montante</label><input id="currencyAmount" type="number" min="0" step="0.01" placeholder="100">
+      <label for="currencyRate">Taxa (1 unidade estrangeira em Kz)</label><input id="currencyRate" type="number" min="0.0001" step="0.0001" placeholder="Ex.: 950">
+      <label for="currencyCode">Moeda</label><input id="currencyCode" maxlength="8" value="USD" placeholder="USD, EUR, CNY">
+      <button class="dark" onclick="calculateCurrency()">Converter para Kz</button><div id="currencyResult" class="notice hidden"></div>
+    </div>
+    <div id="calcProfitPanel" class="card hidden"><div class="title">Calculadora de lucro</div>
+      <label for="profitCost">Custo total (Kz)</label><input id="profitCost" type="number" min="0" step="0.01" placeholder="100000">
+      <label for="profitSale">Preço de venda (Kz)</label><input id="profitSale" type="number" min="0" step="0.01" placeholder="150000">
+      <button class="dark" onclick="calculateProfit()">Calcular lucro</button><div id="profitResult" class="notice hidden"></div>
+    </div>
+    <div id="calcIdealPanel" class="card hidden"><div class="title">Calculadora de preço ideal</div>
+      <label for="idealCost">Custo total por unidade (Kz)</label><input id="idealCost" type="number" min="0" step="0.01" placeholder="10000">
+      <label for="idealMargin">Margem pretendida (%)</label><input id="idealMargin" type="number" min="0" max="99.99" step="0.01" value="30">
+      <button class="dark" onclick="calculateIdealPrice()">Calcular preço ideal</button><div id="idealResult" class="notice hidden"></div>
+    </div>
   </section>
   <section id="supPage" class="hidden"><button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">🌍 Fornecedores</div><div id="supplierList" class="card">A carregar fornecedores...</div></section>
   <section id="premiumPage" class="hidden">
@@ -146,14 +167,14 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
   <section id="historyPage" class="hidden"><button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">📚 Histórico de cálculos</div><div id="historyList" class="card">A carregar histórico...</div></section>
   <section id="profilePage" class="hidden">
     <button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">👤 Meu perfil</div>
-    <div class="card"><p id="profileEmail" class="sub"></p><label for="fullName">Nome completo</label><input id="fullName" maxlength="120" autocomplete="name" placeholder="O teu nome completo"><label for="phone">Telefone</label><input id="phone" type="tel" maxlength="32" autocomplete="tel" inputmode="tel" placeholder="9XXXXXXXX"><button id="saveProfileBtn" class="dark" onclick="saveProfile()">Guardar perfil</button><p id="profileMsg" class="sub" aria-live="polite"></p><hr><p class="sub"><a href="./delete-account.html">Solicitar eliminação da conta e dos dados</a></p><p class="sub">Suporte: aj6169905@gmail.com</p></div>
+    <div class="card"><p id="profileEmail" class="sub"></p><label for="fullName">Nome completo</label><input id="fullName" maxlength="120" autocomplete="name" placeholder="O teu nome completo"><label for="phone">Telefone</label><input id="phone" type="tel" maxlength="32" autocomplete="tel" inputmode="tel" placeholder="9XXXXXXXX"><button id="saveProfileBtn" class="dark" onclick="saveProfile()">Guardar perfil</button><p id="profileMsg" class="sub" aria-live="polite"></p><hr><p class="sub"><a href="./delete-account.html">Solicitar eliminação da conta e dos dados</a></p><p class="sub">Suporte: <a href="mailto:zungueirobenguela@gmail.com">zungueirobenguela@gmail.com</a><br>Telefone: <a href="tel:+244956175802">+244 956 175 802</a></p></div>
   </section>
 </section>
 </main>
 <nav id="bottomNav" class="nav hidden">
 <button data-page="homePage" onclick="showPage('homePage')">⌂<br>Início</button><button data-page="aiPage" onclick="showPage('aiPage')">🤖<br>AI</button><button data-page="calcPage" onclick="showPage('calcPage')">🧮<br>Calcular</button><button data-page="supPage" onclick="showPage('supPage')">🌍<br>Fornecedores</button>
 </nav>
-<footer>IMPORTA ANGOLA • Zungueiro D'Benguela</footer>
+<footer>IMPORTA ANGOLA • Zungueiro D'Benguela<br><a href='mailto:zungueirobenguela@gmail.com'>zungueirobenguela@gmail.com</a> · <a href='tel:+244956175802'>956 175 802</a></footer>
 <script>
 'use strict';
 const SUPABASE_URL='https://cebzzqhdhwftoremfyys.supabase.co';
@@ -265,8 +286,8 @@ async function refreshAiQuota(){
     const {data,error}=await sb.rpc('get_ai_quota_status');
     if(error)throw error;
     if(data?.is_premium){box.textContent='Plano Premium activo — consultas sem limite diário gratuito.';return;}
-    const used=Math.max(0,Number(data?.used)||0),rawRemaining=Number(data?.remaining),remaining=Number.isFinite(rawRemaining)?Math.max(0,rawRemaining):Math.max(0,10-used);
-    box.textContent='Consumiste '+used+' '+(used===1?'consulta':'consultas')+'. Restam '+remaining+' das tuas 10 consultas gratuitas de hoje.';
+    const used=Math.max(0,Number(data?.used)||0),rawRemaining=Number(data?.remaining),remaining=Number.isFinite(rawRemaining)?Math.max(0,rawRemaining):Math.max(0,3-used);
+    box.textContent='Consumiste '+used+' '+(used===1?'consulta':'consultas')+'. Restam '+remaining+' das tuas 3 consultas gratuitas de hoje.';
   }catch(error){console.error('Quota IMPORTA AI:',error);box.textContent='Não foi possível actualizar o contador de consultas.';}
 }
 async function askAI(){
@@ -282,7 +303,7 @@ async function askAI(){
       let detail=error.message||'Erro ao contactar a função.';
       const status=error.context?.status;
       try{if(error.context&&typeof error.context.clone==='function'){const body=await error.context.clone().json();detail=body.error||body.message||detail;}}catch(_){}
-      if(status===429){await refreshAiQuota();showMessage('quotaMsg','Atingiste o limite de 10 consultas gratuitas de hoje ou o limite temporário de pedidos. Consulta as opções Premium ou aguarda um minuto.');return;}
+      if(status===429){await refreshAiQuota();showMessage('quotaMsg','Atingiste o limite de 3 consultas gratuitas de hoje. Consulta as opções Premium para continuares a utilizar o IMPORTA AI.');return;}
       if(status===401){showMessage('quotaMsg','A tua sessão expirou. Sai da conta e entra novamente.');return;}
       await refreshAiQuota();showMessage('quotaMsg','Não foi possível obter resposta: '+detail);return;
     }
@@ -292,6 +313,30 @@ async function askAI(){
   }catch(error){console.error('IMPORTA AI:',error);await refreshAiQuota();showMessage('quotaMsg','Falha de ligação ao IMPORTA AI. Verifica a internet e tenta novamente.');}
   finally{btn.disabled=false;btn.textContent='Enviar pergunta';}
 }
+function showCalculator(name){
+ const names=['import','currency','profit','ideal'];
+ names.forEach(n=>{document.getElementById('calc'+({import:'Import',currency:'Currency',profit:'Profit',ideal:'Ideal'}[n])+'Panel').classList.toggle('hidden',n!==name);});
+ names.forEach(n=>{const key={import:'Import',currency:'Currency',profit:'Profit',ideal:'Ideal'}[n];const btn=document.getElementById('calcTab'+key);btn.className=n===name?'dark':'soft';});
+}
+function calculateCurrency(){
+ const amount=Number(document.getElementById('currencyAmount').value),rate=Number(document.getElementById('currencyRate').value),code=document.getElementById('currencyCode').value.trim().toUpperCase();
+ const out=document.getElementById('currencyResult');
+ if(!Number.isFinite(amount)||amount<0||!Number.isFinite(rate)||rate<=0||!code){showMessage('currencyResult','Introduz um montante, uma taxa válida e o código da moeda.');return;}
+ showMessage('currencyResult',amount.toLocaleString('pt-AO')+' '+code+' = '+formatKz(amount*rate),true);
+}
+function calculateProfit(){
+ const cost=Number(document.getElementById('profitCost').value),sale=Number(document.getElementById('profitSale').value),out=document.getElementById('profitResult');
+ if(!Number.isFinite(cost)||!Number.isFinite(sale)||cost<0||sale<0||cost===0){showMessage('profitResult','Introduz custos e preço de venda válidos.');return;}
+ const profit=sale-cost,margin=profit/cost*100,markup=profit/sale*100;
+ showMessage('profitResult','Lucro: '+formatKz(profit)+' · Margem sobre o custo: '+margin.toFixed(2)+'% · Lucro sobre a venda: '+(sale?markup.toFixed(2):'0')+'%',true);
+}
+function calculateIdealPrice(){
+ const cost=Number(document.getElementById('idealCost').value),margin=Number(document.getElementById('idealMargin').value),out=document.getElementById('idealResult');
+ if(!Number.isFinite(cost)||!Number.isFinite(margin)||cost<0||margin<0||margin>=100){showMessage('idealResult','Introduz um custo válido e uma margem entre 0 e 99,99%.');return;}
+ const price=cost/(1-margin/100);
+ showMessage('idealResult','Preço de venda sugerido: '+formatKz(price)+' · Lucro por unidade: '+formatKz(price-cost),true);
+}
+
 async function calculate(){
   const goods=Number(document.getElementById('goods').value),freight=Number(document.getElementById('freight').value),other=Number(document.getElementById('other').value),margin=Number(document.getElementById('margin').value);
   if([goods,freight,other,margin].some(n=>!Number.isFinite(n)||n<0)){alert('Introduz valores válidos e não negativos.');return;}
