@@ -116,7 +116,36 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
       <button class="dark" onclick="calculateIdealPrice()">Calcular preço ideal</button><div id="idealResult" class="notice hidden"></div>
     </div>
   </section>
-  <section id="supPage" class="hidden"><button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">🌍 Fornecedores</div><div id="supplierList" class="card">A carregar fornecedores...</div></section>
+  <section id="supPage" class="hidden">
+    <button class="soft" onclick="showPage('homePage')">← Voltar</button>
+    <div class="title">🌍 Fornecedores</div>
+    <div class="card"><div class="title">Queres apresentar a tua empresa?</div><p class="sub">Cria o teu perfil de fornecedor e submete-o para validação. Só os perfis aprovados pela administração ficam visíveis no catálogo.</p>
+      <div id="supplierRegistrationStatus" class="notice">A verificar o teu registo...</div>
+      <form id="supplierRegistrationForm">
+        <label for="supplierBusinessName">Nome da empresa / fornecedor</label><input id="supplierBusinessName" required maxlength="180">
+        <label for="supplierCountry">País</label><input id="supplierCountry" required maxlength="100" placeholder="Ex.: China">
+        <label for="supplierCity">Cidade</label><input id="supplierCity" maxlength="100">
+        <label for="supplierCategory">Categoria de produtos</label><input id="supplierCategory" maxlength="120" placeholder="Ex.: Cosméticos, electrónica, vestuário">
+        <label for="supplierWebsite">Website (opcional)</label><input id="supplierWebsite" type="url" maxlength="500" placeholder="https://">
+        <label for="supplierContact">Contacto comercial</label><input id="supplierContact" required maxlength="180" placeholder="WhatsApp, email ou telefone">
+        <label for="supplierDescription">Apresentação da empresa</label><textarea id="supplierDescription" rows="3" maxlength="1500"></textarea>
+        <button class="dark" type="submit" id="supplierRegisterBtn">Enviar perfil para validação</button>
+      </form>
+      <p id="supplierRegistrationMessage" class="sub" aria-live="polite"></p>
+    </div>
+    <div id="supplierProductCard" class="card hidden"><div class="title">Adicionar produtos</div><p class="sub">Depois de o perfil ser aprovado, podes enviar produtos para análise. Cada produto também precisa de aprovação.</p>
+      <form id="supplierProductForm">
+        <label for="supplierProductName">Nome do produto</label><input id="supplierProductName" required maxlength="180">
+        <label for="supplierProductCategory">Categoria</label><input id="supplierProductCategory" maxlength="120">
+        <label for="supplierProductDescription">Descrição</label><textarea id="supplierProductDescription" rows="3" maxlength="1500"></textarea>
+        <label for="supplierProductImage">URL da fotografia (opcional)</label><input id="supplierProductImage" type="url" maxlength="1000" placeholder="https://">
+        <label for="supplierProductUrl">Link do produto (opcional)</label><input id="supplierProductUrl" type="url" maxlength="1000" placeholder="https://">
+        <div class="row"><div><label for="supplierProductPrice">Preço indicativo</label><input id="supplierProductPrice" maxlength="80" placeholder="Ex.: 5,50"></div><div><label for="supplierProductCurrency">Moeda</label><input id="supplierProductCurrency" maxlength="8" value="USD"></div></div>
+        <button class="dark" type="submit" id="supplierProductSubmit">Enviar produto para validação</button>
+      </form><p id="supplierProductMessage" class="sub" aria-live="polite"></p><div id="supplierOwnProducts"></div>
+    </div>
+    <div class="card"><div class="title">Catálogo de fornecedores validados</div><div id="supplierList">A carregar fornecedores...</div></div>
+  </section>
   <section id="premiumPage" class="hidden">
     <button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">⭐ IMPORTA ANGOLA PREMIUM</div>
     <div id="premiumStatus" class="card">A verificar a tua assinatura...</div>
@@ -353,16 +382,59 @@ async function calculate(){
 async function loadSuppliers(){
   const box=document.getElementById('supplierList');box.textContent='A carregar fornecedores...';
   try{
-    const {data,error}=await sb.from('suppliers').select('name,country,city,category,platform,website,contact,description,is_verified').eq('is_active',true).order('name',{ascending:true});
+    const {data,error}=await sb.from('suppliers').select('id,name,country,city,category,platform,website,contact,description,is_verified').eq('is_active',true).eq('is_verified',true).eq('approval_status','approved').order('name',{ascending:true});
     if(error)throw error;
-    if(!data||data.length===0){box.textContent='Ainda não existem fornecedores disponíveis.';return;}
+    if(!data||data.length===0){box.textContent='Ainda não existem fornecedores validados disponíveis.';return;}
+    const ids=data.map(x=>x.id);
+    const {data:products,error:pe}=await sb.from('supplier_products').select('id,supplier_id,name,category,description,image_url,product_url,price_text,currency').in('supplier_id',ids).eq('approval_status','approved').eq('is_active',true).order('name');
+    if(pe)throw pe;
     box.innerHTML=data.map(item=>{
       const safeWebsite=safeHttpUrl(item.website);
       const website=safeWebsite?'<p><a href="'+escapeHTML(safeWebsite)+'" target="_blank" rel="noopener noreferrer">Visitar website</a></p>':'';
-      return '<div class="item"><strong>'+escapeHTML(item.name)+'</strong><p class="sub">'+escapeHTML([item.city,item.country].filter(Boolean).join(', '))+'</p><p>'+escapeHTML(item.category||item.platform||'')+'</p><p>'+escapeHTML(item.description||'')+'</p><p>'+escapeHTML(item.contact||'')+'</p>'+(item.is_verified?'<span class="pill">Fornecedor verificado</span>':'')+website+'</div>';
+      const list=(products||[]).filter(p=>p.supplier_id===item.id);
+      const productHtml=list.map(p=>'<div class="item"><b>'+escapeHTML(p.name)+'</b><p class="sub">'+escapeHTML(p.category||'')+' · '+escapeHTML(p.price_text||'Preço sob consulta')+' '+escapeHTML(p.currency||'')+'</p><p>'+escapeHTML(p.description||'')+'</p>'+(safeHttpUrl(p.image_url)?'<p><a href="'+escapeHTML(safeHttpUrl(p.image_url))+'" target="_blank" rel="noopener noreferrer">Ver fotografia</a></p>':'')+(safeHttpUrl(p.product_url)?'<p><a href="'+escapeHTML(safeHttpUrl(p.product_url))+'" target="_blank" rel="noopener noreferrer">Abrir produto</a></p>':'')+'</div>').join('');
+      return '<div class="item"><strong>'+escapeHTML(item.name)+'</strong><p class="sub">'+escapeHTML([item.city,item.country].filter(Boolean).join(', '))+'</p><p>'+escapeHTML(item.category||item.platform||'')+'</p><p>'+escapeHTML(item.description||'')+'</p><p>'+escapeHTML(item.contact||'')+'</p><span class="pill">Fornecedor verificado</span>'+website+(productHtml?'<div><b>Produtos aprovados</b>'+productHtml+'</div>':'')+'</div>';
     }).join('');
   }catch(error){console.error('Fornecedores:',error);box.textContent='Não foi possível carregar os fornecedores. '+(error.message||'Verifica as permissões da tabela.');}
 }
+async function loadSupplierRegistration(){
+  const status=document.getElementById('supplierRegistrationStatus');
+  if(!currentUser||!status)return;
+  const {data,error}=await sb.from('suppliers').select('id,name,approval_status,rejection_reason').eq('owner_id',currentUser.id).maybeSingle();
+  if(error){status.textContent='Não foi possível consultar o teu registo: '+error.message;return;}
+  if(!data){status.textContent='Ainda não tens um perfil de fornecedor. Preenche o formulário para solicitar validação.';return;}
+  document.getElementById('supplierRegistrationForm').classList.add('hidden');
+  status.textContent='Perfil "'+data.name+'": '+({pending:'Pendente de validação pela administração.',approved:'Aprovado. Já podes adicionar produtos.',rejected:'Rejeitado. Contacta o suporte para corrigir os dados.'}[data.approval_status]||data.approval_status)+(data.rejection_reason?' Motivo: '+data.rejection_reason:'');
+  if(data.approval_status==='approved'){
+    document.getElementById('supplierProductCard').classList.remove('hidden');
+    await loadOwnSupplierProducts(data.id);
+    document.getElementById('supplierProductForm').dataset.supplierId=data.id;
+  }
+}
+async function loadOwnSupplierProducts(supplierId){
+  const box=document.getElementById('supplierOwnProducts');if(!box)return;
+  const {data,error}=await sb.from('supplier_products').select('name,approval_status,rejection_reason,price_text,currency').eq('supplier_id',supplierId).order('submitted_at',{ascending:false});
+  if(error){box.textContent='Não foi possível carregar os teus produtos: '+error.message;return;}
+  box.innerHTML='<h4>Os teus produtos submetidos</h4>'+((data||[]).map(p=>'<div class="item"><b>'+escapeHTML(p.name)+'</b><p class="sub">'+escapeHTML(p.price_text||'Preço não indicado')+' '+escapeHTML(p.currency||'')+' · '+escapeHTML(p.approval_status)+(p.rejection_reason?' · '+escapeHTML(p.rejection_reason):'')+'</p></div>').join('')||'<p class="sub">Ainda não submeteste produtos.</p>');
+}
+document.getElementById('supplierRegistrationForm')?.addEventListener('submit',async e=>{
+  e.preventDefault();const btn=document.getElementById('supplierRegisterBtn');btn.disabled=true;
+  try{
+    const payload={owner_id:currentUser.id,name:document.getElementById('supplierBusinessName').value.trim(),country:document.getElementById('supplierCountry').value.trim(),city:document.getElementById('supplierCity').value.trim()||null,category:document.getElementById('supplierCategory').value.trim()||null,website:document.getElementById('supplierWebsite').value.trim()||null,contact:document.getElementById('supplierContact').value.trim(),description:document.getElementById('supplierDescription').value.trim()||null,is_verified:false,is_active:false,approval_status:'pending'};
+    const {error}=await sb.from('suppliers').insert(payload);if(error)throw error;
+    showMessage('supplierRegistrationMessage','Perfil enviado para validação. Aguarda a análise da equipa.',true);await loadSupplierRegistration();
+  }catch(error){showMessage('supplierRegistrationMessage','Não foi possível enviar o perfil: '+error.message);}
+  finally{btn.disabled=false;}
+});
+document.getElementById('supplierProductForm')?.addEventListener('submit',async e=>{
+  e.preventDefault();const form=e.currentTarget,btn=document.getElementById('supplierProductSubmit');btn.disabled=true;
+  try{
+    const payload={supplier_id:form.dataset.supplierId,owner_id:currentUser.id,name:document.getElementById('supplierProductName').value.trim(),category:document.getElementById('supplierProductCategory').value.trim()||null,description:document.getElementById('supplierProductDescription').value.trim()||null,image_url:document.getElementById('supplierProductImage').value.trim()||null,product_url:document.getElementById('supplierProductUrl').value.trim()||null,price_text:document.getElementById('supplierProductPrice').value.trim()||null,currency:(document.getElementById('supplierProductCurrency').value.trim()||'USD').toUpperCase(),approval_status:'pending'};
+    const {error}=await sb.from('supplier_products').insert(payload);if(error)throw error;
+    form.reset();document.getElementById('supplierProductCurrency').value='USD';showMessage('supplierProductMessage','Produto enviado para validação. Ainda não ficará visível no catálogo.',true);await loadOwnSupplierProducts(form.dataset.supplierId);
+  }catch(error){showMessage('supplierProductMessage','Não foi possível enviar o produto: '+error.message);}
+  finally{btn.disabled=false;}
+});
 async function loadHistory(){
   const box=document.getElementById('historyList');box.textContent='A carregar histórico...';
   try{
