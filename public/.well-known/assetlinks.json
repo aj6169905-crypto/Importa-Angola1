@@ -10,5 +10,17 @@
         "1D:70:5A:1E:9F:B1:0A:7F:EF:2D:8E:83:97:79:DF:ED:62:9C:D7:25:22:52:AB:A1:26:0D:E6:22:33:E7:91:68"
       ]
     }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "ao.importaangola.app",
+      "sha256_cert_fingerprints": [
+        "1D:70:5A:1E:9F:B1:0A:7F:EF:2D:8E:83:97:79:DF:ED:62:9C:D7:25:22:52:AB:A1:26:0D:E6:22:33:E7:91:68"
+      ]
+    }
   }
 ]
