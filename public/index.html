@@ -137,7 +137,7 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
       </form>
       <p id="supplierRegistrationMessage" class="sub" aria-live="polite"></p>
     </div>
-    <div id="supplierProductCard" class="card hidden"><div class="title">Adicionar produtos</div><p class="sub">Depois de o perfil ser aprovado, podes enviar produtos para análise. Cada produto também precisa de aprovação.</p>
+    <div id="supplierProductCard" class="card hidden"><div class="title">Adicionar produtos</div><p class="sub">Podes adicionar produtos enquanto o perfil está em análise. Os produtos só serão publicados depois da aprovação do fornecedor e de cada produto.</p>
       <form id="supplierProductForm">
         <label for="supplierProductName">Nome do produto</label><input id="supplierProductName" required maxlength="180">
         <label for="supplierProductCategory">Categoria</label><input id="supplierProductCategory" maxlength="120">
@@ -410,11 +410,9 @@ async function loadSupplierRegistration(){
   if(!data){status.textContent='Ainda não tens um perfil de fornecedor. Preenche o formulário para solicitar validação.';return;}
   document.getElementById('supplierRegistrationForm').classList.add('hidden');
   status.textContent='Perfil "'+data.name+'": '+({pending:'Pendente de validação pela administração.',approved:'Aprovado. Já podes adicionar produtos.',rejected:'Rejeitado. Contacta o suporte para corrigir os dados.'}[data.approval_status]||data.approval_status)+(data.rejection_reason?' Motivo: '+data.rejection_reason:'');
-  if(data.approval_status==='approved'){
-    document.getElementById('supplierProductCard').classList.remove('hidden');
-    await loadOwnSupplierProducts(data.id);
-    document.getElementById('supplierProductForm').dataset.supplierId=data.id;
-  }
+  document.getElementById('supplierProductCard').classList.remove('hidden');
+  await loadOwnSupplierProducts(data.id);
+  document.getElementById('supplierProductForm').dataset.supplierId=data.id;
 }
 async function loadOwnSupplierProducts(supplierId){
   const box=document.getElementById('supplierOwnProducts');if(!box)return;
