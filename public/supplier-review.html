@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-AO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101d35"><title>Validação de Fornecedores · IMPORTA ANGOLA</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+<style>
+:root{--navy:#101d35;--gold:#d8ad4b;--bg:#f3f5f8;--line:#e3e8ef;--muted:#697386}*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:#172033}header{background:var(--navy);color:white;padding:20px}main{max-width:950px;margin:auto;padding:16px}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}.title{font-size:20px;font-weight:bold;margin:5px 0 12px}.sub{font-size:13px;color:var(--muted);line-height:1.5}input,textarea{display:block;width:100%;padding:11px;border:1px solid #ccd3df;border-radius:9px;margin:7px 0 12px;font:inherit}button{padding:11px 15px;border:0;border-radius:9px;background:var(--navy);color:white;font-weight:bold;margin:4px;cursor:pointer}.gold{background:var(--gold);color:#172033}.danger{background:#a52b2b}.item{padding:13px 0;border-bottom:1px solid var(--line)}.actions{display:flex;flex-wrap:wrap;gap:6px}.hidden{display:none!important}.notice{padding:12px;background:#fff5d9;border-radius:9px;font-size:13px;margin:10px 0}.success{background:#e9f7ef;color:#155d3c}
+</style></head><body><header><b>IMPORTA ANGOLA · Administração</b><div class="sub" style="color:#d9e0eb">Validação de fornecedores e produtos</div></header><main>
+<section id="login" class="card"><div class="title">Acesso administrativo</div><p class="sub">Inicia sessão com a conta administrativa da plataforma.</p><label>Email</label><input id="email" type="email" autocomplete="username"><label>Palavra-passe</label><input id="password" type="password" autocomplete="current-password"><button id="loginBtn">Entrar</button><div id="loginMsg" class="notice hidden"></div></section>
+<section id="panel" class="hidden"><div class="card"><div class="title">Pedidos de fornecedores</div><div id="supplierQueue">A carregar...</div></div><div class="card"><div class="title">Produtos submetidos</div><div id="productQueue">A carregar...</div></div></section>
+</main><script>
+'use strict';
+const SUPABASE_URL='https://cebzzqhdhwftoremfyys.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_PV9_3L9seUsNaGFYlQ_pBg_TpBuAajv';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function msg(id,t,ok=false){$(id).textContent=t;$(id).className='notice'+(ok?' success':'');$(id).classList.remove('hidden')}
+async function start(){
+ const {data,error}=await db.rpc('admin_access_check');
+ if(error||data!==true){$('login').classList.remove('hidden');$('panel').classList.add('hidden');msg('loginMsg','Esta conta não tem permissões administrativas.');return}
+ $('login').classList.add('hidden');$('panel').classList.remove('hidden');await Promise.all([loadSuppliers(),loadProducts()]);
+}
+$('loginBtn').onclick=async()=>{
+ $('loginBtn').disabled=true;
+ const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+ $('loginBtn').disabled=false;
+ if(error){msg('loginMsg',error.message);return}
+ await start();
+};
+async function loadSuppliers(){
+ const box=$('supplierQueue');box.textContent='A carregar pedidos...';
+ const {data,error}=await db.from('suppliers').select('id,name,country,city,category,website,contact,description,approval_status,rejection_reason,submitted_at,owner_id').eq('approval_status','pending').order('submitted_at',{ascending:true});
+ if(error){box.textContent='Erro: '+error.message;return}
+ if(!data?.length){box.textContent='Não existem fornecedores pendentes.';return}
+ box.innerHTML=data.map(s=>'<article class="item"><b>'+esc(s.name)+'</b><p class="sub">'+esc([s.city,s.country].filter(Boolean).join(', '))+' · '+esc(s.category||'')+'</p><p>'+esc(s.description||'')+'</p><p>Contacto: '+esc(s.contact)+' · Website: '+esc(s.website||'—')+'</p><p class="sub">Conta: '+esc(s.owner_id)+' · '+esc(s.submitted_at)+'</p><div class="actions"><button class="gold" data-approve="'+esc(s.id)+'">Aprovar fornecedor</button><button class="danger" data-reject="'+esc(s.id)+'">Rejeitar</button></div></article>').join('');
+ box.querySelectorAll('[data-approve]').forEach(b=>b.onclick=()=>reviewSupplier(b.dataset.approve,'approved'));
+ box.querySelectorAll('[data-reject]').forEach(b=>b.onclick=()=>reviewSupplier(b.dataset.reject,'rejected'));
+}
+async function reviewSupplier(id,status){
+ const reason=status==='rejected'?prompt('Motivo da rejeição (opcional):'):null;if(status==='rejected'&&reason===null)return;
+ const {data:{user}}=await db.auth.getUser();
+ const payload={approval_status:status,is_verified:status==='approved',is_active:status==='approved',reviewed_at:new Date().toISOString(),reviewed_by:user.id,rejection_reason:reason||null};
+ const {error}=await db.from('suppliers').update(payload).eq('id',id);
+ if(error){alert('Não foi possível actualizar: '+error.message);return}
+ await loadSuppliers();
+}
+async function loadProducts(){
+ const box=$('productQueue');box.textContent='A carregar produtos...';
+ const {data,error}=await db.from('supplier_products').select('id,supplier_id,owner_id,name,category,description,image_url,product_url,price_text,currency,approval_status,submitted_at,suppliers(name,approval_status)').eq('approval_status','pending').order('submitted_at',{ascending:true});
+ if(error){box.textContent='Erro: '+error.message;return}
+ if(!data?.length){box.textContent='Não existem produtos pendentes.';return}
+ box.innerHTML=data.map(p=>'<article class="item"><b>'+esc(p.name)+'</b><p class="sub">Fornecedor: '+esc(p.suppliers?.name||'—')+' · '+esc(p.category||'')+'</p><p>'+esc(p.description||'')+'</p><p>Preço: '+esc(p.price_text||'—')+' '+esc(p.currency||'')+'</p><p class="sub">Imagem: '+esc(p.image_url||'—')+' · Link: '+esc(p.product_url||'—')+'</p><div class="actions"><button class="gold" data-papprove="'+esc(p.id)+'" '+(p.suppliers?.approval_status!=='approved'?'disabled':'')+'>Aprovar produto</button><button class="danger" data-preject="'+esc(p.id)+'">Rejeitar</button></div>'+(p.suppliers?.approval_status!=='approved'?'<p class="sub">Aprova primeiro o perfil do fornecedor.</p>':'')+'</article>').join('');
+ box.querySelectorAll('[data-papprove]').forEach(b=>b.onclick=()=>reviewProduct(b.dataset.papprove,'approved'));
+ box.querySelectorAll('[data-preject]').forEach(b=>b.onclick=()=>reviewProduct(b.dataset.preject,'rejected'));
+}
+async function reviewProduct(id,status){
+ const reason=status==='rejected'?prompt('Motivo da rejeição (opcional):'):null;if(status==='rejected'&&reason===null)return;
+ const {data:{user}}=await db.auth.getUser();
+ const {error}=await db.from('supplier_products').update({approval_status:status,is_active:status==='approved',reviewed_at:new Date().toISOString(),reviewed_by:user.id,rejection_reason:reason||null}).eq('id',id);
+ if(error){alert('Não foi possível actualizar: '+error.message);return}
+ await loadProducts();
+}
+db.auth.onAuthStateChange(()=>{setTimeout(start,0)});
+db.auth.getSession().then(({data})=>{if(data.session)start()});
+</script></body></html>
