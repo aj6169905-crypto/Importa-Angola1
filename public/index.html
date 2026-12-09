@@ -405,11 +405,24 @@ async function loadSuppliers(){
 async function loadSupplierRegistration(){
   const status=document.getElementById('supplierRegistrationStatus');
   if(!currentUser||!status)return;
-  const {data,error}=await sb.from('suppliers').select('id,name,approval_status,rejection_reason').eq('owner_id',currentUser.id).maybeSingle();
+  const {data,error}=await sb.from('suppliers').select('id,name,country,city,category,website,contact,description,approval_status,rejection_reason').eq('owner_id',currentUser.id).maybeSingle();
   if(error){status.textContent='Não foi possível consultar o teu registo: '+error.message;return;}
   if(!data){status.textContent='Ainda não tens um perfil de fornecedor. Preenche o formulário para solicitar validação.';return;}
-  document.getElementById('supplierRegistrationForm').classList.add('hidden');
-  status.textContent='Perfil "'+data.name+'": '+({pending:'Pendente de validação pela administração.',approved:'Aprovado. Já podes adicionar produtos.',rejected:'Rejeitado. Contacta o suporte para corrigir os dados.'}[data.approval_status]||data.approval_status)+(data.rejection_reason?' Motivo: '+data.rejection_reason:'');
+  const form=document.getElementById('supplierRegistrationForm');
+  const editable=data.approval_status==='pending'||data.approval_status==='rejected';
+  form.dataset.supplierId=data.id;
+  form.classList.toggle('hidden',!editable);
+  if(editable){
+    document.getElementById('supplierBusinessName').value=data.name||'';
+    document.getElementById('supplierCountry').value=data.country||'';
+    document.getElementById('supplierCity').value=data.city||'';
+    document.getElementById('supplierCategory').value=data.category||'';
+    document.getElementById('supplierWebsite').value=data.website||'';
+    document.getElementById('supplierContact').value=data.contact||'';
+    document.getElementById('supplierDescription').value=data.description||'';
+    document.getElementById('supplierRegisterBtn').textContent=data.approval_status==='rejected'?'Corrigir e reenviar para validação':'Actualizar cadastro pendente';
+  }
+  status.textContent='Perfil "'+data.name+'": '+({pending:'Pendente de validação. Podes actualizar os dados enquanto aguarda análise.',approved:'Aprovado. Já podes adicionar produtos.',rejected:'Rejeitado. Corrige os dados e reenvia para validação.'}[data.approval_status]||data.approval_status)+(data.rejection_reason?' Motivo: '+data.rejection_reason:'');
   document.getElementById('supplierProductCard').classList.remove('hidden');
   await loadOwnSupplierProducts(data.id);
   document.getElementById('supplierProductForm').dataset.supplierId=data.id;
@@ -424,8 +437,17 @@ document.getElementById('supplierRegistrationForm')?.addEventListener('submit',a
   e.preventDefault();const btn=document.getElementById('supplierRegisterBtn');btn.disabled=true;
   try{
     const payload={owner_id:currentUser.id,name:document.getElementById('supplierBusinessName').value.trim(),country:document.getElementById('supplierCountry').value.trim(),city:document.getElementById('supplierCity').value.trim()||null,category:document.getElementById('supplierCategory').value.trim()||null,website:document.getElementById('supplierWebsite').value.trim()||null,contact:document.getElementById('supplierContact').value.trim(),description:document.getElementById('supplierDescription').value.trim()||null,is_verified:false,is_active:false,approval_status:'pending'};
-    const {error}=await sb.from('suppliers').insert(payload);if(error)throw error;
-    showMessage('supplierRegistrationMessage','Perfil enviado para validação. Aguarda a análise da equipa.',true);await loadSupplierRegistration();
+    const form=document.getElementById('supplierRegistrationForm');
+    const supplierId=form.dataset.supplierId;
+    let result;
+    if(supplierId){
+      result=await sb.from('suppliers').update({...payload,approval_status:'pending',is_verified:false,is_active:false}).eq('id',supplierId);
+    }else{
+      result=await sb.from('suppliers').insert(payload);
+    }
+    if(result.error)throw result.error;
+    showMessage('supplierRegistrationMessage',supplierId?'Cadastro actualizado e reenviado para validação.':'Perfil enviado para validação. Aguarda a análise da equipa.',true);
+    await loadSupplierRegistration();
   }catch(error){showMessage('supplierRegistrationMessage','Não foi possível enviar o perfil: '+error.message);}
   finally{btn.disabled=false;}
 });
