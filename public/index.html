@@ -64,6 +64,10 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
   <p class="sub">Se a confirmação por email estiver activa, confirma o teu endereço antes de entrar.</p>
 </section>
 <section id="appView" class="hidden">
+  <div id="premiumPersistentBanner" class="notice" style="position:sticky;top:0;z-index:6;background:#fff5d9;color:#604a15;border:1px solid #ead59b;box-shadow:0 3px 12px rgba(16,29,53,.08)">
+    <b>⭐ IMPORTA ANGOLA PREMIUM</b><span> — Desbloqueia vantagens e acompanha melhor os teus negócios.</span>
+    <button class="primary" style="margin:8px 0 0;width:100%" onclick="showPage('premiumPage')">Conhecer planos Premium</button>
+  </div>
   <div class="card"><div class="row account-row"><div class="account-meta"><div class="sub">Bem-vindo(a) ao teu espaço de negócios</div><strong id="userEmail"></strong></div><button class="soft account-logout" onclick="signOut()">Sair</button></div><p><span class="pill">IMPORTA ANGOLA</span></p></div>
   <section id="homePage">
     <div class="title">O que pretendes fazer hoje?</div>
@@ -77,25 +81,75 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
       <button class="tile" onclick="showPage('profilePage')"><span class="icon">👤</span><b>Meu perfil</b><small>Dados da tua conta</small></button>
     </div>
     <div class="notice">Pesquisa sempre a reputação dos fornecedores antes de efectuares pagamentos.</div>
+    <div class="notice" style="background:#fdf5df;color:#604a15"><b>⭐ Desbloqueia mais oportunidades com o Premium</b><p>Mais vantagens para acompanhares os teus negócios e importações.</p><button class="primary" onclick="showPage('premiumPage')">Conhecer o Premium</button></div>
+    <div class="card"><div class="title">🤝 Acompanhamento para os teus negócios</div><p class="sub">Precisas de orientação para importar, desenvolver o teu negócio ou participar numa formação? Fala directamente com a equipa Zungueiro D’Benguela.</p><a href="https://wa.me/244975689718" target="_blank" rel="noopener noreferrer"><button class="dark" style="width:100%">Falar no WhatsApp</button></a><p class="sub">Suporte: <a href="mailto:zungueirobenguela@gmail.com">zungueirobenguela@gmail.com</a><br>Telefone: <a href="tel:+244956175802">+244 956 175 802</a></p></div>
   </section>
   <section id="aiPage" class="hidden">
     <button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title ai-title"><img class="ai-mark" src="./importa-ai.svg" alt=""><span>IMPORTA AI</span></div>
     <p class="sub">Assistente para importação, fornecedores, logística e negócios em Angola.</p>
-    <div id="quotaMsg" class="notice">Tens até 10 consultas gratuitas por dia.</div>
+    <div id="quotaMsg" class="notice">Tens até 3 consultas gratuitas por dia.</div>
     <div id="quotaCounter" class="notice" aria-live="polite">A carregar o teu saldo de consultas...</div>
     <label for="aiQuestion">Escreve a tua pergunta</label><textarea id="aiQuestion" rows="4" placeholder="Ex.: Como importar produtos da China para Angola?"></textarea>
     <button id="aiBtn" class="dark" onclick="askAI()">Enviar pergunta</button>
     <div id="aiAnswer" class="card hidden"><div class="title">Resposta do IMPORTA AI</div><div id="aiAnswerText" class="answer"></div></div>
   </section>
   <section id="calcPage" class="hidden">
-    <button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">🧮 Calculadora de importação</div>
-    <label for="goods">Preço dos produtos (Kz)</label><input id="goods" type="number" min="0" step="0.01" placeholder="0">
-    <label for="freight">Frete internacional (Kz)</label><input id="freight" type="number" min="0" step="0.01" placeholder="0">
-    <label for="other">Outros custos (Kz)</label><input id="other" type="number" min="0" step="0.01" placeholder="0">
-    <label for="margin">Margem de lucro (%)</label><input id="margin" type="number" min="0" step="0.01" value="30">
-    <button class="dark" onclick="calculate()">Calcular</button><div id="calcResult" class="card hidden"></div>
+    <button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">🧮 Calculadoras práticas</div>
+    <div class="row" style="flex-wrap:wrap;margin:12px 0"><button class="dark" id="calcTabImport" onclick="showCalculator('import')">Importação</button><button class="soft" id="calcTabCurrency" onclick="showCalculator('currency')">Moedas</button><button class="soft" id="calcTabProfit" onclick="showCalculator('profit')">Lucro</button><button class="soft" id="calcTabIdeal" onclick="showCalculator('ideal')">Preço ideal</button></div>
+    <div id="calcImportPanel" class="card"><div class="title">Custo estimado da importação</div><p class="sub">Introduz os valores na mesma moeda ou converte-os antes.</p>
+      <label for="goods">Valor dos produtos (Kz)</label><input id="goods" type="number" min="0" step="0.01" placeholder="Ex.: 150000">
+      <label for="freight">Frete e transporte (Kz)</label><input id="freight" type="number" min="0" step="0.01" placeholder="Ex.: 35000">
+      <label for="other">Outros custos (Kz)</label><input id="other" type="number" min="0" step="0.01" placeholder="0">
+      <label for="margin">Margem de lucro (%)</label><input id="margin" type="number" min="0" step="0.01" value="30">
+      <button class="dark" onclick="calculate()">Calcular importação</button><div id="calcResult" class="card hidden"></div>
+    </div>
+    <div id="calcCurrencyPanel" class="card hidden"><div class="title">Conversor de moedas</div><p class="sub">Insere a taxa de câmbio que pretendes utilizar. A taxa não é actualizada automaticamente.</p>
+      <label for="currencyAmount">Montante</label><input id="currencyAmount" type="number" min="0" step="0.01" placeholder="100">
+      <label for="currencyRate">Taxa (1 unidade estrangeira em Kz)</label><input id="currencyRate" type="number" min="0.0001" step="0.0001" placeholder="Ex.: 950">
+      <label for="currencyCode">Moeda</label><input id="currencyCode" maxlength="8" value="USD" placeholder="USD, EUR, CNY">
+      <button class="dark" onclick="calculateCurrency()">Converter para Kz</button><div id="currencyResult" class="notice hidden"></div>
+    </div>
+    <div id="calcProfitPanel" class="card hidden"><div class="title">Calculadora de lucro</div>
+      <label for="profitCost">Custo total (Kz)</label><input id="profitCost" type="number" min="0" step="0.01" placeholder="100000">
+      <label for="profitSale">Preço de venda (Kz)</label><input id="profitSale" type="number" min="0" step="0.01" placeholder="150000">
+      <button class="dark" onclick="calculateProfit()">Calcular lucro</button><div id="profitResult" class="notice hidden"></div>
+    </div>
+    <div id="calcIdealPanel" class="card hidden"><div class="title">Calculadora de preço ideal</div>
+      <label for="idealCost">Custo total por unidade (Kz)</label><input id="idealCost" type="number" min="0" step="0.01" placeholder="10000">
+      <label for="idealMargin">Margem pretendida (%)</label><input id="idealMargin" type="number" min="0" max="99.99" step="0.01" value="30">
+      <button class="dark" onclick="calculateIdealPrice()">Calcular preço ideal</button><div id="idealResult" class="notice hidden"></div>
+    </div>
   </section>
-  <section id="supPage" class="hidden"><button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">🌍 Fornecedores</div><div id="supplierList" class="card">A carregar fornecedores...</div></section>
+  <section id="supPage" class="hidden">
+    <button class="soft" onclick="showPage('homePage')">← Voltar</button>
+    <div class="title">🌍 Fornecedores</div>
+    <div class="card"><div class="title">Queres apresentar a tua empresa?</div><p class="sub">Cria o teu perfil de fornecedor e submete-o para validação. Só os perfis aprovados pela administração ficam visíveis no catálogo.</p>
+      <div id="supplierRegistrationStatus" class="notice">A verificar o teu registo...</div>
+      <form id="supplierRegistrationForm">
+        <label for="supplierBusinessName">Nome da empresa / fornecedor</label><input id="supplierBusinessName" required maxlength="180">
+        <label for="supplierCountry">País</label><input id="supplierCountry" required maxlength="100" placeholder="Ex.: China">
+        <label for="supplierCity">Cidade</label><input id="supplierCity" maxlength="100">
+        <label for="supplierCategory">Categoria de produtos</label><input id="supplierCategory" maxlength="120" placeholder="Ex.: Cosméticos, electrónica, vestuário">
+        <label for="supplierWebsite">Website (opcional)</label><input id="supplierWebsite" type="url" maxlength="500" placeholder="https://">
+        <label for="supplierContact">Contacto comercial</label><input id="supplierContact" required maxlength="180" placeholder="WhatsApp, email ou telefone">
+        <label for="supplierDescription">Apresentação da empresa</label><textarea id="supplierDescription" rows="3" maxlength="1500"></textarea>
+        <button class="dark" type="submit" id="supplierRegisterBtn">Enviar perfil para validação</button>
+      </form>
+      <p id="supplierRegistrationMessage" class="sub" aria-live="polite"></p>
+    </div>
+    <div id="supplierProductCard" class="card hidden"><div class="title">Adicionar produtos</div><p class="sub">Podes adicionar produtos enquanto o perfil está em análise. Os produtos só serão publicados depois da aprovação do fornecedor e de cada produto.</p>
+      <form id="supplierProductForm">
+        <label for="supplierProductName">Nome do produto</label><input id="supplierProductName" required maxlength="180">
+        <label for="supplierProductCategory">Categoria</label><input id="supplierProductCategory" maxlength="120">
+        <label for="supplierProductDescription">Descrição</label><textarea id="supplierProductDescription" rows="3" maxlength="1500"></textarea>
+        <label for="supplierProductImage">URL da fotografia (opcional)</label><input id="supplierProductImage" type="url" maxlength="1000" placeholder="https://">
+        <label for="supplierProductUrl">Link do produto (opcional)</label><input id="supplierProductUrl" type="url" maxlength="1000" placeholder="https://">
+        <div class="row"><div><label for="supplierProductPrice">Preço indicativo</label><input id="supplierProductPrice" maxlength="80" placeholder="Ex.: 5,50"></div><div><label for="supplierProductCurrency">Moeda</label><input id="supplierProductCurrency" maxlength="8" value="USD"></div></div>
+        <button class="dark" type="submit" id="supplierProductSubmit">Enviar produto para validação</button>
+      </form><p id="supplierProductMessage" class="sub" aria-live="polite"></p><div id="supplierOwnProducts"></div>
+    </div>
+    <div class="card"><div class="title">Catálogo de fornecedores validados</div><div id="supplierList">A carregar fornecedores...</div></div>
+  </section>
   <section id="premiumPage" class="hidden">
     <button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">⭐ IMPORTA ANGOLA PREMIUM</div>
     <div id="premiumStatus" class="card">A verificar a tua assinatura...</div>
@@ -146,14 +200,14 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
   <section id="historyPage" class="hidden"><button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">📚 Histórico de cálculos</div><div id="historyList" class="card">A carregar histórico...</div></section>
   <section id="profilePage" class="hidden">
     <button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">👤 Meu perfil</div>
-    <div class="card"><p id="profileEmail" class="sub"></p><label for="fullName">Nome completo</label><input id="fullName" maxlength="120" autocomplete="name" placeholder="O teu nome completo"><label for="phone">Telefone</label><input id="phone" type="tel" maxlength="32" autocomplete="tel" inputmode="tel" placeholder="9XXXXXXXX"><button id="saveProfileBtn" class="dark" onclick="saveProfile()">Guardar perfil</button><p id="profileMsg" class="sub" aria-live="polite"></p><hr><p class="sub"><a href="./delete-account.html">Solicitar eliminação da conta e dos dados</a></p><p class="sub">Suporte: aj6169905@gmail.com</p></div>
+    <div class="card"><p id="profileEmail" class="sub"></p><label for="fullName">Nome completo</label><input id="fullName" maxlength="120" autocomplete="name" placeholder="O teu nome completo"><label for="phone">Telefone</label><input id="phone" type="tel" maxlength="32" autocomplete="tel" inputmode="tel" placeholder="9XXXXXXXX"><button id="saveProfileBtn" class="dark" onclick="saveProfile()">Guardar perfil</button><p id="profileMsg" class="sub" aria-live="polite"></p><hr><p class="sub"><a href="./delete-account.html">Solicitar eliminação da conta e dos dados</a></p><p class="sub">Suporte: <a href="mailto:zungueirobenguela@gmail.com">zungueirobenguela@gmail.com</a><br>Telefone: <a href="tel:+244956175802">+244 956 175 802</a></p></div>
   </section>
 </section>
 </main>
 <nav id="bottomNav" class="nav hidden">
 <button data-page="homePage" onclick="showPage('homePage')">⌂<br>Início</button><button data-page="aiPage" onclick="showPage('aiPage')">🤖<br>AI</button><button data-page="calcPage" onclick="showPage('calcPage')">🧮<br>Calcular</button><button data-page="supPage" onclick="showPage('supPage')">🌍<br>Fornecedores</button>
 </nav>
-<footer>IMPORTA ANGOLA • Zungueiro D'Benguela</footer>
+<footer>IMPORTA ANGOLA • Zungueiro D'Benguela<br><a href='mailto:zungueirobenguela@gmail.com'>zungueirobenguela@gmail.com</a> · <a href='tel:+244956175802'>956 175 802</a></footer>
 <script>
 'use strict';
 const SUPABASE_URL='https://cebzzqhdhwftoremfyys.supabase.co';
@@ -214,7 +268,8 @@ function showPage(page){
   if(!pages.includes(page))return;
   pages.forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==page));
   document.querySelectorAll('.nav button').forEach(btn=>btn.classList.toggle('active',btn.dataset.page===page));
-  if(page==='supPage')loadSuppliers();
+  if(page==='supPage'){loadSuppliers();loadSupplierRegistration();}
+  if(page==='aiPage')refreshAiQuota();
   if(page==='historyPage')loadHistory();
   if(page==='premiumPage')loadPremium();
   if(page==='academyPage')loadAcademy();
@@ -265,8 +320,8 @@ async function refreshAiQuota(){
     const {data,error}=await sb.rpc('get_ai_quota_status');
     if(error)throw error;
     if(data?.is_premium){box.textContent='Plano Premium activo — consultas sem limite diário gratuito.';return;}
-    const used=Math.max(0,Number(data?.used)||0),rawRemaining=Number(data?.remaining),remaining=Number.isFinite(rawRemaining)?Math.max(0,rawRemaining):Math.max(0,10-used);
-    box.textContent='Consumiste '+used+' '+(used===1?'consulta':'consultas')+'. Restam '+remaining+' das tuas 10 consultas gratuitas de hoje.';
+    const used=Math.max(0,Number(data?.used)||0),rawRemaining=Number(data?.remaining),remaining=Number.isFinite(rawRemaining)?Math.max(0,rawRemaining):Math.max(0,3-used);
+    box.textContent='Consumiste '+used+' '+(used===1?'consulta':'consultas')+'. Restam '+remaining+' das tuas 3 consultas gratuitas de hoje.';
   }catch(error){console.error('Quota IMPORTA AI:',error);box.textContent='Não foi possível actualizar o contador de consultas.';}
 }
 async function askAI(){
@@ -282,7 +337,7 @@ async function askAI(){
       let detail=error.message||'Erro ao contactar a função.';
       const status=error.context?.status;
       try{if(error.context&&typeof error.context.clone==='function'){const body=await error.context.clone().json();detail=body.error||body.message||detail;}}catch(_){}
-      if(status===429){await refreshAiQuota();showMessage('quotaMsg','Atingiste o limite de 10 consultas gratuitas de hoje ou o limite temporário de pedidos. Consulta as opções Premium ou aguarda um minuto.');return;}
+      if(status===429){await refreshAiQuota();showMessage('quotaMsg','Atingiste o limite de 3 consultas gratuitas de hoje. Consulta as opções Premium para continuares a utilizar o IMPORTA AI.');return;}
       if(status===401){showMessage('quotaMsg','A tua sessão expirou. Sai da conta e entra novamente.');return;}
       await refreshAiQuota();showMessage('quotaMsg','Não foi possível obter resposta: '+detail);return;
     }
@@ -292,6 +347,30 @@ async function askAI(){
   }catch(error){console.error('IMPORTA AI:',error);await refreshAiQuota();showMessage('quotaMsg','Falha de ligação ao IMPORTA AI. Verifica a internet e tenta novamente.');}
   finally{btn.disabled=false;btn.textContent='Enviar pergunta';}
 }
+function showCalculator(name){
+ const names=['import','currency','profit','ideal'];
+ names.forEach(n=>{document.getElementById('calc'+({import:'Import',currency:'Currency',profit:'Profit',ideal:'Ideal'}[n])+'Panel').classList.toggle('hidden',n!==name);});
+ names.forEach(n=>{const key={import:'Import',currency:'Currency',profit:'Profit',ideal:'Ideal'}[n];const btn=document.getElementById('calcTab'+key);btn.className=n===name?'dark':'soft';});
+}
+function calculateCurrency(){
+ const amount=Number(document.getElementById('currencyAmount').value),rate=Number(document.getElementById('currencyRate').value),code=document.getElementById('currencyCode').value.trim().toUpperCase();
+ const out=document.getElementById('currencyResult');
+ if(!Number.isFinite(amount)||amount<0||!Number.isFinite(rate)||rate<=0||!code){showMessage('currencyResult','Introduz um montante, uma taxa válida e o código da moeda.');return;}
+ showMessage('currencyResult',amount.toLocaleString('pt-AO')+' '+code+' = '+formatKz(amount*rate),true);
+}
+function calculateProfit(){
+ const cost=Number(document.getElementById('profitCost').value),sale=Number(document.getElementById('profitSale').value),out=document.getElementById('profitResult');
+ if(!Number.isFinite(cost)||!Number.isFinite(sale)||cost<0||sale<0||cost===0){showMessage('profitResult','Introduz custos e preço de venda válidos.');return;}
+ const profit=sale-cost,margin=profit/cost*100,markup=profit/sale*100;
+ showMessage('profitResult','Lucro: '+formatKz(profit)+' · Margem sobre o custo: '+margin.toFixed(2)+'% · Lucro sobre a venda: '+(sale?markup.toFixed(2):'0')+'%',true);
+}
+function calculateIdealPrice(){
+ const cost=Number(document.getElementById('idealCost').value),margin=Number(document.getElementById('idealMargin').value),out=document.getElementById('idealResult');
+ if(!Number.isFinite(cost)||!Number.isFinite(margin)||cost<0||margin<0||margin>=100){showMessage('idealResult','Introduz um custo válido e uma margem entre 0 e 99,99%.');return;}
+ const price=cost/(1-margin/100);
+ showMessage('idealResult','Preço de venda sugerido: '+formatKz(price)+' · Lucro por unidade: '+formatKz(price-cost),true);
+}
+
 async function calculate(){
   const goods=Number(document.getElementById('goods').value),freight=Number(document.getElementById('freight').value),other=Number(document.getElementById('other').value),margin=Number(document.getElementById('margin').value);
   if([goods,freight,other,margin].some(n=>!Number.isFinite(n)||n<0)){alert('Introduz valores válidos e não negativos.');return;}
@@ -308,16 +387,79 @@ async function calculate(){
 async function loadSuppliers(){
   const box=document.getElementById('supplierList');box.textContent='A carregar fornecedores...';
   try{
-    const {data,error}=await sb.from('suppliers').select('name,country,city,category,platform,website,contact,description,is_verified').eq('is_active',true).order('name',{ascending:true});
+    const {data,error}=await sb.from('suppliers').select('id,name,country,city,category,platform,website,contact,description,is_verified').eq('is_active',true).eq('is_verified',true).eq('approval_status','approved').order('name',{ascending:true});
     if(error)throw error;
-    if(!data||data.length===0){box.textContent='Ainda não existem fornecedores disponíveis.';return;}
+    if(!data||data.length===0){box.textContent='Ainda não existem fornecedores validados disponíveis.';return;}
+    const ids=data.map(x=>x.id);
+    const {data:products,error:pe}=await sb.from('supplier_products').select('id,supplier_id,name,category,description,image_url,product_url,price_text,currency').in('supplier_id',ids).eq('approval_status','approved').eq('is_active',true).order('name');
+    if(pe)throw pe;
     box.innerHTML=data.map(item=>{
       const safeWebsite=safeHttpUrl(item.website);
       const website=safeWebsite?'<p><a href="'+escapeHTML(safeWebsite)+'" target="_blank" rel="noopener noreferrer">Visitar website</a></p>':'';
-      return '<div class="item"><strong>'+escapeHTML(item.name)+'</strong><p class="sub">'+escapeHTML([item.city,item.country].filter(Boolean).join(', '))+'</p><p>'+escapeHTML(item.category||item.platform||'')+'</p><p>'+escapeHTML(item.description||'')+'</p><p>'+escapeHTML(item.contact||'')+'</p>'+(item.is_verified?'<span class="pill">Fornecedor verificado</span>':'')+website+'</div>';
+      const list=(products||[]).filter(p=>p.supplier_id===item.id);
+      const productHtml=list.map(p=>'<div class="item"><b>'+escapeHTML(p.name)+'</b><p class="sub">'+escapeHTML(p.category||'')+' · '+escapeHTML(p.price_text||'Preço sob consulta')+' '+escapeHTML(p.currency||'')+'</p><p>'+escapeHTML(p.description||'')+'</p>'+(safeHttpUrl(p.image_url)?'<p><a href="'+escapeHTML(safeHttpUrl(p.image_url))+'" target="_blank" rel="noopener noreferrer">Ver fotografia</a></p>':'')+(safeHttpUrl(p.product_url)?'<p><a href="'+escapeHTML(safeHttpUrl(p.product_url))+'" target="_blank" rel="noopener noreferrer">Abrir produto</a></p>':'')+'</div>').join('');
+      return '<div class="item"><strong>'+escapeHTML(item.name)+'</strong><p class="sub">'+escapeHTML([item.city,item.country].filter(Boolean).join(', '))+'</p><p>'+escapeHTML(item.category||item.platform||'')+'</p><p>'+escapeHTML(item.description||'')+'</p><p>'+escapeHTML(item.contact||'')+'</p><span class="pill">Fornecedor verificado</span>'+website+(productHtml?'<div><b>Produtos aprovados</b>'+productHtml+'</div>':'')+'</div>';
     }).join('');
   }catch(error){console.error('Fornecedores:',error);box.textContent='Não foi possível carregar os fornecedores. '+(error.message||'Verifica as permissões da tabela.');}
 }
+async function loadSupplierRegistration(){
+  const status=document.getElementById('supplierRegistrationStatus');
+  if(!currentUser||!status)return;
+  const {data,error}=await sb.from('suppliers').select('id,name,country,city,category,website,contact,description,approval_status,rejection_reason').eq('owner_id',currentUser.id).maybeSingle();
+  if(error){status.textContent='Não foi possível consultar o teu registo: '+error.message;return;}
+  if(!data){status.textContent='Ainda não tens um perfil de fornecedor. Preenche o formulário para solicitar validação.';return;}
+  const form=document.getElementById('supplierRegistrationForm');
+  const editable=data.approval_status==='pending'||data.approval_status==='rejected';
+  form.dataset.supplierId=data.id;
+  form.classList.toggle('hidden',!editable);
+  if(editable){
+    document.getElementById('supplierBusinessName').value=data.name||'';
+    document.getElementById('supplierCountry').value=data.country||'';
+    document.getElementById('supplierCity').value=data.city||'';
+    document.getElementById('supplierCategory').value=data.category||'';
+    document.getElementById('supplierWebsite').value=data.website||'';
+    document.getElementById('supplierContact').value=data.contact||'';
+    document.getElementById('supplierDescription').value=data.description||'';
+    document.getElementById('supplierRegisterBtn').textContent=data.approval_status==='rejected'?'Corrigir e reenviar para validação':'Actualizar cadastro pendente';
+  }
+  status.textContent='Perfil "'+data.name+'": '+({pending:'Pendente de validação. Podes actualizar os dados enquanto aguarda análise.',approved:'Aprovado. Já podes adicionar produtos.',rejected:'Rejeitado. Corrige os dados e reenvia para validação.'}[data.approval_status]||data.approval_status)+(data.rejection_reason?' Motivo: '+data.rejection_reason:'');
+  document.getElementById('supplierProductCard').classList.remove('hidden');
+  await loadOwnSupplierProducts(data.id);
+  document.getElementById('supplierProductForm').dataset.supplierId=data.id;
+}
+async function loadOwnSupplierProducts(supplierId){
+  const box=document.getElementById('supplierOwnProducts');if(!box)return;
+  const {data,error}=await sb.from('supplier_products').select('name,approval_status,rejection_reason,price_text,currency').eq('supplier_id',supplierId).order('submitted_at',{ascending:false});
+  if(error){box.textContent='Não foi possível carregar os teus produtos: '+error.message;return;}
+  box.innerHTML='<h4>Os teus produtos submetidos</h4>'+((data||[]).map(p=>'<div class="item"><b>'+escapeHTML(p.name)+'</b><p class="sub">'+escapeHTML(p.price_text||'Preço não indicado')+' '+escapeHTML(p.currency||'')+' · '+escapeHTML(p.approval_status)+(p.rejection_reason?' · '+escapeHTML(p.rejection_reason):'')+'</p></div>').join('')||'<p class="sub">Ainda não submeteste produtos.</p>');
+}
+document.getElementById('supplierRegistrationForm')?.addEventListener('submit',async e=>{
+  e.preventDefault();const btn=document.getElementById('supplierRegisterBtn');btn.disabled=true;
+  try{
+    const payload={owner_id:currentUser.id,name:document.getElementById('supplierBusinessName').value.trim(),country:document.getElementById('supplierCountry').value.trim(),city:document.getElementById('supplierCity').value.trim()||null,category:document.getElementById('supplierCategory').value.trim()||null,website:document.getElementById('supplierWebsite').value.trim()||null,contact:document.getElementById('supplierContact').value.trim(),description:document.getElementById('supplierDescription').value.trim()||null,is_verified:false,is_active:false,approval_status:'pending'};
+    const form=document.getElementById('supplierRegistrationForm');
+    const supplierId=form.dataset.supplierId;
+    let result;
+    if(supplierId){
+      result=await sb.from('suppliers').update({...payload,approval_status:'pending',is_verified:false,is_active:false}).eq('id',supplierId);
+    }else{
+      result=await sb.from('suppliers').insert(payload);
+    }
+    if(result.error)throw result.error;
+    showMessage('supplierRegistrationMessage',supplierId?'Cadastro actualizado e reenviado para validação.':'Perfil enviado para validação. Aguarda a análise da equipa.',true);
+    await loadSupplierRegistration();
+  }catch(error){showMessage('supplierRegistrationMessage','Não foi possível enviar o perfil: '+error.message);}
+  finally{btn.disabled=false;}
+});
+document.getElementById('supplierProductForm')?.addEventListener('submit',async e=>{
+  e.preventDefault();const form=e.currentTarget,btn=document.getElementById('supplierProductSubmit');btn.disabled=true;
+  try{
+    const payload={supplier_id:form.dataset.supplierId,owner_id:currentUser.id,name:document.getElementById('supplierProductName').value.trim(),category:document.getElementById('supplierProductCategory').value.trim()||null,description:document.getElementById('supplierProductDescription').value.trim()||null,image_url:document.getElementById('supplierProductImage').value.trim()||null,product_url:document.getElementById('supplierProductUrl').value.trim()||null,price_text:document.getElementById('supplierProductPrice').value.trim()||null,currency:(document.getElementById('supplierProductCurrency').value.trim()||'USD').toUpperCase(),approval_status:'pending'};
+    const {error}=await sb.from('supplier_products').insert(payload);if(error)throw error;
+    form.reset();document.getElementById('supplierProductCurrency').value='USD';showMessage('supplierProductMessage','Produto enviado para validação. Ainda não ficará visível no catálogo.',true);await loadOwnSupplierProducts(form.dataset.supplierId);
+  }catch(error){showMessage('supplierProductMessage','Não foi possível enviar o produto: '+error.message);}
+  finally{btn.disabled=false;}
+});
 async function loadHistory(){
   const box=document.getElementById('historyList');box.textContent='A carregar histórico...';
   try{
