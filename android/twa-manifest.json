@@ -15,7 +15,7 @@
   "navigationColorDark": "#101d35",
   "navigationDividerColor": "#101d35",
   "navigationDividerColorDark": "#101d35",
-  "iconUrl": "https://raw.githubusercontent.com/aj6169905-crypto/Importa-Angola1/main/public/icons/icon-512.svg",
+  "iconUrl": "https://importa-angola1.aj6169905.workers.dev/icons/icon-512.png",
   "webManifestUrl": "https://importa-angola1.aj6169905.workers.dev/manifest.webmanifest",
   "fallbackType": "customtabs",
   "enableNotifications": false,
