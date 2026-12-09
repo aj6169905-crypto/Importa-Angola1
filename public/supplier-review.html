@@ -41,7 +41,7 @@ async function reviewSupplier(id,status){
  const payload={approval_status:status,is_verified:status==='approved',is_active:status==='approved',reviewed_at:new Date().toISOString(),reviewed_by:user.id,rejection_reason:reason||null};
  const {error}=await db.from('suppliers').update(payload).eq('id',id);
  if(error){alert('Não foi possível actualizar: '+error.message);return}
- await loadSuppliers();
+ await Promise.all([loadSuppliers(),loadProducts()]);
 }
 async function loadProducts(){
  const box=$('productQueue');box.textContent='A carregar produtos...';
