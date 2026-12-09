@@ -64,6 +64,10 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
   <p class="sub">Se a confirmação por email estiver activa, confirma o teu endereço antes de entrar.</p>
 </section>
 <section id="appView" class="hidden">
+  <div id="premiumPersistentBanner" class="notice" style="position:sticky;top:0;z-index:6;background:#fff5d9;color:#604a15;border:1px solid #ead59b;box-shadow:0 3px 12px rgba(16,29,53,.08)">
+    <b>⭐ IMPORTA ANGOLA PREMIUM</b><span> — Desbloqueia vantagens e acompanha melhor os teus negócios.</span>
+    <button class="primary" style="margin:8px 0 0;width:100%" onclick="showPage('premiumPage')">Conhecer planos Premium</button>
+  </div>
   <div class="card"><div class="row account-row"><div class="account-meta"><div class="sub">Bem-vindo(a) ao teu espaço de negócios</div><strong id="userEmail"></strong></div><button class="soft account-logout" onclick="signOut()">Sair</button></div><p><span class="pill">IMPORTA ANGOLA</span></p></div>
   <section id="homePage">
     <div class="title">O que pretendes fazer hoje?</div>
@@ -264,7 +268,8 @@ function showPage(page){
   if(!pages.includes(page))return;
   pages.forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==page));
   document.querySelectorAll('.nav button').forEach(btn=>btn.classList.toggle('active',btn.dataset.page===page));
-  if(page==='supPage')loadSuppliers();
+  if(page==='supPage'){loadSuppliers();loadSupplierRegistration();}
+  if(page==='aiPage')refreshAiQuota();
   if(page==='historyPage')loadHistory();
   if(page==='premiumPage')loadPremium();
   if(page==='academyPage')loadAcademy();
