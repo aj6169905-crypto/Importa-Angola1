@@ -46,7 +46,7 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
 </style>
 </head>
 <body>
-<header><div class="logo">IMPORTA <span>ANGOLA</span></div><div class="tagline">Aprende, calcula, importa e transforma oportunidades em negócios.</div></header>
+<header><div class="logo">IMPORTA <span>ANGOLA</span></div><div class="tagline" data-i18n="tagline">Aprende, calcula, importa e transforma oportunidades em negócios.</div><div style="max-width:180px;margin-top:12px"><label for="appLanguage" data-i18n="language">Idioma</label><select id="appLanguage" aria-label="Idioma da aplicação" style="margin:5px 0 0"><option value="pt">Português</option><option value="fr">Français</option><option value="en">English</option><option value="es">Español</option><option value="zh">中文</option></select></div></header>
 <main>
 <div id="appInstallBanner" class="card hidden" role="region" aria-label="Instalar IMPORTA ANGOLA" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
   <img src="./icons/icon-192.svg" alt="" width="48" height="48" style="border-radius:12px">
@@ -55,11 +55,11 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
   <button id="appInstallDismiss" class="soft" type="button" aria-label="Fechar aviso de instalação">Agora não</button>
 </div>
 <section id="authView" class="card">
-  <div class="title">Bem-vindo ao IMPORTA ANGOLA</div>
-  <p class="sub">Entra na tua conta ou cria uma conta para começar.</p>
+  <div class="title" data-i18n="welcome">Bem-vindo ao IMPORTA ANGOLA</div>
+  <p class="sub" data-i18n="authIntro">Entra na tua conta ou cria uma conta para começar.</p>
   <div id="authMsg" class="notice hidden" role="status" aria-live="polite"></div>
-  <label for="email">Email</label><input id="email" type="email" autocomplete="email" placeholder="O teu email">
-  <label for="password">Palavra-passe</label><input id="password" type="password" autocomplete="current-password" placeholder="Mínimo de 8 caracteres">
+  <label for="email" data-i18n="email">Email</label><input id="email" type="email" autocomplete="email" placeholder="O teu email">
+  <label for="password" data-i18n="password">Palavra-passe</label><input id="password" type="password" autocomplete="current-password" placeholder="Mínimo de 8 caracteres">
   <div class="row"><button id="loginBtn" class="dark" onclick="signIn()">Entrar</button><button id="registerBtn" class="primary" onclick="signUp()">Criar conta</button></div>
   <p class="sub">Se a confirmação por email estiver activa, confirma o teu endereço antes de entrar.</p>
 </section>
@@ -70,16 +70,16 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
   </div>
   <div class="card"><div class="row account-row"><div class="account-meta"><div class="sub">Bem-vindo(a) ao teu espaço de negócios</div><strong id="userEmail"></strong></div><button class="soft account-logout" onclick="signOut()">Sair</button></div><p><span class="pill">IMPORTA ANGOLA</span></p></div>
   <section id="homePage">
-    <div class="title">O que pretendes fazer hoje?</div>
+    <div class="title" data-i18n="homeTitle">O que pretendes fazer hoje?</div>
     <div class="grid">
-      <button class="tile ai-tile" onclick="showPage('aiPage')"><img class="ai-mark" src="./importa-ai.svg" alt=""><b>IMPORTA AI</b><small>Assistente inteligente</small></button>
-      <button class="tile" onclick="showPage('calcPage')"><span class="icon">🧮</span><b>Calculadora</b><small>Calcular custos e lucros</small></button>
-      <button class="tile" onclick="showPage('supPage')"><span class="icon">🌍</span><b>Fornecedores</b><small>Consultar fornecedores</small></button>
+      <button class="tile ai-tile" onclick="showPage('aiPage')"><img class="ai-mark" src="./importa-ai.svg" alt=""><b>IMPORTA AI</b><small data-i18n="aiSub">Assistente inteligente</small></button>
+      <button class="tile" onclick="showPage('calcPage')"><span class="icon">🧮</span><b data-i18n="calculator">Calculadora</b><small data-i18n="calcSub">Calcular custos e lucros</small></button>
+      <button class="tile" onclick="showPage('supPage')"><span class="icon">🌍</span><b data-i18n="suppliers">Fornecedores</b><small data-i18n="suppliersSub">Consultar fornecedores</small></button>
       <button class="tile" onclick="showPage('premiumPage')"><span class="icon">⭐</span><b>Premium</b><small>Funcionalidades exclusivas</small></button>
-      <button class="tile" onclick="showPage('academyPage')"><span class="icon">🎓</span><b>Academia</b><small>E-books, cursos e formações</small></button>
-      <button class="tile" onclick="showPage('favoritesPage')"><span class="icon">♥</span><b>Favoritos</b><small>Fornecedores, produtos e conteúdos guardados</small></button>
-      <button class="tile" onclick="showPage('historyPage')"><span class="icon">📚</span><b>Histórico</b><small>Os teus cálculos</small></button>
-      <button class="tile" onclick="showPage('profilePage')"><span class="icon">👤</span><b>Meu perfil</b><small>Dados da tua conta</small></button>
+      <button class="tile" onclick="showPage('academyPage')"><span class="icon">🎓</span><b data-i18n="academy">Academia</b><small data-i18n="academySub">E-books, cursos e formações</small></button>
+      <button class="tile" onclick="showPage('favoritesPage')"><span class="icon">♥</span><b data-i18n="favorites">Favoritos</b><small data-i18n="favoritesSub">Fornecedores, produtos e conteúdos guardados</small></button>
+      <button class="tile" onclick="showPage('historyPage')"><span class="icon">📚</span><b data-i18n="history">Histórico</b><small data-i18n="historySub">Os teus cálculos</small></button>
+      <button class="tile" onclick="showPage('profilePage')"><span class="icon">👤</span><b data-i18n="profile">Meu perfil</b><small data-i18n="profileSub">Dados da tua conta</small></button>
     </div>
     <div class="notice">Pesquisa sempre a reputação dos fornecedores antes de efectuares pagamentos.</div>
     <div class="notice" style="background:#fdf5df;color:#604a15"><b>⭐ Desbloqueia mais oportunidades com o Premium</b><p>Mais vantagens para acompanhares os teus negócios e importações.</p><button class="primary" onclick="showPage('premiumPage')">Conhecer o Premium</button></div>
@@ -123,13 +123,13 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
   </section>
   <section id="supPage" class="hidden">
     <button class="soft" onclick="showPage('homePage')">← Voltar</button>
-    <div class="title">🌍 Fornecedores</div>
+    <div class="title" data-i18n="suppliersTitle">🌍 Fornecedores</div>
     <div class="row" style="margin:10px 0">
-      <button type="button" class="dark" id="supplierCatalogTab" onclick="showSupplierArea('catalog')">Fornecedores aprovados</button>
-      <button type="button" class="soft" id="supplierRegisterTab" onclick="showSupplierArea('register')">Candidatar-me como fornecedor</button>
+      <button type="button" class="dark" id="supplierCatalogTab" onclick="showSupplierArea('catalog')" data-i18n="approvedSuppliers">Fornecedores aprovados</button>
+      <button type="button" class="soft" id="supplierRegisterTab" onclick="showSupplierArea('register')" data-i18n="applySupplier">Candidatar-me como fornecedor</button>
     </div>
     <div id="supplierRegisterArea">
-    <div class="card"><div class="title">Queres apresentar a tua empresa?</div><p class="sub">Cria o teu perfil de fornecedor e submete-o para validação. Só os perfis aprovados pela administração ficam visíveis no catálogo.</p>
+    <div class="card"><div class="title" data-i18n="presentCompany">Queres apresentar a tua empresa?</div><p class="sub">Cria o teu perfil de fornecedor e submete-o para validação. Só os perfis aprovados pela administração ficam visíveis no catálogo.</p>
       <div id="supplierRegistrationStatus" class="notice">A verificar o teu registo...</div>
       <form id="supplierRegistrationForm">
         <label for="supplierBusinessName">Nome da empresa / fornecedor</label><input id="supplierBusinessName" required maxlength="180">
@@ -156,11 +156,11 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
     </div>
     </div>
     <div id="supplierCatalogArea" class="hidden">
-      <div class="card"><div class="title">Catálogo de fornecedores aprovados</div><p class="sub">Consulta empresas verificadas e os respectivos produtos publicados. Apenas fornecedores e produtos aprovados aparecem nesta área.</p><label for="supplierCurrencyView">Mostrar preços em</label><select id="supplierCurrencyView"><option value="AOA">Kwanzas (Kz)</option><option value="USD">Dólares (USD)</option><option value="EUR">Euros (EUR)</option></select><p id="supplierRateInfo" class="sub">A preparar taxas de referência...</p><div id="supplierList">A carregar fornecedores...</div></div>
+      <div class="card"><div class="title" data-i18n="supplierCatalog">Catálogo de fornecedores aprovados</div><p class="sub">Consulta empresas verificadas e os respectivos produtos publicados. Apenas fornecedores e produtos aprovados aparecem nesta área.</p><label for="supplierCurrencyView">Mostrar preços em</label><select id="supplierCurrencyView"><option value="AOA">Kwanzas (Kz)</option><option value="USD">Dólares (USD)</option><option value="EUR">Euros (EUR)</option></select><p id="supplierRateInfo" class="sub">A preparar taxas de referência...</p><div id="supplierList">A carregar fornecedores...</div></div>
     </div>
   </section>
   <section id="premiumPage" class="hidden">
-    <button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">⭐ IMPORTA ANGOLA PREMIUM</div>
+    <button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title" data-i18n="premiumTitle">⭐ IMPORTA ANGOLA PREMIUM</div>
     <div id="premiumStatus" class="card">A verificar a tua assinatura...</div>
     <div id="premiumPlanCard" class="card">A carregar plano disponível...</div>
     <div id="premiumPaymentForm" class="card hidden">
@@ -180,7 +180,7 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
   </section>
   <section id="academyPage" class="hidden">
     <button class="soft" onclick="showPage('homePage')">← Voltar</button>
-    <div class="title">🎓 Academia Zungueiro D’Benguela</div>
+    <div class="title" data-i18n="academyTitle">🎓 Academia Zungueiro D’Benguela</div>
     <p class="sub">Aprende, desenvolve competências e transforma conhecimento em oportunidades.</p>
     <div class="card">
       <label for="academyCategoryFilter">Categoria</label><select id="academyCategoryFilter"><option value="">Todas as categorias</option></select>
@@ -206,20 +206,34 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
     <div id="academyLibrary" class="card hidden"><div class="title">Biblioteca de aprendizagem</div><div id="academyLibraryContent"></div></div>
     <div class="card"><div class="title">🔎 Validar certificado da Academia</div><p class="sub">Introduz o código impresso no certificado para confirmar a sua autenticidade.</p><label for="academyPublicCertCode">Código do certificado</label><input id="academyPublicCertCode" placeholder="AZB-2026-XXXXXXXXXX" maxlength="40"><button class="soft" onclick="verifyAcademyCertificate()">Validar código</button><div id="academyPublicCertResult" class="sub" aria-live="polite"></div></div>
   </section>
-  <section id="favoritesPage" class="hidden"><button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">♥ Os meus favoritos</div><p class="sub">Guarda fornecedores, produtos e conteúdos da Academia para os encontrares rapidamente.</p><div id="favoritesList" class="card">A carregar favoritos...</div></section>
-  <section id="historyPage" class="hidden"><button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">📚 Histórico de cálculos</div><div id="historyList" class="card">A carregar histórico...</div></section>
+  <section id="favoritesPage" class="hidden"><button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title" data-i18n="myFavorites">♥ Os meus favoritos</div><p class="sub">Guarda fornecedores, produtos e conteúdos da Academia para os encontrares rapidamente.</p><div id="favoritesList" class="card">A carregar favoritos...</div></section>
+  <section id="historyPage" class="hidden"><button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title" data-i18n="calcHistory">📚 Histórico de cálculos</div><div id="historyList" class="card">A carregar histórico...</div></section>
   <section id="profilePage" class="hidden">
-    <button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">👤 Meu perfil</div>
+    <button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title" data-i18n="myProfile">👤 Meu perfil</div>
     <div class="card"><p id="profileEmail" class="sub"></p><label for="fullName">Nome completo</label><input id="fullName" maxlength="120" autocomplete="name" placeholder="O teu nome completo"><label for="phone">Telefone</label><input id="phone" type="tel" maxlength="32" autocomplete="tel" inputmode="tel" placeholder="9XXXXXXXX"><button id="saveProfileBtn" class="dark" onclick="saveProfile()">Guardar perfil</button><p id="profileMsg" class="sub" aria-live="polite"></p><hr><p class="sub"><a href="./delete-account.html">Solicitar eliminação da conta e dos dados</a></p><p class="sub">Suporte: <a href="mailto:zungueirobenguela@gmail.com">zungueirobenguela@gmail.com</a><br>Telefone: <a href="tel:+244956175802">+244 956 175 802</a></p></div>
   </section>
 </section>
 </main>
 <nav id="bottomNav" class="nav hidden">
-<button data-page="homePage" onclick="showPage('homePage')">⌂<br>Início</button><button data-page="aiPage" onclick="showPage('aiPage')">🤖<br>AI</button><button data-page="calcPage" onclick="showPage('calcPage')">🧮<br>Calcular</button><button data-page="supPage" onclick="showPage('supPage')">🌍<br>Fornecedores</button>
+<button data-page="homePage" onclick="showPage('homePage')" data-i18n="navHome">⌂<br>Início</button><button data-page="aiPage" onclick="showPage('aiPage')" data-i18n="navAI">🤖<br>AI</button><button data-page="calcPage" onclick="showPage('calcPage')" data-i18n="navCalc">🧮<br>Calcular</button><button data-page="supPage" onclick="showPage('supPage')" data-i18n="navSuppliers">🌍<br>Fornecedores</button>
 </nav>
 <footer>IMPORTA ANGOLA • Zungueiro D'Benguela<br><a href='mailto:zungueirobenguela@gmail.com'>zungueirobenguela@gmail.com</a> · <a href='tel:+244956175802'>956 175 802</a></footer>
 <script>
 'use strict';
+const APP_TRANSLATIONS={
+pt:{tagline:'Aprende, calcula, importa e transforma oportunidades em negócios.',language:'Idioma',welcome:'Bem-vindo ao IMPORTA ANGOLA',authIntro:'Entra na tua conta ou cria uma conta para começar.',email:'Email',password:'Palavra-passe',homeTitle:'O que pretendes fazer hoje?',aiSub:'Assistente inteligente',calculator:'Calculadora',calcSub:'Calcular custos e lucros',suppliers:'Fornecedores',suppliersSub:'Consultar fornecedores',favorites:'Favoritos',favoritesSub:'Fornecedores, produtos e conteúdos guardados',academy:'Academia',academySub:'E-books, cursos e formações',history:'Histórico',historySub:'Os teus cálculos',profile:'Meu perfil',profileSub:'Dados da tua conta',suppliersTitle:'🌍 Fornecedores',approvedSuppliers:'Fornecedores aprovados',applySupplier:'Candidatar-me como fornecedor',supplierCatalog:'Catálogo de fornecedores aprovados',presentCompany:'Queres apresentar a tua empresa?',premiumTitle:'⭐ IMPORTA ANGOLA PREMIUM',academyTitle:'🎓 Academia Zungueiro D’Benguela',myFavorites:'♥ Os meus favoritos',calcHistory:'📚 Histórico de cálculos',myProfile:'👤 Meu perfil',navHome:'⌂<br>Início',navAI:'🤖<br>AI',navCalc:'🧮<br>Calcular',navSuppliers:'🌍<br>Fornecedores'},
+fr:{tagline:'Apprends, calcule, importe et transforme les opportunités en affaires.',language:'Langue',welcome:'Bienvenue sur IMPORTA ANGOLA',authIntro:'Connectez-vous ou créez un compte pour commencer.',email:'E-mail',password:'Mot de passe',homeTitle:'Que souhaitez-vous faire aujourd’hui ?',aiSub:'Assistant intelligent',calculator:'Calculatrice',calcSub:'Calculer les coûts et les bénéfices',suppliers:'Fournisseurs',suppliersSub:'Consulter les fournisseurs',favorites:'Favoris',favoritesSub:'Fournisseurs, produits et contenus enregistrés',academy:'Académie',academySub:'E-books, cours et formations',history:'Historique',historySub:'Vos calculs',profile:'Mon profil',profileSub:'Informations de votre compte',suppliersTitle:'🌍 Fournisseurs',approvedSuppliers:'Fournisseurs approuvés',applySupplier:'Devenir fournisseur',supplierCatalog:'Catalogue des fournisseurs approuvés',presentCompany:'Vous souhaitez présenter votre entreprise ?',premiumTitle:'⭐ IMPORTA ANGOLA PREMIUM',academyTitle:'🎓 Académie Zungueiro D’Benguela',myFavorites:'♥ Mes favoris',calcHistory:'📚 Historique des calculs',myProfile:'👤 Mon profil',navHome:'⌂<br>Accueil',navAI:'🤖<br>IA',navCalc:'🧮<br>Calculer',navSuppliers:'🌍<br>Fournisseurs'},
+en:{tagline:'Learn, calculate, import and turn opportunities into business.',language:'Language',welcome:'Welcome to IMPORTA ANGOLA',authIntro:'Sign in or create an account to get started.',email:'Email',password:'Password',homeTitle:'What would you like to do today?',aiSub:'Smart assistant',calculator:'Calculator',calcSub:'Calculate costs and profits',suppliers:'Suppliers',suppliersSub:'Browse suppliers',favorites:'Favorites',favoritesSub:'Saved suppliers, products and content',academy:'Academy',academySub:'E-books, courses and training',history:'History',historySub:'Your calculations',profile:'My profile',profileSub:'Your account details',suppliersTitle:'🌍 Suppliers',approvedSuppliers:'Approved suppliers',applySupplier:'Apply as a supplier',supplierCatalog:'Approved supplier catalogue',presentCompany:'Would you like to present your company?',premiumTitle:'⭐ IMPORTA ANGOLA PREMIUM',academyTitle:'🎓 Zungueiro D’Benguela Academy',myFavorites:'♥ My favorites',calcHistory:'📚 Calculation history',myProfile:'👤 My profile',navHome:'⌂<br>Home',navAI:'🤖<br>AI',navCalc:'🧮<br>Calculate',navSuppliers:'🌍<br>Suppliers'},
+es:{tagline:'Aprende, calcula, importa y transforma oportunidades en negocios.',language:'Idioma',welcome:'Bienvenido a IMPORTA ANGOLA',authIntro:'Inicia sesión o crea una cuenta para comenzar.',email:'Correo electrónico',password:'Contraseña',homeTitle:'¿Qué quieres hacer hoy?',aiSub:'Asistente inteligente',calculator:'Calculadora',calcSub:'Calcular costes y beneficios',suppliers:'Proveedores',suppliersSub:'Consultar proveedores',favorites:'Favoritos',favoritesSub:'Proveedores, productos y contenidos guardados',academy:'Academia',academySub:'E-books, cursos y formación',history:'Historial',historySub:'Tus cálculos',profile:'Mi perfil',profileSub:'Datos de tu cuenta',suppliersTitle:'🌍 Proveedores',approvedSuppliers:'Proveedores aprobados',applySupplier:'Solicitar ser proveedor',supplierCatalog:'Catálogo de proveedores aprobados',presentCompany:'¿Quieres presentar tu empresa?',premiumTitle:'⭐ IMPORTA ANGOLA PREMIUM',academyTitle:'🎓 Academia Zungueiro D’Benguela',myFavorites:'♥ Mis favoritos',calcHistory:'📚 Historial de cálculos',myProfile:'👤 Mi perfil',navHome:'⌂<br>Inicio',navAI:'🤖<br>IA',navCalc:'🧮<br>Calcular',navSuppliers:'🌍<br>Proveedores'},
+zh:{tagline:'学习、计算、进口，把机会转化为生意。',language:'语言',welcome:'欢迎使用 IMPORTA ANGOLA',authIntro:'登录或创建账户以开始使用。',email:'电子邮箱',password:'密码',homeTitle:'今天你想做什么？',aiSub:'智能助手',calculator:'计算器',calcSub:'计算成本和利润',suppliers:'供应商',suppliersSub:'浏览供应商',favorites:'收藏',favoritesSub:'已收藏的供应商、产品和内容',academy:'学院',academySub:'电子书、课程和培训',history:'历史记录',historySub:'你的计算记录',profile:'我的资料',profileSub:'账户资料',suppliersTitle:'🌍 供应商',approvedSuppliers:'已批准的供应商',applySupplier:'申请成为供应商',supplierCatalog:'已批准供应商目录',presentCompany:'想介绍你的公司吗？',premiumTitle:'⭐ IMPORTA ANGOLA PREMIUM',academyTitle:'🎓 Zungueiro D’Benguela 学院',myFavorites:'♥ 我的收藏',calcHistory:'📚 计算历史',myProfile:'👤 我的资料',navHome:'⌂<br>首页',navAI:'🤖<br>AI',navCalc:'🧮<br>计算',navSuppliers:'🌍<br>供应商'}
+};
+function applyAppLanguage(lang){
+ const chosen=APP_TRANSLATIONS[lang]?lang:'pt';document.documentElement.lang=chosen==='zh'?'zh-CN':chosen;
+ document.querySelectorAll('[data-i18n]').forEach(el=>{const value=APP_TRANSLATIONS[chosen][el.dataset.i18n];if(value!==undefined)el.innerHTML=value;});
+ const select=document.getElementById('appLanguage');if(select)select.value=chosen;
+ try{localStorage.setItem('ia_language',chosen);}catch(_){}
+}
+document.getElementById('appLanguage')?.addEventListener('change',e=>applyAppLanguage(e.target.value));
 const SUPABASE_URL='https://cebzzqhdhwftoremfyys.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_PV9_3L9seUsNaGFYlQ_pBg_TpBuAajv';
 const authView=document.getElementById('authView');
@@ -879,6 +893,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshVis
 window.addEventListener('focus',refreshVisiblePublicData);
 window.setInterval(refreshVisiblePublicData,60000);
 
+applyAppLanguage((()=>{try{return localStorage.getItem('ia_language')||'pt';}catch(_){return 'pt';}})());
 initialize();
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
   window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Service worker:',error)));
