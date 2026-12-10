@@ -435,29 +435,10 @@ function formatSupplierPrice(p){
 }
 async function loadSupplierFxRates(){
   const info=document.getElementById('supplierRateInfo');if(!info)return;
-  if(supplierFxPromise)return supplierFxPromise;
-  supplierFxPromise=(async()=>{
-    try{
-      const cached=JSON.parse(localStorage.getItem('ia_fx_rates_v1')||'null');
-      if(cached?.rates&&cached?.savedAt&&Date.now()-cached.savedAt<6*60*60*1000){
-        supplierFxRates=cached.rates;supplierFxDate=cached.date||'';
-      }else{
-        const response=await fetch('https://open-rates.currencyfreaks.com/rates',{headers:{Accept:'application/json'}});
-        if(!response.ok)throw new Error('Serviço de câmbio indisponível ('+response.status+').');
-        const payload=await response.json();
-        if(!payload?.rates?.AOA||!payload?.rates?.USD||!payload?.rates?.EUR)throw new Error('A fonte não devolveu as moedas necessárias.');
-        supplierFxRates=payload.rates;supplierFxDate=payload.date||'';
-        localStorage.setItem('ia_fx_rates_v1',JSON.stringify({rates:supplierFxRates,date:supplierFxDate,savedAt:Date.now()}));
-      }
-      info.textContent='Taxas de referência '+(supplierFxDate?'de '+supplierFxDate:'')+'. Podem diferir das taxas bancárias e de câmbio praticadas. Fonte: CurrencyFreaks Open Rates.';
-      const list=document.getElementById('supplierList');if(list&&list.dataset.loaded==='true')loadSuppliers();
-    }catch(error){
-      console.warn('Taxas de câmbio:',error);
-      info.textContent='Conversão automática temporariamente indisponível. Os preços originais continuam visíveis.';
-    }finally{supplierFxPromise=null;}
-  })();
-  return supplierFxPromise;
+  supplierFxRates=null;
+  info.textContent='Taxas automáticas ainda não configuradas. Os preços são apresentados na moeda original até existir uma fonte autorizada para utilização comercial.';
 }
+
 document.getElementById('supplierCurrencyView')?.addEventListener('change',e=>{
   supplierDisplayCurrency=e.target.value;
   if(document.getElementById('supplierList')?.dataset.loaded==='true')loadSuppliers();
