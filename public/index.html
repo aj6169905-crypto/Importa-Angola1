@@ -123,6 +123,11 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
   <section id="supPage" class="hidden">
     <button class="soft" onclick="showPage('homePage')">← Voltar</button>
     <div class="title">🌍 Fornecedores</div>
+    <div class="row" style="margin:10px 0">
+      <button type="button" class="dark" id="supplierCatalogTab" onclick="showSupplierArea('catalog')">Fornecedores aprovados</button>
+      <button type="button" class="soft" id="supplierRegisterTab" onclick="showSupplierArea('register')">Candidatar-me como fornecedor</button>
+    </div>
+    <div id="supplierRegisterArea">
     <div class="card"><div class="title">Queres apresentar a tua empresa?</div><p class="sub">Cria o teu perfil de fornecedor e submete-o para validação. Só os perfis aprovados pela administração ficam visíveis no catálogo.</p>
       <div id="supplierRegistrationStatus" class="notice">A verificar o teu registo...</div>
       <form id="supplierRegistrationForm">
@@ -148,7 +153,10 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
         <button class="dark" type="submit" id="supplierProductSubmit">Enviar produto para validação</button>
       </form><p id="supplierProductMessage" class="sub" aria-live="polite"></p><div id="supplierOwnProducts"></div>
     </div>
-    <div class="card"><div class="title">Catálogo de fornecedores validados</div><div id="supplierList">A carregar fornecedores...</div></div>
+    </div>
+    <div id="supplierCatalogArea" class="hidden">
+      <div class="card"><div class="title">Catálogo de fornecedores aprovados</div><p class="sub">Consulta empresas verificadas e os respectivos produtos publicados. Apenas fornecedores e produtos aprovados aparecem nesta área.</p><div id="supplierList">A carregar fornecedores...</div></div>
+    </div>
   </section>
   <section id="premiumPage" class="hidden">
     <button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">⭐ IMPORTA ANGOLA PREMIUM</div>
@@ -262,13 +270,23 @@ function setSession(user){
   if(activeUserId!==currentUser.id){activeUserId=currentUser.id;showPage('homePage');loadProfile();startPublicDataSync();}
   refreshAiQuota();
 }
+function showSupplierArea(area){
+  const catalog=area==='catalog';
+  document.getElementById('supplierCatalogArea')?.classList.toggle('hidden',!catalog);
+  document.getElementById('supplierRegisterArea')?.classList.toggle('hidden',catalog);
+  document.getElementById('supplierCatalogTab')?.classList.toggle('dark',catalog);
+  document.getElementById('supplierCatalogTab')?.classList.toggle('soft',!catalog);
+  document.getElementById('supplierRegisterTab')?.classList.toggle('dark',!catalog);
+  document.getElementById('supplierRegisterTab')?.classList.toggle('soft',catalog);
+  if(catalog)loadSuppliers();else loadSupplierRegistration();
+}
 function showPage(page){
   if(!currentUser)return;
   const pages=['homePage','aiPage','calcPage','supPage','premiumPage','academyPage','historyPage','profilePage'];
   if(!pages.includes(page))return;
   pages.forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==page));
   document.querySelectorAll('.nav button').forEach(btn=>btn.classList.toggle('active',btn.dataset.page===page));
-  if(page==='supPage'){loadSuppliers();loadSupplierRegistration();}
+  if(page==='supPage'){showSupplierArea('catalog');loadSupplierRegistration();}
   if(page==='aiPage')refreshAiQuota();
   if(page==='historyPage')loadHistory();
   if(page==='premiumPage')loadPremium();
