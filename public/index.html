@@ -149,13 +149,13 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
         <label for="supplierProductDescription">Descrição</label><textarea id="supplierProductDescription" rows="3" maxlength="1500"></textarea>
         <label for="supplierProductImage">URL da fotografia (opcional)</label><input id="supplierProductImage" type="url" maxlength="1000" placeholder="https://">
         <label for="supplierProductUrl">Link do produto (opcional)</label><input id="supplierProductUrl" type="url" maxlength="1000" placeholder="https://">
-        <div class="row"><div><label for="supplierProductPrice">Preço indicativo</label><input id="supplierProductPrice" maxlength="80" placeholder="Ex.: 5,50"></div><div><label for="supplierProductCurrency">Moeda</label><input id="supplierProductCurrency" maxlength="8" value="USD"></div></div>
+        <div class="row"><div><label for="supplierProductPrice">Preço indicativo</label><input id="supplierProductPrice" type="number" min="0" step="0.01" placeholder="Ex.: 5,50"></div><div><label for="supplierProductCurrency">Moeda</label><select id="supplierProductCurrency"><option value="USD">USD — Dólar</option><option value="EUR">EUR — Euro</option><option value="CNY">CNY — Yuan chinês</option><option value="INR">INR — Rupia indiana</option><option value="AED">AED — Dirham</option><option value="ZAR">ZAR — Rand</option><option value="AOA">AOA — Kwanza</option><option value="XAF">XAF — Franco CFA</option><option value="XOF">XOF — Franco CFA</option></select></div></div>
         <button class="dark" type="submit" id="supplierProductSubmit">Enviar produto para validação</button>
       </form><p id="supplierProductMessage" class="sub" aria-live="polite"></p><div id="supplierOwnProducts"></div>
     </div>
     </div>
     <div id="supplierCatalogArea" class="hidden">
-      <div class="card"><div class="title">Catálogo de fornecedores aprovados</div><p class="sub">Consulta empresas verificadas e os respectivos produtos publicados. Apenas fornecedores e produtos aprovados aparecem nesta área.</p><div id="supplierList">A carregar fornecedores...</div></div>
+      <div class="card"><div class="title">Catálogo de fornecedores aprovados</div><p class="sub">Consulta empresas verificadas e os respectivos produtos publicados. Apenas fornecedores e produtos aprovados aparecem nesta área.</p><label for="supplierCurrencyView">Mostrar preços em</label><select id="supplierCurrencyView"><option value="AOA">Kwanzas (Kz)</option><option value="USD">Dólares (USD)</option><option value="EUR">Euros (EUR)</option></select><p id="supplierRateInfo" class="sub">A preparar taxas de referência...</p><div id="supplierList">A carregar fornecedores...</div></div>
     </div>
   </section>
   <section id="premiumPage" class="hidden">
@@ -402,12 +402,55 @@ async function calculate(){
     }catch(error){console.error('Histórico:',error);}
   }
 }
+let supplierFxRates=null,supplierFxDate=null,supplierFxPromise=null,supplierDisplayCurrency='AOA';
+function supplierPriceNumber(p){
+  if(p.price_amount!==undefined&&p.price_amount!==null&&Number.isFinite(Number(p.price_amount)))return Number(p.price_amount);
+  const raw=String(p.price_text||'').replace(/\s/g,'').replace(/,/g,'.');
+  const match=raw.match(/\d+(?:\.\d+)?/);return match?Number(match[0]):null;
+}
+function formatSupplierPrice(p){
+  const amount=supplierPriceNumber(p),source=String(p.currency||'USD').toUpperCase(),target=supplierDisplayCurrency;
+  if(amount===null)return 'Preço sob consulta';
+  if(source===target)return amount.toLocaleString('pt-AO',{maximumFractionDigits:2})+' '+(target==='AOA'?'Kz':target);
+  if(!supplierFxRates||!supplierFxRates[source]||!supplierFxRates[target])return amount.toLocaleString('pt-AO',{maximumFractionDigits:2})+' '+source+' (conversão indisponível)';
+  const converted=amount*(Number(supplierFxRates[target])/Number(supplierFxRates[source]));
+  return converted.toLocaleString('pt-AO',{maximumFractionDigits:2})+' '+(target==='AOA'?'Kz':target)+' <span class="sub">('+amount.toLocaleString('pt-AO',{maximumFractionDigits:2})+' '+source+')</span>';
+}
+async function loadSupplierFxRates(){
+  const info=document.getElementById('supplierRateInfo');if(!info)return;
+  if(supplierFxPromise)return supplierFxPromise;
+  supplierFxPromise=(async()=>{
+    try{
+      const cached=JSON.parse(localStorage.getItem('ia_fx_rates_v1')||'null');
+      if(cached?.rates&&cached?.savedAt&&Date.now()-cached.savedAt<6*60*60*1000){
+        supplierFxRates=cached.rates;supplierFxDate=cached.date||'';
+      }else{
+        const response=await fetch('https://open-rates.currencyfreaks.com/rates',{headers:{Accept:'application/json'}});
+        if(!response.ok)throw new Error('Serviço de câmbio indisponível ('+response.status+').');
+        const payload=await response.json();
+        if(!payload?.rates?.AOA||!payload?.rates?.USD||!payload?.rates?.EUR)throw new Error('A fonte não devolveu as moedas necessárias.');
+        supplierFxRates=payload.rates;supplierFxDate=payload.date||'';
+        localStorage.setItem('ia_fx_rates_v1',JSON.stringify({rates:supplierFxRates,date:supplierFxDate,savedAt:Date.now()}));
+      }
+      info.textContent='Taxas de referência '+(supplierFxDate?'de '+supplierFxDate:'')+'. Podem diferir das taxas bancárias e de câmbio praticadas. Fonte: CurrencyFreaks Open Rates.';
+      const list=document.getElementById('supplierList');if(list&&list.dataset.loaded==='true')loadSuppliers();
+    }catch(error){
+      console.warn('Taxas de câmbio:',error);
+      info.textContent='Conversão automática temporariamente indisponível. Os preços originais continuam visíveis.';
+    }finally{supplierFxPromise=null;}
+  })();
+  return supplierFxPromise;
+}
+document.getElementById('supplierCurrencyView')?.addEventListener('change',e=>{
+  supplierDisplayCurrency=e.target.value;
+  if(document.getElementById('supplierList')?.dataset.loaded==='true')loadSuppliers();
+});
 async function loadSuppliers(){
-  const box=document.getElementById('supplierList');box.textContent='A carregar fornecedores...';
+  const box=document.getElementById('supplierList');box.dataset.loaded='false';box.textContent='A carregar fornecedores...';
   try{
     const {data,error}=await sb.from('suppliers').select('id,name,country,city,category,platform,website,contact,description,is_verified').eq('is_active',true).eq('is_verified',true).eq('approval_status','approved').order('name',{ascending:true});
     if(error)throw error;
-    if(!data||data.length===0){box.textContent='Ainda não existem fornecedores validados disponíveis.';return;}
+    if(!data||data.length===0){box.dataset.loaded='true';box.textContent='Ainda não existem fornecedores validados disponíveis.';return;}
     const ids=data.map(x=>x.id);
     const {data:products,error:pe}=await sb.from('supplier_products').select('id,supplier_id,name,category,description,image_url,product_url,price_text,currency').in('supplier_id',ids).eq('approval_status','approved').eq('is_active',true).order('name');
     if(pe)throw pe;
@@ -415,9 +458,10 @@ async function loadSuppliers(){
       const safeWebsite=safeHttpUrl(item.website);
       const website=safeWebsite?'<p><a href="'+escapeHTML(safeWebsite)+'" target="_blank" rel="noopener noreferrer">Visitar website</a></p>':'';
       const list=(products||[]).filter(p=>p.supplier_id===item.id);
-      const productHtml=list.map(p=>'<div class="item"><b>'+escapeHTML(p.name)+'</b><p class="sub">'+escapeHTML(p.category||'')+' · '+escapeHTML(p.price_text||'Preço sob consulta')+' '+escapeHTML(p.currency||'')+'</p><p>'+escapeHTML(p.description||'')+'</p>'+(safeHttpUrl(p.image_url)?'<p><a href="'+escapeHTML(safeHttpUrl(p.image_url))+'" target="_blank" rel="noopener noreferrer">Ver fotografia</a></p>':'')+(safeHttpUrl(p.product_url)?'<p><a href="'+escapeHTML(safeHttpUrl(p.product_url))+'" target="_blank" rel="noopener noreferrer">Abrir produto</a></p>':'')+'</div>').join('');
+      const productHtml=list.map(p=>'<div class="item"><b>'+escapeHTML(p.name)+'</b><p class="sub">'+escapeHTML(p.category||'')+' · '+formatSupplierPrice(p)+'</p><p>'+escapeHTML(p.description||'')+'</p>'+(safeHttpUrl(p.image_url)?'<p><a href="'+escapeHTML(safeHttpUrl(p.image_url))+'" target="_blank" rel="noopener noreferrer">Ver fotografia</a></p>':'')+(safeHttpUrl(p.product_url)?'<p><a href="'+escapeHTML(safeHttpUrl(p.product_url))+'" target="_blank" rel="noopener noreferrer">Abrir produto</a></p>':'')+'</div>').join('');
       return '<div class="item"><strong>'+escapeHTML(item.name)+'</strong><p class="sub">'+escapeHTML([item.city,item.country].filter(Boolean).join(', '))+'</p><p>'+escapeHTML(item.category||item.platform||'')+'</p><p>'+escapeHTML(item.description||'')+'</p><p>'+escapeHTML(item.contact||'')+'</p><span class="pill">Fornecedor verificado</span>'+website+(productHtml?'<div><b>Produtos aprovados</b>'+productHtml+'</div>':'')+'</div>';
-    }).join('');
+    }).join('');box.dataset.loaded='true';
+    if(!supplierFxRates)loadSupplierFxRates();
   }catch(error){console.error('Fornecedores:',error);box.textContent='Não foi possível carregar os fornecedores. '+(error.message||'Verifica as permissões da tabela.');}
 }
 async function loadSupplierRegistration(){
