@@ -77,6 +77,7 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
       <button class="tile" onclick="showPage('supPage')"><span class="icon">🌍</span><b>Fornecedores</b><small>Consultar fornecedores</small></button>
       <button class="tile" onclick="showPage('premiumPage')"><span class="icon">⭐</span><b>Premium</b><small>Funcionalidades exclusivas</small></button>
       <button class="tile" onclick="showPage('academyPage')"><span class="icon">🎓</span><b>Academia</b><small>E-books, cursos e formações</small></button>
+      <button class="tile" onclick="showPage('favoritesPage')"><span class="icon">♥</span><b>Favoritos</b><small>Fornecedores, produtos e conteúdos guardados</small></button>
       <button class="tile" onclick="showPage('historyPage')"><span class="icon">📚</span><b>Histórico</b><small>Os teus cálculos</small></button>
       <button class="tile" onclick="showPage('profilePage')"><span class="icon">👤</span><b>Meu perfil</b><small>Dados da tua conta</small></button>
     </div>
@@ -205,6 +206,7 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
     <div id="academyLibrary" class="card hidden"><div class="title">Biblioteca de aprendizagem</div><div id="academyLibraryContent"></div></div>
     <div class="card"><div class="title">🔎 Validar certificado da Academia</div><p class="sub">Introduz o código impresso no certificado para confirmar a sua autenticidade.</p><label for="academyPublicCertCode">Código do certificado</label><input id="academyPublicCertCode" placeholder="AZB-2026-XXXXXXXXXX" maxlength="40"><button class="soft" onclick="verifyAcademyCertificate()">Validar código</button><div id="academyPublicCertResult" class="sub" aria-live="polite"></div></div>
   </section>
+  <section id="favoritesPage" class="hidden"><button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">♥ Os meus favoritos</div><p class="sub">Guarda fornecedores, produtos e conteúdos da Academia para os encontrares rapidamente.</p><div id="favoritesList" class="card">A carregar favoritos...</div></section>
   <section id="historyPage" class="hidden"><button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">📚 Histórico de cálculos</div><div id="historyList" class="card">A carregar histórico...</div></section>
   <section id="profilePage" class="hidden">
     <button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">👤 Meu perfil</div>
@@ -282,12 +284,13 @@ function showSupplierArea(area){
 }
 function showPage(page){
   if(!currentUser)return;
-  const pages=['homePage','aiPage','calcPage','supPage','premiumPage','academyPage','historyPage','profilePage'];
+  const pages=['homePage','aiPage','calcPage','supPage','premiumPage','academyPage','favoritesPage','historyPage','profilePage'];
   if(!pages.includes(page))return;
   pages.forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==page));
   document.querySelectorAll('.nav button').forEach(btn=>btn.classList.toggle('active',btn.dataset.page===page));
   if(page==='supPage'){showSupplierArea('catalog');loadSupplierRegistration();}
   if(page==='aiPage')refreshAiQuota();
+  if(page==='favoritesPage')loadFavorites();
   if(page==='historyPage')loadHistory();
   if(page==='premiumPage')loadPremium();
   if(page==='academyPage')loadAcademy();
@@ -445,8 +448,43 @@ document.getElementById('supplierCurrencyView')?.addEventListener('change',e=>{
   supplierDisplayCurrency=e.target.value;
   if(document.getElementById('supplierList')?.dataset.loaded==='true')loadSuppliers();
 });
+let favoriteIds={suppliers:new Set(),supplier_products:new Set(),academy_products:new Set()},favoritesAvailable=true;
+async function loadFavoriteIds(){
+  if(!currentUser)return false;
+  const {data,error}=await sb.from('user_favorites').select('supplier_id,supplier_product_id,academy_product_id').eq('user_id',currentUser.id);
+  if(error){favoritesAvailable=false;console.warn('Favoritos indisponíveis até a migração ser aplicada:',error.message);return false;}
+  favoritesAvailable=true;favoriteIds={suppliers:new Set(),supplier_products:new Set(),academy_products:new Set()};
+  (data||[]).forEach(x=>{if(x.supplier_id)favoriteIds.suppliers.add(x.supplier_id);if(x.supplier_product_id)favoriteIds.supplier_products.add(x.supplier_product_id);if(x.academy_product_id)favoriteIds.academy_products.add(x.academy_product_id);});
+  return true;
+}
+async function toggleFavorite(type,id){
+  const field=type==='supplier'?'supplier_id':type==='supplier_product'?'supplier_product_id':'academy_product_id';
+  const set=type==='supplier'?favoriteIds.suppliers:type==='supplier_product'?favoriteIds.supplier_products:favoriteIds.academy_products;
+  if(!favoritesAvailable){alert('A área de favoritos ficará activa depois de a migração de base de dados ser aplicada.');return;}
+  try{
+    if(set.has(id)){const {error}=await sb.from('user_favorites').delete().eq('user_id',currentUser.id).eq(field,id);if(error)throw error;}
+    else{const {error}=await sb.from('user_favorites').insert({user_id:currentUser.id,[field]:id});if(error)throw error;}
+    await loadFavoriteIds();
+    if(!document.getElementById('favoritesPage').classList.contains('hidden'))await loadFavorites();
+    if(!document.getElementById('supPage').classList.contains('hidden'))await loadSuppliers();
+    if(!document.getElementById('academyPage').classList.contains('hidden'))renderAcademyCatalog();
+  }catch(error){alert('Não foi possível actualizar os favoritos: '+(error.message||'Erro desconhecido'));}
+}
+async function loadFavorites(){
+  const box=document.getElementById('favoritesList');if(!box||!currentUser)return;box.textContent='A carregar favoritos...';
+  if(!await loadFavoriteIds()){box.textContent='A área de favoritos aguarda a activação da estrutura de dados. Os restantes módulos continuam disponíveis.';return;}
+  const groups=[];
+  for(const [field,table,title] of [['supplier_id','suppliers','Fornecedores'],['supplier_product_id','supplier_products','Produtos'],['academy_product_id','academy_products','Academia']]){
+    const ids=[...favoriteIds[field==='supplier_id'?'suppliers':field==='supplier_product_id'?'supplier_products':'academy_products']];
+    if(!ids.length)continue;
+    const cols=table==='suppliers'?'id,name,country,city':table==='supplier_products'?'id,name,currency,price_text':'id,title,product_type,price_kz';
+    const {data,error}=await sb.from(table).select(cols).in('id',ids);if(error)throw error;
+    groups.push('<h3>'+title+'</h3>'+(data||[]).map(x=>'<div class="item"><b>'+escapeHTML(x.name||x.title)+'</b><p class="sub">'+escapeHTML(x.country||x.city||x.currency||x.product_type||'')+'</p><button class="soft" onclick="toggleFavorite(\''+(field==='supplier_id'?'supplier':field==='supplier_product_id'?'supplier_product':'academy_product')+'\',\''+x.id+'\')">Remover dos favoritos</button></div>').join(''));
+  }
+  box.innerHTML=groups.join('')||'Ainda não guardaste favoritos. Usa o coração junto dos fornecedores, produtos ou conteúdos da Academia.';
+}
 async function loadSuppliers(){
-  const box=document.getElementById('supplierList');box.dataset.loaded='false';box.textContent='A carregar fornecedores...';
+  const box=document.getElementById('supplierList');box.dataset.loaded='false';box.textContent='A carregar fornecedores...';await loadFavoriteIds();
   try{
     const {data,error}=await sb.from('suppliers').select('id,name,country,city,category,platform,website,contact,description,is_verified').eq('is_active',true).eq('is_verified',true).eq('approval_status','approved').order('name',{ascending:true});
     if(error)throw error;
@@ -458,8 +496,8 @@ async function loadSuppliers(){
       const safeWebsite=safeHttpUrl(item.website);
       const website=safeWebsite?'<p><a href="'+escapeHTML(safeWebsite)+'" target="_blank" rel="noopener noreferrer">Visitar website</a></p>':'';
       const list=(products||[]).filter(p=>p.supplier_id===item.id);
-      const productHtml=list.map(p=>'<div class="item"><b>'+escapeHTML(p.name)+'</b><p class="sub">'+escapeHTML(p.category||'')+' · '+formatSupplierPrice(p)+'</p><p>'+escapeHTML(p.description||'')+'</p>'+(safeHttpUrl(p.image_url)?'<p><a href="'+escapeHTML(safeHttpUrl(p.image_url))+'" target="_blank" rel="noopener noreferrer">Ver fotografia</a></p>':'')+(safeHttpUrl(p.product_url)?'<p><a href="'+escapeHTML(safeHttpUrl(p.product_url))+'" target="_blank" rel="noopener noreferrer">Abrir produto</a></p>':'')+'</div>').join('');
-      return '<div class="item"><strong>'+escapeHTML(item.name)+'</strong><p class="sub">'+escapeHTML([item.city,item.country].filter(Boolean).join(', '))+'</p><p>'+escapeHTML(item.category||item.platform||'')+'</p><p>'+escapeHTML(item.description||'')+'</p><p>'+escapeHTML(item.contact||'')+'</p><span class="pill">Fornecedor verificado</span>'+website+(productHtml?'<div><b>Produtos aprovados</b>'+productHtml+'</div>':'')+'</div>';
+      const productHtml=list.map(p=>'<div class="item"><b>'+escapeHTML(p.name)+'</b><p class="sub">'+escapeHTML(p.category||'')+' · '+formatSupplierPrice(p)+'</p><button class="soft" onclick="toggleFavorite(\'supplier_product\',\''+p.id+'\')">'+(favoriteIds.supplier_products.has(p.id)?'♥ Guardado':'♡ Guardar produto')+'</button><p>'+escapeHTML(p.description||'')+'</p>'+(safeHttpUrl(p.image_url)?'<p><a href="'+escapeHTML(safeHttpUrl(p.image_url))+'" target="_blank" rel="noopener noreferrer">Ver fotografia</a></p>':'')+(safeHttpUrl(p.product_url)?'<p><a href="'+escapeHTML(safeHttpUrl(p.product_url))+'" target="_blank" rel="noopener noreferrer">Abrir produto</a></p>':'')+'</div>').join('');
+      return '<div class="item"><strong>'+escapeHTML(item.name)+'</strong><button class="soft" onclick="toggleFavorite(\'supplier\',\''+item.id+'\')">'+(favoriteIds.suppliers.has(item.id)?'♥ Guardado':'♡ Guardar fornecedor')+'</button><p class="sub">'+escapeHTML([item.city,item.country].filter(Boolean).join(', '))+'</p><p>'+escapeHTML(item.category||item.platform||'')+'</p><p>'+escapeHTML(item.description||'')+'</p><p>'+escapeHTML(item.contact||'')+'</p><span class="pill">Fornecedor verificado</span>'+website+(productHtml?'<div><b>Produtos aprovados</b>'+productHtml+'</div>':'')+'</div>';
     }).join('');box.dataset.loaded='true';
     if(!supplierFxRates)loadSupplierFxRates();
   }catch(error){console.error('Fornecedores:',error);box.textContent='Não foi possível carregar os fornecedores. '+(error.message||'Verifica as permissões da tabela.');}
@@ -619,6 +657,7 @@ function renderAcademyPaymentInstructions(){
 }
 document.getElementById('academyPaymentMethod')?.addEventListener('change',renderAcademyPaymentInstructions);
 async function loadAcademy(){
+ await loadFavoriteIds();
  const box=document.getElementById('academyCatalog');if(!box)return;box.textContent='A carregar catálogo...';
  try{
   const results=await Promise.all([
@@ -639,7 +678,7 @@ function renderAcademyCatalog(){
  const box=document.getElementById('academyCatalog'),cat=document.getElementById('academyCategoryFilter').value,type=document.getElementById('academyTypeFilter').value;
  const rows=academyProducts.filter(p=>(!cat||p.category_id===cat)&&(!type||p.product_type===type));
  if(!rows.length){box.textContent='Ainda não existem conteúdos publicados nesta categoria. Volta mais tarde.';return;}
- box.innerHTML=rows.map(p=>'<div class="item">'+(safeHttpUrl(p.cover_url)?'<img src="'+escapeHTML(safeHttpUrl(p.cover_url))+'" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:100%;max-height:170px;object-fit:cover;border-radius:10px">':'')+'<span class="pill">'+(p.product_type==='ebook'?'E-book':p.product_type==='online_course'?'Curso online':'Formação presencial')+'</span><h3>'+escapeHTML(p.title)+'</h3><p class="sub">'+escapeHTML(p.academy_categories?.name||'Academia')+'</p><p>'+escapeHTML(p.short_description||p.description||'Conteúdo da Academia.')+'</p>'+(p.instructor_name?'<p class="sub">Formador / autor: '+escapeHTML(p.instructor_name)+'</p>':'')+(p.workload_hours?'<p class="sub">Carga horária: '+escapeHTML(p.workload_hours)+' horas</p>':'')+'<strong>'+formatKz(p.price_kz)+'</strong><button class="dark" style="display:block;width:100%;margin-top:10px" onclick="openAcademyCheckout(\''+p.id+'\')">'+(p.product_type==='in_person'?'Inscrever-me':'Comprar agora')+'</button></div>').join('');
+ box.innerHTML=rows.map(p=>'<div class="item">'+(safeHttpUrl(p.cover_url)?'<img src="'+escapeHTML(safeHttpUrl(p.cover_url))+'" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:100%;max-height:170px;object-fit:cover;border-radius:10px">':'')+'<span class="pill">'+(p.product_type==='ebook'?'E-book':p.product_type==='online_course'?'Curso online':'Formação presencial')+'</span><h3>'+escapeHTML(p.title)+'</h3><p class="sub">'+escapeHTML(p.academy_categories?.name||'Academia')+'</p><p>'+escapeHTML(p.short_description||p.description||'Conteúdo da Academia.')+'</p>'+(p.instructor_name?'<p class="sub">Formador / autor: '+escapeHTML(p.instructor_name)+'</p>':'')+(p.workload_hours?'<p class="sub">Carga horária: '+escapeHTML(p.workload_hours)+' horas</p>':'')+'<strong>'+formatKz(p.price_kz)+'</strong><button class="soft" onclick="toggleFavorite(\'academy_product\',\''+p.id+'\')">'+(favoriteIds.academy_products.has(p.id)?'♥ Guardado':'♡ Guardar conteúdo')+'</button><button class="dark" style="display:block;width:100%;margin-top:10px" onclick="openAcademyCheckout(\''+p.id+'\')">'+(p.product_type==='in_person'?'Inscrever-me':'Comprar agora')+'</button></div>').join('');
 }
 function openAcademyCheckout(id){
  academySelected=academyProducts.find(p=>p.id===id);if(!academySelected)return;
