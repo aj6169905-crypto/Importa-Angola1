@@ -429,9 +429,9 @@ function formatSupplierPrice(p){
   const amount=supplierPriceNumber(p),source=String(p.currency||'USD').toUpperCase(),target=supplierDisplayCurrency;
   if(amount===null)return 'Preço sob consulta';
   if(source===target)return amount.toLocaleString('pt-AO',{maximumFractionDigits:2})+' '+(target==='AOA'?'Kz':target);
-  if(!supplierFxRates||!supplierFxRates[source]||!supplierFxRates[target])return amount.toLocaleString('pt-AO',{maximumFractionDigits:2})+' '+source+' (conversão indisponível)';
+  if(!supplierFxRates||!supplierFxRates[source]||!supplierFxRates[target])return amount.toLocaleString('pt-AO',{maximumFractionDigits:2})+' '+escapeHTML(source)+' (conversão indisponível)';
   const converted=amount*(Number(supplierFxRates[target])/Number(supplierFxRates[source]));
-  return converted.toLocaleString('pt-AO',{maximumFractionDigits:2})+' '+(target==='AOA'?'Kz':target)+' <span class="sub">('+amount.toLocaleString('pt-AO',{maximumFractionDigits:2})+' '+source+')</span>';
+  return converted.toLocaleString('pt-AO',{maximumFractionDigits:2})+' '+(target==='AOA'?'Kz':target)+' <span class="sub">('+amount.toLocaleString('pt-AO',{maximumFractionDigits:2})+' '+escapeHTML(source)+')</span>';
 }
 async function loadSupplierFxRates(){
   const info=document.getElementById('supplierRateInfo');if(!info)return;
