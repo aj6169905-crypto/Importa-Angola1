@@ -42,7 +42,29 @@ CREATE POLICY "Users read own favorites"
 DROP POLICY IF EXISTS "Users add own favorites" ON public.user_favorites;
 CREATE POLICY "Users add own favorites"
   ON public.user_favorites FOR INSERT TO authenticated
-  WITH CHECK (user_id = (SELECT auth.uid()));
+  WITH CHECK (
+    user_id = (SELECT auth.uid())
+    AND (
+      (supplier_id IS NOT NULL AND EXISTS (
+        SELECT 1 FROM public.suppliers s
+        WHERE s.id = supplier_id AND s.is_active = true
+          AND s.is_verified = true AND s.approval_status = 'approved'
+      ))
+      OR
+      (supplier_product_id IS NOT NULL AND EXISTS (
+        SELECT 1 FROM public.supplier_products p
+        JOIN public.suppliers s ON s.id = p.supplier_id
+        WHERE p.id = supplier_product_id AND p.is_active = true
+          AND p.approval_status = 'approved' AND s.is_active = true
+          AND s.is_verified = true AND s.approval_status = 'approved'
+      ))
+      OR
+      (academy_product_id IS NOT NULL AND EXISTS (
+        SELECT 1 FROM public.academy_products a
+        WHERE a.id = academy_product_id AND a.status = 'published'
+      ))
+    )
+  );
 
 DROP POLICY IF EXISTS "Users remove own favorites" ON public.user_favorites;
 CREATE POLICY "Users remove own favorites"
