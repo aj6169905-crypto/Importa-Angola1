@@ -355,7 +355,8 @@ function showPage(page){
   if(page==='academyPage')loadAcademy();
 }
 async function signIn(){
-  if(!sb||busyAuth)return;
+  if(busyAuth)return;
+  if(!sb){showMessage('authMsg','A ligação ao serviço de contas ainda não está pronta. Actualiza a página; se continuar, informa o suporte.');return;}
   const email=document.getElementById('email').value.trim(),password=document.getElementById('password').value;
   if(!email||!password){showMessage('authMsg','Preenche o email e a palavra-passe.');return;}
   busyAuth=true;const btn=document.getElementById('loginBtn');btn.disabled=true;btn.textContent='A entrar...';
@@ -367,7 +368,8 @@ async function signIn(){
   finally{busyAuth=false;btn.disabled=false;btn.textContent='Entrar';}
 }
 async function signUp(){
-  if(!sb||busyAuth)return;
+  if(busyAuth)return;
+  if(!sb){showMessage('authMsg','A ligação ao serviço de contas ainda não está pronta. Actualiza a página; se continuar, informa o suporte.');return;}
   const email=document.getElementById('email').value.trim(),password=document.getElementById('password').value;
   if(!email||!password){showMessage('authMsg','Preenche o email e a palavra-passe.');return;}
   if(password.length<8){showMessage('authMsg','A palavra-passe deve ter pelo menos 8 caracteres.');return;}
@@ -887,8 +889,18 @@ async function saveProfile(){
 }
 function initialize(){
   const loginBtn=document.getElementById('loginBtn'),registerBtn=document.getElementById('registerBtn');
-  loginBtn?.addEventListener('click',()=>{signIn().catch(error=>{console.error('Falha inesperada no login:',error);showMessage('authMsg','Não foi possível iniciar sessão: '+friendlyError(error));});});
-  registerBtn?.addEventListener('click',()=>{signUp().catch(error=>{console.error('Falha inesperada no registo:',error);showMessage('authMsg','Não foi possível criar a conta: '+friendlyError(error));});});
+  // Delegação no documento para manter os botões funcionais mesmo após renderizações da interface.
+  document.addEventListener('click',event=>{
+    const login=event.target.closest('#loginBtn');
+    const register=event.target.closest('#registerBtn');
+    if(!login&&!register)return;
+    event.preventDefault();
+    const action=login?signIn:signUp;
+    action().catch(error=>{
+      console.error('Falha inesperada na autenticação:',error);
+      showMessage('authMsg',(login?'Não foi possível iniciar sessão: ':'Não foi possível criar a conta: ')+friendlyError(error));
+    });
+  },true);
   if(!window.supabase||typeof window.supabase.createClient!=='function'){
     showMessage('authMsg','A ligação segura ao serviço de contas não foi carregada. Verifica a ligação à internet e tenta actualizar a página.');
     if(loginBtn)loginBtn.disabled=true;
