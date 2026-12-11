@@ -447,7 +447,7 @@ let favoriteIds={suppliers:new Set(),supplier_products:new Set(),academy_product
 async function loadFavoriteIds(){
   if(!currentUser)return false;
   const {data,error}=await sb.from('user_favorites').select('supplier_id,supplier_product_id,academy_product_id').eq('user_id',currentUser.id);
-  if(error){favoritesAvailable=false;console.warn('Favoritos indisponíveis até a migração ser aplicada:',error.message);return false;}
+  if(error){favoritesAvailable=false;console.warn('Favoritos indisponíveis; verificar tabela, políticas RLS e permissões:',error.message);return false;}
   favoritesAvailable=true;favoriteIds={suppliers:new Set(),supplier_products:new Set(),academy_products:new Set()};
   (data||[]).forEach(x=>{if(x.supplier_id)favoriteIds.suppliers.add(x.supplier_id);if(x.supplier_product_id)favoriteIds.supplier_products.add(x.supplier_product_id);if(x.academy_product_id)favoriteIds.academy_products.add(x.academy_product_id);});
   return true;
@@ -455,7 +455,7 @@ async function loadFavoriteIds(){
 async function toggleFavorite(type,id){
   const field=type==='supplier'?'supplier_id':type==='supplier_product'?'supplier_product_id':'academy_product_id';
   const set=type==='supplier'?favoriteIds.suppliers:type==='supplier_product'?favoriteIds.supplier_products:favoriteIds.academy_products;
-  if(!favoritesAvailable){alert('A área de favoritos ficará activa depois de a migração de base de dados ser aplicada.');return;}
+  if(!favoritesAvailable){alert('Não foi possível consultar os favoritos. Verifica a ligação, as permissões da conta e a estrutura user_favorites.');return;}
   try{
     if(set.has(id)){const {error}=await sb.from('user_favorites').delete().eq('user_id',currentUser.id).eq(field,id);if(error)throw error;}
     else{const {error}=await sb.from('user_favorites').insert({user_id:currentUser.id,[field]:id});if(error)throw error;}
@@ -467,7 +467,7 @@ async function toggleFavorite(type,id){
 }
 async function loadFavorites(){
   const box=document.getElementById('favoritesList');if(!box||!currentUser)return;box.textContent='A carregar favoritos...';
-  if(!await loadFavoriteIds()){box.textContent='A área de favoritos aguarda a activação da estrutura de dados. Os restantes módulos continuam disponíveis.';return;}
+  if(!await loadFavoriteIds()){box.textContent='Não foi possível carregar os favoritos. Verifica a ligação, as permissões da conta e a estrutura user_favorites. Os restantes módulos continuam disponíveis.';return;}
   const groups=[];
   for(const [field,table,title] of [['supplier_id','suppliers','Fornecedores'],['supplier_product_id','supplier_products','Produtos'],['academy_product_id','academy_products','Academia']]){
     const ids=[...favoriteIds[field==='supplier_id'?'suppliers':field==='supplier_product_id'?'supplier_products':'academy_products']];
