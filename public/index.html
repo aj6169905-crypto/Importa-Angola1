@@ -80,7 +80,7 @@ body:has(#bottomNav:not(.hidden)) main{padding-bottom:86px}
   <div id="authMsg" class="notice hidden" role="status" aria-live="polite"></div>
   <label for="email" data-i18n="email">Email</label><input id="email" type="email" autocomplete="email" placeholder="O teu email">
   <label for="password" data-i18n="password">Palavra-passe</label><input id="password" type="password" autocomplete="current-password" placeholder="Mínimo de 8 caracteres">
-  <div class="row"><button type="button" id="loginBtn" class="dark">Entrar</button><button type="button" id="registerBtn" class="primary">Criar conta</button></div>
+  <div class="row"><button id="loginBtn" class="dark" onclick="signIn()">Entrar</button><button id="registerBtn" class="primary" onclick="signUp()">Criar conta</button></div>
   <p class="sub">Se a confirmação por email estiver activa, confirma o teu endereço antes de entrar.</p>
 </section>
 <section id="appView" class="hidden">
@@ -355,8 +355,7 @@ function showPage(page){
   if(page==='academyPage')loadAcademy();
 }
 async function signIn(){
-  if(busyAuth)return;
-  if(!sb){showMessage('authMsg','A ligação ao serviço de contas ainda não está pronta. Actualiza a página; se continuar, informa o suporte.');return;}
+  if(!sb||busyAuth)return;
   const email=document.getElementById('email').value.trim(),password=document.getElementById('password').value;
   if(!email||!password){showMessage('authMsg','Preenche o email e a palavra-passe.');return;}
   busyAuth=true;const btn=document.getElementById('loginBtn');btn.disabled=true;btn.textContent='A entrar...';
@@ -888,38 +887,15 @@ async function saveProfile(){
   }
 }
 function initialize(){
-  const loginBtn=document.getElementById('loginBtn'),registerBtn=document.getElementById('registerBtn');
-  // Delegação no documento para manter os botões funcionais mesmo após renderizações da interface.
-  document.addEventListener('click',event=>{
-    const login=event.target.closest('#loginBtn');
-    const register=event.target.closest('#registerBtn');
-    if(!login&&!register)return;
-    event.preventDefault();
-    const action=login?signIn:signUp;
-    action().catch(error=>{
-      console.error('Falha inesperada na autenticação:',error);
-      showMessage('authMsg',(login?'Não foi possível iniciar sessão: ':'Não foi possível criar a conta: ')+friendlyError(error));
-    });
-  },true);
   if(!window.supabase||typeof window.supabase.createClient!=='function'){
-    showMessage('authMsg','A ligação segura ao serviço de contas não foi carregada. Verifica a ligação à internet e tenta actualizar a página.');
-    if(loginBtn)loginBtn.disabled=true;
-    if(registerBtn)registerBtn.disabled=true;
-    return;
+    showMessage('authMsg','A biblioteca de ligação não foi carregada. Actualiza a página e confirma a internet.');return;
   }
-  try{
-    sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-    sb.auth.onAuthStateChange((event,session)=>{setSession(session?.user||null);});
-    sb.auth.getSession().then(({data,error})=>{
-      if(error)throw error;
-      setSession(data.session?.user||null);
-    }).catch(error=>{console.error('Sessão:',error);showMessage('authMsg','Não foi possível verificar a sessão: '+friendlyError(error));});
-  }catch(error){
-    console.error('Inicialização do Supabase:',error);
-    showMessage('authMsg','A ligação ao serviço de contas falhou: '+friendlyError(error));
-    if(loginBtn)loginBtn.disabled=true;
-    if(registerBtn)registerBtn.disabled=true;
-  }
+  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  sb.auth.onAuthStateChange((event,session)=>{setSession(session?.user||null);});
+  sb.auth.getSession().then(({data,error})=>{
+    if(error)throw error;
+    setSession(data.session?.user||null);
+  }).catch(error=>{console.error('Sessão:',error);showMessage('authMsg','Não foi possível verificar a sessão: '+friendlyError(error));});
 }
 let deferredInstallPrompt = null;
 const installBanner = document.getElementById('appInstallBanner');
