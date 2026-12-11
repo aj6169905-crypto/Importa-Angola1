@@ -1,38 +1,46 @@
-# Importa Angola — preparação técnica para testes
-**Data:** 11 de Dezembro de 2026  
-**Ambiente alterado:** apenas a branch `preview/cloudflare-importa-angola` e o Worker de preview.  
-**Produção:** preservada; nenhum deploy foi feito para `importa-angola1`.
+# Importa Angola — estado técnico da versão 1.0.1
+**Actualizado:** 11 de Dezembro de 2026
 
-## Alterações desta sessão
-1. Adicionado `supabase/diagnostics/20261211_readiness_audit.sql`: quatro consultas somente de leitura para inventariar tabelas obrigatórias, RLS/policies/grants, funções críticas e buckets de Storage. Não altera dados nem estrutura.
-2. Actualizada a versão da cache PWA de `importa-angola-shell-v6` para `v7`, para forçar a renovação dos recursos estáticos nos dispositivos que já instalaram a aplicação.
-3. Corrigidas mensagens de erro da área de Favoritos: a interface já não presume que a migração está ausente quando qualquer consulta falha; agora orienta a verificar tabela, RLS, permissões e ligação.
+## Produção
+- Worker de produção: https://importa-angola1.aj6169905.workers.dev
+- Painel administrativo: https://importa-angola1.aj6169905.workers.dev/admin.html
+- Publicação do release: GitHub Actions run 48838073640 — success.
+- O frontend publicado inclui catálogo de fornecedores/produtos, favoritos, Academia, Premium, histórico e perfil.
+- IMPORTA AI mantém 3 consultas gratuitas por dia.
+- A página inicial, admin.html, manifesto PWA e Digital Asset Links responderam correctamente na verificação externa.
 
-## Verificações realizadas
-- O projecto Supabase `cebzzqdhwhftoremfyys` aparece como `ACTIVE_HEALTHY` na listagem de projectos.
-- O conector Supabase permite listar projectos, mas as operações de metadados e SQL desta sessão falharam com `MCP error -32600: You do not have permission to perform this action`. Isto é uma falha do conector nesta sessão; não prova falta de autorização no projecto nem que o projecto esteja inactivo.
-- Verificação sintáctica dos scripts inline passou em `public/index.html`, `public/admin.html` e `public/supplier-review.html`.
-- A workflow de preview publicou os commits anteriores com sucesso. A última publicação do Worker de preview observada antes deste relatório foi em 11-12-2026 00:07:58 UTC. O commit mais recente desta sessão ainda deve ser confirmado na workflow antes dos testes.
-- O Worker de produção manteve a versão anterior, sem alterações.
+## Supabase
+- Projecto correcto: `cebzzqhdhwftoremfyys`, estado ACTIVE_HEALTHY.
+- Migrações consultáveis pelo conector e SQL executável.
+- Dois perfis e duas atribuições administrativas; um fornecedor aprovado; quatro planos Premium.
+- Ainda sem produtos de fornecedor publicados, compras/enrollments da Academia ou favoritos de utilizadores.
+- Buckets `premium-proofs` e `academy-private` são privados.
+- `user_favorites` existe, tem RLS activo, e políticas limitam leitura/remoção aos próprios registos e inserção a fornecedores/produtos/conteúdos aprovados.
+- A função `save_my_profile` está presente e protegida para gravar o próprio perfil. A verificação estática não substitui um teste autenticado com conta real.
+- Verificação de segurança do Supabase não devolveu achados críticos. Permanecem avisos de revisão/optimização de funções SECURITY DEFINER; não foi desactivado RLS nem alargado acesso público.
 
-## Inventário esperado a confirmar no Supabase
-O código cliente/admin referencia, entre outras, estas tabelas: `profiles`, `calculation_history`, `suppliers`, `supplier_products`, `user_favorites`, `premium_plans`, `premium_payment_settings`, `premium_payment_requests`, `premium_subscriptions`, `importa_ja_students`, `academy_categories`, `academy_products`, `academy_cohorts`, `academy_orders`, `academy_payment_requests`, `academy_enrollments`, `academy_course_modules`, `academy_course_lessons`, `academy_lesson_progress`, `academy_attendance`, `academy_certificates`, `ai_daily_usage`, `ai_quota_reservations` e `ai_request_rate_limits`.
+## Android 1.0.1
+- App principal: `ao.importaangola.app`, versionCode 2.
+- Administração: `ao.importaangola.admin`, versionCode 2.
+- Builds APK e AAB assinados: app principal run 48838161528 — success; admin run 48838030667 — success.
+- Android SDK/API 36; Bubblewrap CLI 1.28.1.
+- Digital Asset Links publicado para ambos os package names.
+- Fingerprint SHA-256 extraído dos APKs: `1D:70:5A:1E:9F:B1:0A:7F:EF:2D:8E:83:97:79:DF:ED:62:9C:D7:25:22:52:AB:A1:26:0D:E6:22:33:E7:91:68`, coincidente com o fingerprint servido em produção.
+- O APK principal e o APK administrativo foram descarregados e extraídos para validação de assinatura. Não foram instalados num dispositivo Android físico nesta sessão.
+- Artefactos do GitHub Actions expiram após 7 dias; cópias APK desta entrega foram guardadas fora do repositório para instalação.
 
-O repositório contém actualmente apenas uma migration SQL versionada em `supabase/migrations` (marketplace/favoritos). Isso não prova que as restantes tabelas não existam: algumas alterações podem ter sido aplicadas directamente no projecto. Porém, é uma lacuna de rastreabilidade que deve ser reconciliada antes de futuras alterações de esquema.
+## Testes ainda necessários com conta/dispositivo real
+1. Instalar os APKs num Android físico e confirmar abertura TWA sem barra do navegador.
+2. Login, logout, recuperação de palavra-passe e sessão expirada.
+3. Gravação de perfil, histórico, favoritos e uploads.
+4. Submissão e aprovação de um produto de fornecedor.
+5. Pedido e aprovação de pagamento Premium.
+6. Compra, aprovação de pagamento, acesso a conteúdo e certificado na Academia.
+7. Teste real do IMPORTA AI e confirmação da quota.
+8. Revisão de política de privacidade, eliminação efectiva de conta, Data safety e requisitos da Google Play para Angola.
 
-## Bloqueios funcionais já conhecidos
-- O marketplace tem um fornecedor aprovado, mas ainda não tem produtos publicados; o fluxo produto-submissão-aprovação-publicação precisa de um registo real para E2E.
-- A Academia ainda não tem produtos publicados, compras ou inscrições para validar o ciclo completo.
-- A conversão automática de moeda continua intencionalmente desactivada até existir uma fonte com licença comercial adequada. O conversor manual continua disponível.
-- As traduções estão parciais: os elementos com `data-i18n` são traduzidos, mas muitos formulários, avisos e mensagens dinâmicas ainda não têm tradução integral.
-- A auditoria de segurança das políticas RLS e das funções `SECURITY DEFINER` continua pendente da leitura efectiva do esquema.
-
-## Plano de validação para a próxima sessão
-1. Executar separadamente as quatro consultas do ficheiro `supabase/diagnostics/20261211_readiness_audit.sql` no SQL Editor do projecto correcto.
-2. Comparar tabelas, colunas, constraints, RLS, policies, grants, funções e buckets com o código.
-3. Corrigir apenas diferenças confirmadas, com migrations aditivas e sem apagar dados.
-4. Testar autenticação, perfil, calculadora/histórico, fornecedores, favoritos, pagamentos Premium, Academia, biblioteca e certificados.
-5. Testar submissão e aprovação real de pelo menos um produto de fornecedor e um produto da Academia.
-6. Confirmar o último deploy do preview e testar em Android; só depois avaliar publicação em produção.
-
-**Critério de lançamento:** não publicar em produção enquanto houver erros de segurança, falhas de gravação, tabelas/funções em falta ou fluxos críticos sem teste.
+## Limites
+- A instalação directa por APK está preparada; a submissão à Google Play ainda não foi realizada.
+- Não há conteúdo de produtos ou Academia suficiente na base de dados para validar ciclos comerciais completos.
+- A taxa de câmbio permanece manual até haver fornecedor com licença comercial adequada.
+- As traduções ainda não estão completas em todas as mensagens e formulários.
