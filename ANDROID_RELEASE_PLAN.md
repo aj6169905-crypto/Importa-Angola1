@@ -10,9 +10,9 @@
 - **Aplicação Android principal:** package `ao.importaangola.app`, versionCode 2 / versionName 1.0.1.
 - **Aplicação Android administrativa:** package `ao.importaangola.admin`, versionCode 2 / versionName 1.0.1.
 - **Assinatura:** o workflow confirmou a presença dos quatro GitHub Actions Secrets e conseguiu gerar o pacote administrativo assinado.
-- **Build administrativo:** concluído com sucesso; APK e AAB carregados como artefactos temporários do GitHub Actions.
-- **Build principal:** a primeira tentativa falhou na leitura do ícone PNG pelo Bubblewrap. O manifesto foi corrigido para usar o SVG já validado e a segunda compilação está em execução.
-- **Google Play:** ainda não houve submissão nem publicação. A versão APK destina-se primeiro à instalação e teste directo.
+- **Build administrativo:** concluído com sucesso; APK e AAB carregados como artefactos temporários do GitHub Actions (run 48838030667).
+- **Build principal:** concluído com sucesso após corrigir o ícone TWA para SVG (run 48838161528); APK e AAB assinados carregados como artefactos temporários.
+- **Google Play:** ainda não houve submissão nem publicação. A versão APK destina-se primeiro à instalação e teste directo. O APK principal foi extraído e a assinatura/certificado foi verificada localmente; o SHA-256 do certificado coincide exactamente com o Digital Asset Links publicado.
 
 ## Arquitectura preservada
 
@@ -23,7 +23,7 @@
 
 ## Instalação e Digital Asset Links
 
-O ficheiro de produção `/.well-known/assetlinks.json` foi publicado e verificado. Contém os dois package names:
+O ficheiro de produção `/.well-known/assetlinks.json` foi publicado e verificado por leitura externa. Os dois APKs foram assinados com o mesmo certificado e o fingerprint extraído de ambos coincide exactamente com o ficheiro publicado. Contém os dois package names:
 - `ao.importaangola.app`
 - `ao.importaangola.admin`
 
