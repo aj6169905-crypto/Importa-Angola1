@@ -81,7 +81,7 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
   <section id="aiPage" class="hidden">
     <button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title ai-title"><img class="ai-mark" src="./importa-ai.svg" alt=""><span>IMPORTA AI</span></div>
     <p class="sub">Assistente para importação, fornecedores, logística e negócios em Angola.</p>
-    <div id="quotaMsg" class="notice">Tens até 10 consultas gratuitas por dia.</div>
+    <div id="quotaMsg" class="notice">Tens até 3 consultas gratuitas por dia.</div>
     <div id="quotaCounter" class="notice" aria-live="polite">A carregar o teu saldo de consultas...</div>
     <label for="aiQuestion">Escreve a tua pergunta</label><textarea id="aiQuestion" rows="4" placeholder="Ex.: Como importar produtos da China para Angola?"></textarea>
     <button id="aiBtn" class="dark" onclick="askAI()">Enviar pergunta</button>
@@ -265,8 +265,8 @@ async function refreshAiQuota(){
     const {data,error}=await sb.rpc('get_ai_quota_status');
     if(error)throw error;
     if(data?.is_premium){box.textContent='Plano Premium activo — consultas sem limite diário gratuito.';return;}
-    const used=Math.max(0,Number(data?.used)||0),rawRemaining=Number(data?.remaining),remaining=Number.isFinite(rawRemaining)?Math.max(0,rawRemaining):Math.max(0,10-used);
-    box.textContent='Consumiste '+used+' '+(used===1?'consulta':'consultas')+'. Restam '+remaining+' das tuas 10 consultas gratuitas de hoje.';
+    const used=Math.max(0,Number(data?.used)||0),rawRemaining=Number(data?.remaining),remaining=Number.isFinite(rawRemaining)?Math.max(0,rawRemaining):Math.max(0,3-used);
+    box.textContent='Consumiste '+used+' '+(used===1?'consulta':'consultas')+'. Restam '+remaining+' das tuas 3 consultas gratuitas de hoje.';
   }catch(error){console.error('Quota IMPORTA AI:',error);box.textContent='Não foi possível actualizar o contador de consultas.';}
 }
 async function askAI(){
@@ -282,7 +282,7 @@ async function askAI(){
       let detail=error.message||'Erro ao contactar a função.';
       const status=error.context?.status;
       try{if(error.context&&typeof error.context.clone==='function'){const body=await error.context.clone().json();detail=body.error||body.message||detail;}}catch(_){}
-      if(status===429){await refreshAiQuota();showMessage('quotaMsg','Atingiste o limite de 10 consultas gratuitas de hoje ou o limite temporário de pedidos. Consulta as opções Premium ou aguarda um minuto.');return;}
+      if(status===429){await refreshAiQuota();showMessage('quotaMsg','Atingiste o limite de 3 consultas gratuitas de hoje ou o limite temporário de pedidos. Consulta as opções Premium ou aguarda um minuto.');return;}
       if(status===401){showMessage('quotaMsg','A tua sessão expirou. Sai da conta e entra novamente.');return;}
       await refreshAiQuota();showMessage('quotaMsg','Não foi possível obter resposta: '+detail);return;
     }
