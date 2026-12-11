@@ -43,10 +43,30 @@ button{transition:transform .15s ease,filter .15s ease}button:hover:not(:disable
 footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
 @media(max-width:420px){main{padding:12px;padding-bottom:22px}.card{padding:15px}.grid{gap:8px}.tile{padding:13px;min-height:112px}.account-row{align-items:stretch}.account-row .account-logout{margin-left:auto}}
 @media(max-width:360px){.row{flex-wrap:wrap}.row>*{flex:1 1 100%}.account-row .account-logout{flex:0 0 auto}}
+
+/* Mobile dashboard refresh */
+.app-header{padding:18px 16px 20px;border-radius:0 0 24px 24px;box-shadow:0 5px 18px rgba(8,22,43,.14)}
+.brand-row{max-width:760px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand-row>div{min-width:0}.language-control{display:flex;align-items:center;gap:7px;flex:0 0 auto;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:5px 9px;color:#fff;font-size:12px}
+.language-control select{width:auto;max-width:132px;margin:0;padding:7px 21px 7px 7px;border:0;background:transparent;color:#fff;font-size:12px;font-weight:700}
+.language-control option{background:#fff;color:#172033}
+#appView{padding-bottom:18px}.dashboard-welcome{padding:18px;background:linear-gradient(125deg,#10213d,#1b355a);color:#fff;border:0;border-radius:18px;box-shadow:0 8px 22px rgba(16,29,53,.12)}
+.dashboard-welcome .eyebrow{font-size:11px;letter-spacing:1.1px;text-transform:uppercase;color:#e4c77e;font-weight:800}.dashboard-welcome h2{font-size:21px;line-height:1.25;margin:8px 0}.dashboard-welcome p{font-size:13px;color:#d8e1ed;line-height:1.5;margin:0}
+.section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 2px 10px}.section-heading h3{font-size:16px;margin:0;color:var(--navy)}.section-heading span{font-size:11px;color:var(--muted)}
+#homePage .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+#homePage .tile{min-height:124px;border-radius:16px;padding:15px;box-shadow:0 3px 12px rgba(16,29,53,.045);display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+#homePage .tile .icon{width:39px;height:39px;display:grid;place-items:center;border-radius:12px;background:#f0f3f8;font-size:21px;margin-bottom:5px}
+#homePage .tile b{font-size:14px;line-height:1.25;margin:2px 0}#homePage .tile small{font-size:11px;line-height:1.35;color:var(--muted)}
+#homePage .tile.ai-tile{background:linear-gradient(145deg,#fffaf0,#fff);border-color:#e8d6a9}#homePage .ai-tile .ai-mark{width:39px;height:39px;flex-basis:39px;margin-bottom:5px}
+.nav{position:fixed;left:0;right:0;bottom:0;max-width:760px;margin:auto;border-radius:16px 16px 0 0;box-shadow:0 -5px 18px rgba(16,29,53,.09);padding:7px 4px calc(7px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);backdrop-filter:blur(12px)}
+.nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px;font-size:10px;line-height:1.15;white-space:normal}.nav button.active{background:#f1f4f8;color:var(--navy);font-weight:800}
+body:has(#bottomNav:not(.hidden)) main{padding-bottom:86px}
+@media(max-width:420px){.brand-row{align-items:flex-start}.logo{font-size:21px}.language-control{padding:4px 7px}.language-control select{max-width:106px;font-size:11px}#homePage .tile{min-height:118px;padding:13px}}
+@media(min-width:600px){#homePage .grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
 <body>
-<header><div class="logo">IMPORTA <span>ANGOLA</span></div><div class="tagline">Aprende, calcula, importa e transforma oportunidades em negócios.</div></header>
+<header class="app-header"><div class="brand-row"><div><div class="logo">IMPORTA <span>ANGOLA</span></div><div class="tagline" data-i18n="tagline">Aprende, calcula, importa e transforma oportunidades em negócios.</div></div><label class="language-control"><span>🌐</span><select id="appLanguage" aria-label="Idioma da aplicação"><option value="pt">PT · Português</option><option value="fr">FR · Français</option><option value="en">EN · English</option><option value="es">ES · Español</option><option value="zh">中文 · 中文</option></select></label></div></header>
 <main>
 <div id="appInstallBanner" class="card hidden" role="region" aria-label="Instalar IMPORTA ANGOLA" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
   <img src="./icons/icon-192.svg" alt="" width="48" height="48" style="border-radius:12px">
@@ -55,28 +75,35 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
   <button id="appInstallDismiss" class="soft" type="button" aria-label="Fechar aviso de instalação">Agora não</button>
 </div>
 <section id="authView" class="card">
-  <div class="title">Bem-vindo ao IMPORTA ANGOLA</div>
-  <p class="sub">Entra na tua conta ou cria uma conta para começar.</p>
+  <div class="title" data-i18n="welcome">Bem-vindo ao IMPORTA ANGOLA</div>
+  <p class="sub" data-i18n="authIntro">Entra na tua conta ou cria uma conta para começar.</p>
   <div id="authMsg" class="notice hidden" role="status" aria-live="polite"></div>
-  <label for="email">Email</label><input id="email" type="email" autocomplete="email" placeholder="O teu email">
-  <label for="password">Palavra-passe</label><input id="password" type="password" autocomplete="current-password" placeholder="Mínimo de 8 caracteres">
+  <label for="email" data-i18n="email">Email</label><input id="email" type="email" autocomplete="email" placeholder="O teu email">
+  <label for="password" data-i18n="password">Palavra-passe</label><input id="password" type="password" autocomplete="current-password" placeholder="Mínimo de 8 caracteres">
   <div class="row"><button id="loginBtn" class="dark" onclick="signIn()">Entrar</button><button id="registerBtn" class="primary" onclick="signUp()">Criar conta</button></div>
   <p class="sub">Se a confirmação por email estiver activa, confirma o teu endereço antes de entrar.</p>
 </section>
 <section id="appView" class="hidden">
+  <div id="premiumPersistentBanner" class="notice" style="position:sticky;top:0;z-index:6;background:#fff5d9;color:#604a15;border:1px solid #ead59b;box-shadow:0 3px 12px rgba(16,29,53,.08)">
+    <b>⭐ IMPORTA ANGOLA PREMIUM</b><span> — Desbloqueia vantagens e acompanha melhor os teus negócios.</span>
+    <button class="primary" style="margin:8px 0 0;width:100%" onclick="showPage('premiumPage')">Conhecer planos Premium</button>
+  </div>
   <div class="card"><div class="row account-row"><div class="account-meta"><div class="sub">Bem-vindo(a) ao teu espaço de negócios</div><strong id="userEmail"></strong></div><button class="soft account-logout" onclick="signOut()">Sair</button></div><p><span class="pill">IMPORTA ANGOLA</span></p></div>
   <section id="homePage">
-    <div class="title">O que pretendes fazer hoje?</div>
+    <div class="dashboard-welcome"><div class="eyebrow" data-i18n="dashboardEyebrow">O TEU CENTRO DE IMPORTAÇÃO</div><h2 data-i18n="dashboardTitle">Transforma oportunidades em negócios.</h2><p data-i18n="dashboardText">Acede às ferramentas, encontra fornecedores e acompanha as tuas importações num só lugar.</p></div><div class="section-heading"><h3 data-i18n="quickAccess">Acesso rápido</h3><span data-i18n="chooseTool">Escolhe uma ferramenta</span></div><div class="title" data-i18n="homeTitle">O que pretendes fazer hoje?</div>
     <div class="grid">
-      <button class="tile ai-tile" onclick="showPage('aiPage')"><img class="ai-mark" src="./importa-ai.svg" alt=""><b>IMPORTA AI</b><small>Assistente inteligente</small></button>
-      <button class="tile" onclick="showPage('calcPage')"><span class="icon">🧮</span><b>Calculadora</b><small>Calcular custos e lucros</small></button>
-      <button class="tile" onclick="showPage('supPage')"><span class="icon">🌍</span><b>Fornecedores</b><small>Consultar fornecedores</small></button>
+      <button class="tile ai-tile" onclick="showPage('aiPage')"><img class="ai-mark" src="./importa-ai.svg" alt=""><b>IMPORTA AI</b><small data-i18n="aiSub">Assistente inteligente</small></button>
+      <button class="tile" onclick="showPage('calcPage')"><span class="icon">🧮</span><b data-i18n="calculator">Calculadora</b><small data-i18n="calcSub">Calcular custos e lucros</small></button>
+      <button class="tile" onclick="showPage('supPage')"><span class="icon">🌍</span><b data-i18n="suppliers">Fornecedores</b><small data-i18n="suppliersSub">Consultar fornecedores</small></button>
       <button class="tile" onclick="showPage('premiumPage')"><span class="icon">⭐</span><b>Premium</b><small>Funcionalidades exclusivas</small></button>
-      <button class="tile" onclick="showPage('academyPage')"><span class="icon">🎓</span><b>Academia</b><small>E-books, cursos e formações</small></button>
-      <button class="tile" onclick="showPage('historyPage')"><span class="icon">📚</span><b>Histórico</b><small>Os teus cálculos</small></button>
-      <button class="tile" onclick="showPage('profilePage')"><span class="icon">👤</span><b>Meu perfil</b><small>Dados da tua conta</small></button>
+      <button class="tile" onclick="showPage('academyPage')"><span class="icon">🎓</span><b data-i18n="academy">Academia</b><small data-i18n="academySub">E-books, cursos e formações</small></button>
+      <button class="tile" onclick="showPage('favoritesPage')"><span class="icon">♥</span><b data-i18n="favorites">Favoritos</b><small data-i18n="favoritesSub">Fornecedores, produtos e conteúdos guardados</small></button>
+      <button class="tile" onclick="showPage('historyPage')"><span class="icon">📚</span><b data-i18n="history">Histórico</b><small data-i18n="historySub">Os teus cálculos</small></button>
+      <button class="tile" onclick="showPage('profilePage')"><span class="icon">👤</span><b data-i18n="profile">Meu perfil</b><small data-i18n="profileSub">Dados da tua conta</small></button>
     </div>
     <div class="notice">Pesquisa sempre a reputação dos fornecedores antes de efectuares pagamentos.</div>
+    <div class="notice" style="background:#fdf5df;color:#604a15"><b>⭐ Desbloqueia mais oportunidades com o Premium</b><p>Mais vantagens para acompanhares os teus negócios e importações.</p><button class="primary" onclick="showPage('premiumPage')">Conhecer o Premium</button></div>
+    <div class="card"><div class="title">🤝 Acompanhamento para os teus negócios</div><p class="sub">Precisas de orientação para importar, desenvolver o teu negócio ou participar numa formação? Fala directamente com a equipa Zungueiro D’Benguela.</p><a href="https://wa.me/244975689718" target="_blank" rel="noopener noreferrer"><button class="dark" style="width:100%">Falar no WhatsApp</button></a><p class="sub">Suporte: <a href="mailto:zungueirobenguela@gmail.com">zungueirobenguela@gmail.com</a><br>Telefone: <a href="tel:+244956175802">+244 956 175 802</a></p></div>
   </section>
   <section id="aiPage" class="hidden">
     <button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title ai-title"><img class="ai-mark" src="./importa-ai.svg" alt=""><span>IMPORTA AI</span></div>
@@ -88,16 +115,72 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
     <div id="aiAnswer" class="card hidden"><div class="title">Resposta do IMPORTA AI</div><div id="aiAnswerText" class="answer"></div></div>
   </section>
   <section id="calcPage" class="hidden">
-    <button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">🧮 Calculadora de importação</div>
-    <label for="goods">Preço dos produtos (Kz)</label><input id="goods" type="number" min="0" step="0.01" placeholder="0">
-    <label for="freight">Frete internacional (Kz)</label><input id="freight" type="number" min="0" step="0.01" placeholder="0">
-    <label for="other">Outros custos (Kz)</label><input id="other" type="number" min="0" step="0.01" placeholder="0">
-    <label for="margin">Margem de lucro (%)</label><input id="margin" type="number" min="0" step="0.01" value="30">
-    <button class="dark" onclick="calculate()">Calcular</button><div id="calcResult" class="card hidden"></div>
+    <button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">🧮 Calculadoras práticas</div>
+    <div class="row" style="flex-wrap:wrap;margin:12px 0"><button class="dark" id="calcTabImport" onclick="showCalculator('import')">Importação</button><button class="soft" id="calcTabCurrency" onclick="showCalculator('currency')">Moedas</button><button class="soft" id="calcTabProfit" onclick="showCalculator('profit')">Lucro</button><button class="soft" id="calcTabIdeal" onclick="showCalculator('ideal')">Preço ideal</button></div>
+    <div id="calcImportPanel" class="card"><div class="title">Custo estimado da importação</div><p class="sub">Introduz os valores na mesma moeda ou converte-os antes.</p>
+      <label for="goods">Valor dos produtos (Kz)</label><input id="goods" type="number" min="0" step="0.01" placeholder="Ex.: 150000">
+      <label for="freight">Frete e transporte (Kz)</label><input id="freight" type="number" min="0" step="0.01" placeholder="Ex.: 35000">
+      <label for="other">Outros custos (Kz)</label><input id="other" type="number" min="0" step="0.01" placeholder="0">
+      <label for="margin">Margem de lucro (%)</label><input id="margin" type="number" min="0" step="0.01" value="30">
+      <button class="dark" onclick="calculate()">Calcular importação</button><div id="calcResult" class="card hidden"></div>
+    </div>
+    <div id="calcCurrencyPanel" class="card hidden"><div class="title">Conversor de moedas</div><p class="sub">Insere a taxa de câmbio que pretendes utilizar. A taxa não é actualizada automaticamente.</p>
+      <label for="currencyAmount">Montante</label><input id="currencyAmount" type="number" min="0" step="0.01" placeholder="100">
+      <label for="currencyRate">Taxa (1 unidade estrangeira em Kz)</label><input id="currencyRate" type="number" min="0.0001" step="0.0001" placeholder="Ex.: 950">
+      <label for="currencyCode">Moeda</label><input id="currencyCode" maxlength="8" value="USD" placeholder="USD, EUR, CNY">
+      <button class="dark" onclick="calculateCurrency()">Converter para Kz</button><div id="currencyResult" class="notice hidden"></div>
+    </div>
+    <div id="calcProfitPanel" class="card hidden"><div class="title">Calculadora de lucro</div>
+      <label for="profitCost">Custo total (Kz)</label><input id="profitCost" type="number" min="0" step="0.01" placeholder="100000">
+      <label for="profitSale">Preço de venda (Kz)</label><input id="profitSale" type="number" min="0" step="0.01" placeholder="150000">
+      <button class="dark" onclick="calculateProfit()">Calcular lucro</button><div id="profitResult" class="notice hidden"></div>
+    </div>
+    <div id="calcIdealPanel" class="card hidden"><div class="title">Calculadora de preço ideal</div>
+      <label for="idealCost">Custo total por unidade (Kz)</label><input id="idealCost" type="number" min="0" step="0.01" placeholder="10000">
+      <label for="idealMargin">Margem pretendida (%)</label><input id="idealMargin" type="number" min="0" max="99.99" step="0.01" value="30">
+      <button class="dark" onclick="calculateIdealPrice()">Calcular preço ideal</button><div id="idealResult" class="notice hidden"></div>
+    </div>
   </section>
-  <section id="supPage" class="hidden"><button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">🌍 Fornecedores</div><div id="supplierList" class="card">A carregar fornecedores...</div></section>
+  <section id="supPage" class="hidden">
+    <button class="soft" onclick="showPage('homePage')">← Voltar</button>
+    <div class="title" data-i18n="suppliersTitle">🌍 Fornecedores</div>
+    <div class="row" style="margin:10px 0">
+      <button type="button" class="dark" id="supplierCatalogTab" onclick="showSupplierArea('catalog')" data-i18n="approvedSuppliers">Fornecedores aprovados</button>
+      <button type="button" class="soft" id="supplierRegisterTab" onclick="showSupplierArea('register')" data-i18n="applySupplier">Candidatar-me como fornecedor</button>
+    </div>
+    <div id="supplierRegisterArea">
+    <div class="card"><div class="title" data-i18n="presentCompany">Queres apresentar a tua empresa?</div><p class="sub">Cria o teu perfil de fornecedor e submete-o para validação. Só os perfis aprovados pela administração ficam visíveis no catálogo.</p>
+      <div id="supplierRegistrationStatus" class="notice">A verificar o teu registo...</div>
+      <form id="supplierRegistrationForm">
+        <label for="supplierBusinessName">Nome da empresa / fornecedor</label><input id="supplierBusinessName" required maxlength="180">
+        <label for="supplierCountry">País</label><input id="supplierCountry" required maxlength="100" placeholder="Ex.: China">
+        <label for="supplierCity">Cidade</label><input id="supplierCity" maxlength="100">
+        <label for="supplierCategory">Categoria de produtos</label><input id="supplierCategory" maxlength="120" placeholder="Ex.: Cosméticos, electrónica, vestuário">
+        <label for="supplierWebsite">Website (opcional)</label><input id="supplierWebsite" type="url" maxlength="500" placeholder="https://">
+        <label for="supplierContact">Contacto comercial</label><input id="supplierContact" required maxlength="180" placeholder="WhatsApp, email ou telefone">
+        <label for="supplierDescription">Apresentação da empresa</label><textarea id="supplierDescription" rows="3" maxlength="1500"></textarea>
+        <button class="dark" type="submit" id="supplierRegisterBtn">Enviar perfil para validação</button>
+      </form>
+      <p id="supplierRegistrationMessage" class="sub" aria-live="polite"></p>
+    </div>
+    <div id="supplierProductCard" class="card hidden"><div class="title">Adicionar produtos</div><p class="sub">Podes adicionar produtos enquanto o perfil está em análise. Os produtos só serão publicados depois da aprovação do fornecedor e de cada produto.</p>
+      <form id="supplierProductForm">
+        <label for="supplierProductName">Nome do produto</label><input id="supplierProductName" required maxlength="180">
+        <label for="supplierProductCategory">Categoria</label><input id="supplierProductCategory" maxlength="120">
+        <label for="supplierProductDescription">Descrição</label><textarea id="supplierProductDescription" rows="3" maxlength="1500"></textarea>
+        <label for="supplierProductImage">URL da fotografia (opcional)</label><input id="supplierProductImage" type="url" maxlength="1000" placeholder="https://">
+        <label for="supplierProductUrl">Link do produto (opcional)</label><input id="supplierProductUrl" type="url" maxlength="1000" placeholder="https://">
+        <div class="row"><div><label for="supplierProductPrice">Preço indicativo</label><input id="supplierProductPrice" type="number" min="0" step="0.01" placeholder="Ex.: 5,50"></div><div><label for="supplierProductCurrency">Moeda</label><select id="supplierProductCurrency"><option value="USD">USD — Dólar</option><option value="EUR">EUR — Euro</option><option value="CNY">CNY — Yuan chinês</option><option value="INR">INR — Rupia indiana</option><option value="AED">AED — Dirham</option><option value="ZAR">ZAR — Rand</option><option value="AOA">AOA — Kwanza</option><option value="XAF">XAF — Franco CFA</option><option value="XOF">XOF — Franco CFA</option></select></div></div>
+        <button class="dark" type="submit" id="supplierProductSubmit">Enviar produto para validação</button>
+      </form><p id="supplierProductMessage" class="sub" aria-live="polite"></p><div id="supplierOwnProducts"></div>
+    </div>
+    </div>
+    <div id="supplierCatalogArea" class="hidden">
+      <div class="card"><div class="title" data-i18n="supplierCatalog">Catálogo de fornecedores aprovados</div><p class="sub">Consulta empresas verificadas e os respectivos produtos publicados. Apenas fornecedores e produtos aprovados aparecem nesta área.</p><label for="supplierCurrencyView">Mostrar preços em</label><select id="supplierCurrencyView"><option value="AOA">Kwanzas (Kz)</option><option value="USD">Dólares (USD)</option><option value="EUR">Euros (EUR)</option></select><p id="supplierRateInfo" class="sub">A preparar taxas de referência...</p><div id="supplierList">A carregar fornecedores...</div></div>
+    </div>
+  </section>
   <section id="premiumPage" class="hidden">
-    <button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">⭐ IMPORTA ANGOLA PREMIUM</div>
+    <button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title" data-i18n="premiumTitle">⭐ IMPORTA ANGOLA PREMIUM</div>
     <div id="premiumStatus" class="card">A verificar a tua assinatura...</div>
     <div id="premiumPlanCard" class="card">A carregar plano disponível...</div>
     <div id="premiumPaymentForm" class="card hidden">
@@ -117,7 +200,7 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
   </section>
   <section id="academyPage" class="hidden">
     <button class="soft" onclick="showPage('homePage')">← Voltar</button>
-    <div class="title">🎓 Academia Zungueiro D’Benguela</div>
+    <div class="title" data-i18n="academyTitle">🎓 Academia Zungueiro D’Benguela</div>
     <p class="sub">Aprende, desenvolve competências e transforma conhecimento em oportunidades.</p>
     <div class="card">
       <label for="academyCategoryFilter">Categoria</label><select id="academyCategoryFilter"><option value="">Todas as categorias</option></select>
@@ -143,19 +226,59 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
     <div id="academyLibrary" class="card hidden"><div class="title">Biblioteca de aprendizagem</div><div id="academyLibraryContent"></div></div>
     <div class="card"><div class="title">🔎 Validar certificado da Academia</div><p class="sub">Introduz o código impresso no certificado para confirmar a sua autenticidade.</p><label for="academyPublicCertCode">Código do certificado</label><input id="academyPublicCertCode" placeholder="AZB-2026-XXXXXXXXXX" maxlength="40"><button class="soft" onclick="verifyAcademyCertificate()">Validar código</button><div id="academyPublicCertResult" class="sub" aria-live="polite"></div></div>
   </section>
-  <section id="historyPage" class="hidden"><button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">📚 Histórico de cálculos</div><div id="historyList" class="card">A carregar histórico...</div></section>
+  <section id="favoritesPage" class="hidden"><button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title" data-i18n="myFavorites">♥ Os meus favoritos</div><p class="sub">Guarda fornecedores, produtos e conteúdos da Academia para os encontrares rapidamente.</p><div id="favoritesList" class="card">A carregar favoritos...</div></section>
+  <section id="historyPage" class="hidden"><button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title" data-i18n="calcHistory">📚 Histórico de cálculos</div><div id="historyList" class="card">A carregar histórico...</div></section>
   <section id="profilePage" class="hidden">
-    <button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title">👤 Meu perfil</div>
-    <div class="card"><p id="profileEmail" class="sub"></p><label for="fullName">Nome completo</label><input id="fullName" maxlength="120" autocomplete="name" placeholder="O teu nome completo"><label for="phone">Telefone</label><input id="phone" type="tel" maxlength="32" autocomplete="tel" inputmode="tel" placeholder="9XXXXXXXX"><button id="saveProfileBtn" class="dark" onclick="saveProfile()">Guardar perfil</button><p id="profileMsg" class="sub" aria-live="polite"></p><hr><p class="sub"><a href="./delete-account.html">Solicitar eliminação da conta e dos dados</a></p><p class="sub">Suporte: aj6169905@gmail.com</p></div>
+    <button class="soft" onclick="showPage('homePage')">← Voltar</button><div class="title" data-i18n="myProfile">👤 Meu perfil</div>
+    <div class="card"><p id="profileEmail" class="sub"></p><label for="fullName">Nome completo</label><input id="fullName" maxlength="120" autocomplete="name" placeholder="O teu nome completo"><label for="phone">Telefone</label><input id="phone" type="tel" maxlength="32" autocomplete="tel" inputmode="tel" placeholder="9XXXXXXXX"><button id="saveProfileBtn" class="dark" onclick="saveProfile()">Guardar perfil</button><p id="profileMsg" class="sub" aria-live="polite"></p><hr><p class="sub"><a href="./delete-account.html">Solicitar eliminação da conta e dos dados</a></p><p class="sub">Suporte: <a href="mailto:zungueirobenguela@gmail.com">zungueirobenguela@gmail.com</a><br>Telefone: <a href="tel:+244956175802">+244 956 175 802</a></p></div>
   </section>
 </section>
 </main>
 <nav id="bottomNav" class="nav hidden">
-<button data-page="homePage" onclick="showPage('homePage')">⌂<br>Início</button><button data-page="aiPage" onclick="showPage('aiPage')">🤖<br>AI</button><button data-page="calcPage" onclick="showPage('calcPage')">🧮<br>Calcular</button><button data-page="supPage" onclick="showPage('supPage')">🌍<br>Fornecedores</button>
+<button data-page="homePage" onclick="showPage('homePage')" data-i18n="navHome">⌂<span>Início</span></button><button data-page="aiPage" onclick="showPage('aiPage')" data-i18n="navAI">🤖<span>AI</span></button><button data-page="calcPage" onclick="showPage('calcPage')" data-i18n="navCalc">🧮<span>Calcular</span></button><button data-page="supPage" onclick="showPage('supPage')" data-i18n="navSuppliers">🌍<span>Fornecedores</span></button><button data-page="profilePage" onclick="showPage('profilePage')" data-i18n="navAccount">👤<span>Conta</span></button>
 </nav>
-<footer>IMPORTA ANGOLA • Zungueiro D'Benguela</footer>
+<footer>IMPORTA ANGOLA • Zungueiro D'Benguela<br><a href='mailto:zungueirobenguela@gmail.com'>zungueirobenguela@gmail.com</a> · <a href='tel:+244956175802'>956 175 802</a></footer>
 <script>
 'use strict';
+const APP_TRANSLATIONS={
+pt:{tagline:'Aprende, calcula, importa e transforma oportunidades em negócios.',language:'Idioma',welcome:'Bem-vindo ao IMPORTA ANGOLA',authIntro:'Entra na tua conta ou cria uma conta para começar.',email:'Email',password:'Palavra-passe',homeTitle:'O que pretendes fazer hoje?',aiSub:'Assistente inteligente',calculator:'Calculadora',calcSub:'Calcular custos e lucros',suppliers:'Fornecedores',suppliersSub:'Consultar fornecedores',favorites:'Favoritos',favoritesSub:'Fornecedores, produtos e conteúdos guardados',academy:'Academia',academySub:'E-books, cursos e formações',history:'Histórico',historySub:'Os teus cálculos',profile:'Meu perfil',profileSub:'Dados da tua conta',suppliersTitle:'🌍 Fornecedores',approvedSuppliers:'Fornecedores aprovados',applySupplier:'Candidatar-me como fornecedor',supplierCatalog:'Catálogo de fornecedores aprovados',presentCompany:'Queres apresentar a tua empresa?',premiumTitle:'⭐ IMPORTA ANGOLA PREMIUM',academyTitle:'🎓 Academia Zungueiro D’Benguela',myFavorites:'♥ Os meus favoritos',calcHistory:'📚 Histórico de cálculos',myProfile:'👤 Meu perfil',navHome:'⌂<span>Início</span>',navAI:'🤖<span>AI</span>',navCalc:'🧮<span>Calcular</span>',navSuppliers:'🌍<span>Fornecedores</span>',dashboardEyebrow:'O TEU CENTRO DE IMPORTAÇÃO',dashboardTitle:'Transforma oportunidades em negócios.',dashboardText:'Acede às ferramentas, encontra fornecedores e acompanha as tuas importações num só lugar.',quickAccess:'Acesso rápido',chooseTool:'Escolhe uma ferramenta',navAccount:'👤<span>Conta</span>'},
+fr:{tagline:'Apprends, calcule, importe et transforme les opportunités en affaires.',language:'Langue',welcome:'Bienvenue sur IMPORTA ANGOLA',authIntro:'Connectez-vous ou créez un compte pour commencer.',email:'E-mail',password:'Mot de passe',homeTitle:'Que souhaitez-vous faire aujourd’hui ?',aiSub:'Assistant intelligent',calculator:'Calculatrice',calcSub:'Calculer les coûts et les bénéfices',suppliers:'Fournisseurs',suppliersSub:'Consulter les fournisseurs',favorites:'Favoris',favoritesSub:'Fournisseurs, produits et contenus enregistrés',academy:'Académie',academySub:'E-books, cours et formations',history:'Historique',historySub:'Vos calculs',profile:'Mon profil',profileSub:'Informations de votre compte',suppliersTitle:'🌍 Fournisseurs',approvedSuppliers:'Fournisseurs approuvés',applySupplier:'Devenir fournisseur',supplierCatalog:'Catalogue des fournisseurs approuvés',presentCompany:'Vous souhaitez présenter votre entreprise ?',premiumTitle:'⭐ IMPORTA ANGOLA PREMIUM',academyTitle:'🎓 Académie Zungueiro D’Benguela',myFavorites:'♥ Mes favoris',calcHistory:'📚 Historique des calculs',myProfile:'👤 Mon profil',navHome:'⌂<span>Accueil</span>',navAI:'🤖<span>IA</span>',navCalc:'🧮<span>Calculer</span>',navSuppliers:'🌍<span>Fournisseurs</span>',dashboardEyebrow:'VOTRE CENTRE D’IMPORTATION',dashboardTitle:'Transformez les opportunités en affaires.',dashboardText:'Accédez aux outils, trouvez des fournisseurs et suivez vos importations au même endroit.',quickAccess:'Accès rapide',chooseTool:'Choisissez un outil',navAccount:'👤<span>Compte</span>'},
+en:{tagline:'Learn, calculate, import and turn opportunities into business.',language:'Language',welcome:'Welcome to IMPORTA ANGOLA',authIntro:'Sign in or create an account to get started.',email:'Email',password:'Password',homeTitle:'What would you like to do today?',aiSub:'Smart assistant',calculator:'Calculator',calcSub:'Calculate costs and profits',suppliers:'Suppliers',suppliersSub:'Browse suppliers',favorites:'Favorites',favoritesSub:'Saved suppliers, products and content',academy:'Academy',academySub:'E-books, courses and training',history:'History',historySub:'Your calculations',profile:'My profile',profileSub:'Your account details',suppliersTitle:'🌍 Suppliers',approvedSuppliers:'Approved suppliers',applySupplier:'Apply as a supplier',supplierCatalog:'Approved supplier catalogue',presentCompany:'Would you like to present your company?',premiumTitle:'⭐ IMPORTA ANGOLA PREMIUM',academyTitle:'🎓 Zungueiro D’Benguela Academy',myFavorites:'♥ My favorites',calcHistory:'📚 Calculation history',myProfile:'👤 My profile',navHome:'⌂<span>Home</span>',navAI:'🤖<span>AI</span>',navCalc:'🧮<span>Calculate</span>',navSuppliers:'🌍<span>Suppliers</span>',dashboardEyebrow:'YOUR IMPORT HUB',dashboardTitle:'Turn opportunities into business.',dashboardText:'Access your tools, find suppliers and track your imports in one place.',quickAccess:'Quick access',chooseTool:'Choose a tool',navAccount:'👤<span>Account</span>'},
+es:{tagline:'Aprende, calcula, importa y transforma oportunidades en negocios.',language:'Idioma',welcome:'Bienvenido a IMPORTA ANGOLA',authIntro:'Inicia sesión o crea una cuenta para comenzar.',email:'Correo electrónico',password:'Contraseña',homeTitle:'¿Qué quieres hacer hoy?',aiSub:'Asistente inteligente',calculator:'Calculadora',calcSub:'Calcular costes y beneficios',suppliers:'Proveedores',suppliersSub:'Consultar proveedores',favorites:'Favoritos',favoritesSub:'Proveedores, productos y contenidos guardados',academy:'Academia',academySub:'E-books, cursos y formación',history:'Historial',historySub:'Tus cálculos',profile:'Mi perfil',profileSub:'Datos de tu cuenta',suppliersTitle:'🌍 Proveedores',approvedSuppliers:'Proveedores aprobados',applySupplier:'Solicitar ser proveedor',supplierCatalog:'Catálogo de proveedores aprobados',presentCompany:'¿Quieres presentar tu empresa?',premiumTitle:'⭐ IMPORTA ANGOLA PREMIUM',academyTitle:'🎓 Academia Zungueiro D’Benguela',myFavorites:'♥ Mis favoritos',calcHistory:'📚 Historial de cálculos',myProfile:'👤 Mi perfil',navHome:'⌂<span>Inicio</span>',navAI:'🤖<span>IA</span>',navCalc:'🧮<span>Calcular</span>',navSuppliers:'🌍<span>Proveedores</span>',dashboardEyebrow:'TU CENTRO DE IMPORTACIÓN',dashboardTitle:'Convierte oportunidades en negocios.',dashboardText:'Accede a herramientas, encuentra proveedores y sigue tus importaciones en un solo lugar.',quickAccess:'Acceso rápido',chooseTool:'Elige una herramienta',navAccount:'👤<span>Cuenta</span>'},
+zh:{tagline:'学习、计算、进口，把机会转化为生意。',language:'语言',welcome:'欢迎使用 IMPORTA ANGOLA',authIntro:'登录或创建账户以开始使用。',email:'电子邮箱',password:'密码',homeTitle:'今天你想做什么？',aiSub:'智能助手',calculator:'计算器',calcSub:'计算成本和利润',suppliers:'供应商',suppliersSub:'浏览供应商',favorites:'收藏',favoritesSub:'已收藏的供应商、产品和内容',academy:'学院',academySub:'电子书、课程和培训',history:'历史记录',historySub:'你的计算记录',profile:'我的资料',profileSub:'账户资料',suppliersTitle:'🌍 供应商',approvedSuppliers:'已批准的供应商',applySupplier:'申请成为供应商',supplierCatalog:'已批准供应商目录',presentCompany:'想介绍你的公司吗？',premiumTitle:'⭐ IMPORTA ANGOLA PREMIUM',academyTitle:'🎓 Zungueiro D’Benguela 学院',myFavorites:'♥ 我的收藏',calcHistory:'📚 计算历史',myProfile:'👤 我的资料',navHome:'⌂<span>首页</span>',navAI:'🤖<span>AI</span>',navCalc:'🧮<span>计算</span>',navSuppliers:'🌍<span>供应商</span>'}
+};
+
+const APP_EXTRA_TRANSLATIONS={
+fr:{
+'Bem-vindo(a) ao teu espaço de negócios':'Bienvenue dans votre espace professionnel','O que pretendes fazer hoje?':'Que souhaitez-vous faire aujourd’hui ?','Assistente para importação, fornecedores, logística e negócios em Angola.':'Assistant pour l’importation, les fournisseurs, la logistique et les affaires en Angola.','Tens até 3 consultas gratuitas por dia.':'Vous avez jusqu’à 3 consultations gratuites par jour.','Escreve a tua pergunta':'Écrivez votre question','Enviar pergunta':'Envoyer la question','Calculadoras práticas':'Calculateurs pratiques','Importação':'Importation','Moedas':'Devises','Lucro':'Bénéfice','Preço ideal':'Prix idéal','Custo estimado da importação':'Coût estimé de l’importation','Valor dos produtos (Kz)':'Valeur des produits (Kz)','Frete e transporte (Kz)':'Fret et transport (Kz)','Outros custos (Kz)':'Autres coûts (Kz)','Margem de lucro (%)':'Marge bénéficiaire (%)','Calcular importação':'Calculer l’importation','Conversor de moedas':'Convertisseur de devises','Montante':'Montant','Moeda':'Devise','Converter para Kz':'Convertir en Kz','Custo total (Kz)':'Coût total (Kz)','Preço de venda (Kz)':'Prix de vente (Kz)','Calcular lucro':'Calculer le bénéfice','Meu perfil':'Mon profil','Nome completo':'Nom complet','Telefone':'Téléphone','Guardar perfil':'Enregistrer le profil','Sair':'Déconnexion','Voltar':'Retour','Fornecedores aprovados':'Fournisseurs approuvés','Catálogo de fornecedores aprovados':'Catalogue des fournisseurs approuvés','Academia Zungueiro D’Benguela':'Académie Zungueiro D’Benguela','Os meus favoritos':'Mes favoris','Histórico de cálculos':'Historique des calculs','Ainda não existem fornecedores aprovados.':'Aucun fournisseur approuvé pour le moment.','Ainda não tens compras ou inscrições.':'Vous n’avez pas encore d’achats ou d’inscriptions.','A carregar...':'Chargement...','A carregar histórico...':'Chargement de l’historique...','A carregar fornecedores...':'Chargement des fournisseurs...'
+},
+en:{
+'Bem-vindo(a) ao teu espaço de negócios':'Welcome to your business space','O que pretendes fazer hoje?':'What would you like to do today?','Assistente para importação, fornecedores, logística e negócios em Angola.':'Assistant for importing, suppliers, logistics and business in Angola.','Tens até 3 consultas gratuitas por dia.':'You get up to 3 free queries per day.','Escreve a tua pergunta':'Write your question','Enviar pergunta':'Send question','Calculadoras práticas':'Practical calculators','Importação':'Import','Moedas':'Currency','Lucro':'Profit','Preço ideal':'Ideal price','Custo estimado da importação':'Estimated import cost','Valor dos produtos (Kz)':'Product value (Kz)','Frete e transporte (Kz)':'Freight and transport (Kz)','Outros custos (Kz)':'Other costs (Kz)','Margem de lucro (%)':'Profit margin (%)','Calcular importação':'Calculate import costs','Conversor de moedas':'Currency converter','Montante':'Amount','Moeda':'Currency','Converter para Kz':'Convert to Kz','Custo total (Kz)':'Total cost (Kz)','Preço de venda (Kz)':'Selling price (Kz)','Calcular lucro':'Calculate profit','Meu perfil':'My profile','Nome completo':'Full name','Telefone':'Phone','Guardar perfil':'Save profile','Sair':'Sign out','Voltar':'Back','Fornecedores aprovados':'Approved suppliers','Catálogo de fornecedores aprovados':'Approved supplier catalogue','Academia Zungueiro D’Benguela':'Zungueiro D’Benguela Academy','Os meus favoritos':'My favorites','Histórico de cálculos':'Calculation history','Ainda não existem fornecedores aprovados.':'There are no approved suppliers yet.','Ainda não tens compras ou inscrições.':'You do not have any purchases or enrolments yet.','A carregar...':'Loading...','A carregar histórico...':'Loading history...','A carregar fornecedores...':'Loading suppliers...'
+},
+es:{
+'Bem-vindo(a) ao teu espaço de negócios':'Bienvenido a tu espacio de negocios','O que pretendes fazer hoje?':'¿Qué quieres hacer hoy?','Assistente para importação, fornecedores, logística e negócios em Angola.':'Asistente para importación, proveedores, logística y negocios en Angola.','Tens até 3 consultas gratuitas por dia.':'Tienes hasta 3 consultas gratuitas al día.','Escreve a tua pergunta':'Escribe tu pregunta','Enviar pergunta':'Enviar pregunta','Calculadoras práticas':'Calculadoras prácticas','Importação':'Importación','Moedas':'Monedas','Lucro':'Beneficio','Preço ideal':'Precio ideal','Custo estimado da importação':'Coste estimado de importación','Valor dos produtos (Kz)':'Valor de los productos (Kz)','Frete e transporte (Kz)':'Flete y transporte (Kz)','Outros custos (Kz)':'Otros costes (Kz)','Margem de lucro (%)':'Margen de beneficio (%)','Calcular importação':'Calcular importación','Conversor de moedas':'Conversor de monedas','Montante':'Importe','Moeda':'Moneda','Converter para Kz':'Convertir a Kz','Custo total (Kz)':'Coste total (Kz)','Preço de venda (Kz)':'Precio de venta (Kz)','Calcular lucro':'Calcular beneficio','Meu perfil':'Mi perfil','Nome completo':'Nombre completo','Telefone':'Teléfono','Guardar perfil':'Guardar perfil','Sair':'Salir','Voltar':'Volver','Fornecedores aprovados':'Proveedores aprobados','Catálogo de fornecedores aprovados':'Catálogo de proveedores aprobados','Academia Zungueiro D’Benguela':'Academia Zungueiro D’Benguela','Os meus favoritos':'Mis favoritos','Histórico de cálculos':'Historial de cálculos','Ainda não existem fornecedores aprovados.':'Todavía no hay proveedores aprobados.','Ainda não tens compras ou inscrições.':'Aún no tienes compras ni inscripciones.','A carregar...':'Cargando...','A carregar histórico...':'Cargando historial...','A carregar fornecedores...':'Cargando proveedores...'
+},
+zh:{
+'Bem-vindo(a) ao teu espaço de negócios':'欢迎来到你的商业空间','O que pretendes fazer hoje?':'今天你想做什么？','Assistente para importação, fornecedores, logística e negócios em Angola.':'提供安哥拉进口、供应商、物流和商业咨询的助手。','Tens até 3 consultas gratuitas por dia.':'每天最多可免费咨询 3 次。','Escreve a tua pergunta':'输入你的问题','Enviar pergunta':'发送问题','Calculadoras práticas':'实用计算器','Importação':'进口','Moedas':'货币','Lucro':'利润','Preço ideal':'理想售价','Custo estimado da importação':'预计进口成本','Valor dos produtos (Kz)':'商品金额（Kz）','Frete e transporte (Kz)':'运费和运输（Kz）','Outros custos (Kz)':'其他费用（Kz）','Margem de lucro (%)':'利润率（%）','Calcular importação':'计算进口成本','Conversor de moedas':'货币转换器','Montante':'金额','Moeda':'货币','Converter para Kz':'转换为 Kz','Custo total (Kz)':'总成本（Kz）','Preço de venda (Kz)':'销售价格（Kz）','Calcular lucro':'计算利润','Meu perfil':'我的资料','Nome completo':'全名','Telefone':'电话','Guardar perfil':'保存资料','Sair':'退出','Voltar':'返回','Fornecedores aprovados':'已批准的供应商','Catálogo de fornecedores aprovados':'已批准供应商目录','Academia Zungueiro D’Benguela':'Zungueiro D’Benguela 学院','Os meus favoritos':'我的收藏','Histórico de cálculos':'计算历史','Ainda não existem fornecedores aprovados.':'目前还没有获批的供应商。','Ainda não tens compras ou inscrições.':'你还没有购买或报名记录。','A carregar...':'加载中...','A carregar histórico...':'正在加载历史记录...','A carregar fornecedores...':'正在加载供应商...'
+}
+};
+function translateExtraText(root,lang){
+ const dict=APP_EXTRA_TRANSLATIONS[lang]||{};
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(node){const p=node.parentElement;if(!p||['SCRIPT','STYLE','TEXTAREA','INPUT','OPTION'].includes(p.tagName)||p.closest('[data-no-translate]'))return NodeFilter.FILTER_REJECT;return node.nodeValue.trim()?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;}});
+ const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+ for(const node of nodes){if(!node.dataset.iaOriginal)node.dataset.iaOriginal=node.nodeValue;const original=node.dataset.iaOriginal;const key=original.trim();if(dict[key]!==undefined){const translated=original.replace(key,dict[key]);if(node.nodeValue!==translated)node.nodeValue=translated;}else if(node.nodeValue!==original)node.nodeValue=original;}
+ root.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(el=>{if(!el.dataset.iaPlaceholder)el.dataset.iaPlaceholder=el.placeholder;const value=dict[el.dataset.iaPlaceholder];if(value!==undefined&&el.placeholder!==value)el.placeholder=value;});
+}
+
+function applyAppLanguage(lang){
+ const chosen=APP_TRANSLATIONS[lang]?lang:'pt';document.documentElement.lang=chosen==='zh'?'zh-CN':chosen;
+ document.querySelectorAll('[data-i18n]').forEach(el=>{const value=APP_TRANSLATIONS[chosen][el.dataset.i18n];if(value!==undefined)el.innerHTML=value;});
+ translateExtraText(document.body,chosen);
+ const select=document.getElementById('appLanguage');if(select)select.value=chosen;
+ try{localStorage.setItem('ia_language',chosen);}catch(_){}
+}
+document.getElementById('appLanguage')?.addEventListener('change',e=>applyAppLanguage(e.target.value));
+let iaTranslationObserverTimer;new MutationObserver(()=>{clearTimeout(iaTranslationObserverTimer);iaTranslationObserverTimer=setTimeout(()=>{let lang='pt';try{lang=localStorage.getItem('ia_language')||'pt';}catch(_){}translateExtraText(document.body,lang);},60);}).observe(document.body,{subtree:true,childList:true,characterData:true});
 const SUPABASE_URL='https://cebzzqhdhwftoremfyys.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_PV9_3L9seUsNaGFYlQ_pBg_TpBuAajv';
 const authView=document.getElementById('authView');
@@ -208,13 +331,25 @@ function setSession(user){
   if(activeUserId!==currentUser.id){activeUserId=currentUser.id;showPage('homePage');loadProfile();startPublicDataSync();}
   refreshAiQuota();
 }
+function showSupplierArea(area){
+  const catalog=area==='catalog';
+  document.getElementById('supplierCatalogArea')?.classList.toggle('hidden',!catalog);
+  document.getElementById('supplierRegisterArea')?.classList.toggle('hidden',catalog);
+  document.getElementById('supplierCatalogTab')?.classList.toggle('dark',catalog);
+  document.getElementById('supplierCatalogTab')?.classList.toggle('soft',!catalog);
+  document.getElementById('supplierRegisterTab')?.classList.toggle('dark',!catalog);
+  document.getElementById('supplierRegisterTab')?.classList.toggle('soft',catalog);
+  if(catalog)loadSuppliers();else loadSupplierRegistration();
+}
 function showPage(page){
   if(!currentUser)return;
-  const pages=['homePage','aiPage','calcPage','supPage','premiumPage','academyPage','historyPage','profilePage'];
+  const pages=['homePage','aiPage','calcPage','supPage','premiumPage','academyPage','favoritesPage','historyPage','profilePage'];
   if(!pages.includes(page))return;
   pages.forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==page));
   document.querySelectorAll('.nav button').forEach(btn=>btn.classList.toggle('active',btn.dataset.page===page));
-  if(page==='supPage')loadSuppliers();
+  if(page==='supPage'){showSupplierArea('catalog');loadSupplierRegistration();}
+  if(page==='aiPage')refreshAiQuota();
+  if(page==='favoritesPage')loadFavorites();
   if(page==='historyPage')loadHistory();
   if(page==='premiumPage')loadPremium();
   if(page==='academyPage')loadAcademy();
@@ -232,7 +367,8 @@ async function signIn(){
   finally{busyAuth=false;btn.disabled=false;btn.textContent='Entrar';}
 }
 async function signUp(){
-  if(!sb||busyAuth)return;
+  if(busyAuth)return;
+  if(!sb){showMessage('authMsg','A ligação ao serviço de contas ainda não está pronta. Actualiza a página; se continuar, informa o suporte.');return;}
   const email=document.getElementById('email').value.trim(),password=document.getElementById('password').value;
   if(!email||!password){showMessage('authMsg','Preenche o email e a palavra-passe.');return;}
   if(password.length<8){showMessage('authMsg','A palavra-passe deve ter pelo menos 8 caracteres.');return;}
@@ -282,7 +418,7 @@ async function askAI(){
       let detail=error.message||'Erro ao contactar a função.';
       const status=error.context?.status;
       try{if(error.context&&typeof error.context.clone==='function'){const body=await error.context.clone().json();detail=body.error||body.message||detail;}}catch(_){}
-      if(status===429){await refreshAiQuota();showMessage('quotaMsg','Atingiste o limite de 3 consultas gratuitas de hoje ou o limite temporário de pedidos. Consulta as opções Premium ou aguarda um minuto.');return;}
+      if(status===429){await refreshAiQuota();showMessage('quotaMsg','Atingiste o limite de 3 consultas gratuitas de hoje. Consulta as opções Premium para continuares a utilizar o IMPORTA AI.');return;}
       if(status===401){showMessage('quotaMsg','A tua sessão expirou. Sai da conta e entra novamente.');return;}
       await refreshAiQuota();showMessage('quotaMsg','Não foi possível obter resposta: '+detail);return;
     }
@@ -292,6 +428,30 @@ async function askAI(){
   }catch(error){console.error('IMPORTA AI:',error);await refreshAiQuota();showMessage('quotaMsg','Falha de ligação ao IMPORTA AI. Verifica a internet e tenta novamente.');}
   finally{btn.disabled=false;btn.textContent='Enviar pergunta';}
 }
+function showCalculator(name){
+ const names=['import','currency','profit','ideal'];
+ names.forEach(n=>{document.getElementById('calc'+({import:'Import',currency:'Currency',profit:'Profit',ideal:'Ideal'}[n])+'Panel').classList.toggle('hidden',n!==name);});
+ names.forEach(n=>{const key={import:'Import',currency:'Currency',profit:'Profit',ideal:'Ideal'}[n];const btn=document.getElementById('calcTab'+key);btn.className=n===name?'dark':'soft';});
+}
+function calculateCurrency(){
+ const amount=Number(document.getElementById('currencyAmount').value),rate=Number(document.getElementById('currencyRate').value),code=document.getElementById('currencyCode').value.trim().toUpperCase();
+ const out=document.getElementById('currencyResult');
+ if(!Number.isFinite(amount)||amount<0||!Number.isFinite(rate)||rate<=0||!code){showMessage('currencyResult','Introduz um montante, uma taxa válida e o código da moeda.');return;}
+ showMessage('currencyResult',amount.toLocaleString('pt-AO')+' '+code+' = '+formatKz(amount*rate),true);
+}
+function calculateProfit(){
+ const cost=Number(document.getElementById('profitCost').value),sale=Number(document.getElementById('profitSale').value),out=document.getElementById('profitResult');
+ if(!Number.isFinite(cost)||!Number.isFinite(sale)||cost<0||sale<0||cost===0){showMessage('profitResult','Introduz custos e preço de venda válidos.');return;}
+ const profit=sale-cost,margin=profit/cost*100,markup=profit/sale*100;
+ showMessage('profitResult','Lucro: '+formatKz(profit)+' · Margem sobre o custo: '+margin.toFixed(2)+'% · Lucro sobre a venda: '+(sale?markup.toFixed(2):'0')+'%',true);
+}
+function calculateIdealPrice(){
+ const cost=Number(document.getElementById('idealCost').value),margin=Number(document.getElementById('idealMargin').value),out=document.getElementById('idealResult');
+ if(!Number.isFinite(cost)||!Number.isFinite(margin)||cost<0||margin<0||margin>=100){showMessage('idealResult','Introduz um custo válido e uma margem entre 0 e 99,99%.');return;}
+ const price=cost/(1-margin/100);
+ showMessage('idealResult','Preço de venda sugerido: '+formatKz(price)+' · Lucro por unidade: '+formatKz(price-cost),true);
+}
+
 async function calculate(){
   const goods=Number(document.getElementById('goods').value),freight=Number(document.getElementById('freight').value),other=Number(document.getElementById('other').value),margin=Number(document.getElementById('margin').value);
   if([goods,freight,other,margin].some(n=>!Number.isFinite(n)||n<0)){alert('Introduz valores válidos e não negativos.');return;}
@@ -305,19 +465,149 @@ async function calculate(){
     }catch(error){console.error('Histórico:',error);}
   }
 }
-async function loadSuppliers(){
-  const box=document.getElementById('supplierList');box.textContent='A carregar fornecedores...';
+let supplierFxRates=null,supplierFxDate=null,supplierFxPromise=null,supplierDisplayCurrency='AOA';
+function supplierPriceNumber(p){
+  if(p.price_amount!==undefined&&p.price_amount!==null&&Number.isFinite(Number(p.price_amount)))return Number(p.price_amount);
+  const raw=String(p.price_text||'').replace(/\s/g,'').replace(/,/g,'.');
+  const match=raw.match(/\d+(?:\.\d+)?/);return match?Number(match[0]):null;
+}
+function formatSupplierPrice(p){
+  const amount=supplierPriceNumber(p),source=String(p.currency||'USD').toUpperCase(),target=supplierDisplayCurrency;
+  if(amount===null)return 'Preço sob consulta';
+  if(source===target)return amount.toLocaleString('pt-AO',{maximumFractionDigits:2})+' '+(target==='AOA'?'Kz':target);
+  if(!supplierFxRates||!supplierFxRates[source]||!supplierFxRates[target])return amount.toLocaleString('pt-AO',{maximumFractionDigits:2})+' '+escapeHTML(source)+' (conversão indisponível)';
+  const converted=amount*(Number(supplierFxRates[target])/Number(supplierFxRates[source]));
+  return converted.toLocaleString('pt-AO',{maximumFractionDigits:2})+' '+(target==='AOA'?'Kz':target)+' <span class="sub">('+amount.toLocaleString('pt-AO',{maximumFractionDigits:2})+' '+escapeHTML(source)+')</span>';
+}
+async function loadSupplierFxRates(){
+  const info=document.getElementById('supplierRateInfo');if(!info)return;
+  supplierFxRates=null;
+  info.textContent='Taxas automáticas ainda não configuradas. Os preços são apresentados na moeda original até existir uma fonte autorizada para utilização comercial.';
+}
+
+document.getElementById('supplierCurrencyView')?.addEventListener('change',e=>{
+  supplierDisplayCurrency=e.target.value;
+  if(document.getElementById('supplierList')?.dataset.loaded==='true')loadSuppliers();
+});
+let favoriteIds={suppliers:new Set(),supplier_products:new Set(),academy_products:new Set()},favoritesAvailable=true;
+async function loadFavoriteIds(){
+  if(!currentUser)return false;
+  const {data,error}=await sb.from('user_favorites').select('supplier_id,supplier_product_id,academy_product_id').eq('user_id',currentUser.id);
+  if(error){favoritesAvailable=false;console.warn('Favoritos indisponíveis; verificar tabela, políticas RLS e permissões:',error.message);return false;}
+  favoritesAvailable=true;favoriteIds={suppliers:new Set(),supplier_products:new Set(),academy_products:new Set()};
+  (data||[]).forEach(x=>{if(x.supplier_id)favoriteIds.suppliers.add(x.supplier_id);if(x.supplier_product_id)favoriteIds.supplier_products.add(x.supplier_product_id);if(x.academy_product_id)favoriteIds.academy_products.add(x.academy_product_id);});
+  return true;
+}
+async function toggleFavorite(type,id){
+  const field=type==='supplier'?'supplier_id':type==='supplier_product'?'supplier_product_id':'academy_product_id';
+  const set=type==='supplier'?favoriteIds.suppliers:type==='supplier_product'?favoriteIds.supplier_products:favoriteIds.academy_products;
+  if(!favoritesAvailable){alert('Não foi possível consultar os favoritos. Verifica a ligação, as permissões da conta e a estrutura user_favorites.');return;}
   try{
-    const {data,error}=await sb.from('suppliers').select('name,country,city,category,platform,website,contact,description,is_verified').eq('is_active',true).order('name',{ascending:true});
+    if(set.has(id)){const {error}=await sb.from('user_favorites').delete().eq('user_id',currentUser.id).eq(field,id);if(error)throw error;}
+    else{const {error}=await sb.from('user_favorites').insert({user_id:currentUser.id,[field]:id});if(error)throw error;}
+    await loadFavoriteIds();
+    if(!document.getElementById('favoritesPage').classList.contains('hidden'))await loadFavorites();
+    if(!document.getElementById('supPage').classList.contains('hidden'))await loadSuppliers();
+    if(!document.getElementById('academyPage').classList.contains('hidden'))renderAcademyCatalog();
+  }catch(error){alert('Não foi possível actualizar os favoritos: '+(error.message||'Erro desconhecido'));}
+}
+async function loadFavorites(){
+  const box=document.getElementById('favoritesList');if(!box||!currentUser)return;box.textContent='A carregar favoritos...';
+  if(!await loadFavoriteIds()){box.textContent='Não foi possível carregar os favoritos. Verifica a ligação, as permissões da conta e a estrutura user_favorites. Os restantes módulos continuam disponíveis.';return;}
+  const groups=[];
+  for(const [field,table,title] of [['supplier_id','suppliers','Fornecedores'],['supplier_product_id','supplier_products','Produtos'],['academy_product_id','academy_products','Academia']]){
+    const ids=[...favoriteIds[field==='supplier_id'?'suppliers':field==='supplier_product_id'?'supplier_products':'academy_products']];
+    if(!ids.length)continue;
+    const cols=table==='suppliers'?'id,name,country,city':table==='supplier_products'?'id,name,currency,price_text':'id,title,product_type,price_kz';
+    const {data,error}=await sb.from(table).select(cols).in('id',ids);if(error)throw error;
+    groups.push('<h3>'+title+'</h3>'+(data||[]).map(x=>'<div class="item"><b>'+escapeHTML(x.name||x.title)+'</b><p class="sub">'+escapeHTML(x.country||x.city||x.currency||x.product_type||'')+'</p><button class="soft" onclick="toggleFavorite(\''+(field==='supplier_id'?'supplier':field==='supplier_product_id'?'supplier_product':'academy_product')+'\',\''+x.id+'\')">Remover dos favoritos</button></div>').join(''));
+  }
+  box.innerHTML=groups.join('')||'Ainda não guardaste favoritos. Usa o coração junto dos fornecedores, produtos ou conteúdos da Academia.';
+}
+async function loadSuppliers(){
+  const box=document.getElementById('supplierList');box.dataset.loaded='false';box.textContent='A carregar fornecedores...';await loadFavoriteIds();
+  try{
+    const {data,error}=await sb.from('suppliers').select('id,name,country,city,category,platform,website,contact,description,is_verified').eq('is_active',true).eq('is_verified',true).eq('approval_status','approved').order('name',{ascending:true});
     if(error)throw error;
-    if(!data||data.length===0){box.textContent='Ainda não existem fornecedores disponíveis.';return;}
+    if(!data||data.length===0){box.dataset.loaded='true';box.textContent='Ainda não existem fornecedores validados disponíveis.';return;}
+    const ids=data.map(x=>x.id);
+    let productResult=await sb.from('supplier_products').select('id,supplier_id,name,category,description,image_url,product_url,price_text,price_amount,currency').in('supplier_id',ids).eq('approval_status','approved').eq('is_active',true).order('name');
+    if(productResult.error&&/price_amount|column/i.test(productResult.error.message||'')){
+      productResult=await sb.from('supplier_products').select('id,supplier_id,name,category,description,image_url,product_url,price_text,currency').in('supplier_id',ids).eq('approval_status','approved').eq('is_active',true).order('name');
+    }
+    if(productResult.error)throw productResult.error;
+    const products=productResult.data||[];
     box.innerHTML=data.map(item=>{
       const safeWebsite=safeHttpUrl(item.website);
       const website=safeWebsite?'<p><a href="'+escapeHTML(safeWebsite)+'" target="_blank" rel="noopener noreferrer">Visitar website</a></p>':'';
-      return '<div class="item"><strong>'+escapeHTML(item.name)+'</strong><p class="sub">'+escapeHTML([item.city,item.country].filter(Boolean).join(', '))+'</p><p>'+escapeHTML(item.category||item.platform||'')+'</p><p>'+escapeHTML(item.description||'')+'</p><p>'+escapeHTML(item.contact||'')+'</p>'+(item.is_verified?'<span class="pill">Fornecedor verificado</span>':'')+website+'</div>';
-    }).join('');
+      const list=(products||[]).filter(p=>p.supplier_id===item.id);
+      const productHtml=list.map(p=>'<div class="item"><b>'+escapeHTML(p.name)+'</b><p class="sub">'+escapeHTML(p.category||'')+' · '+formatSupplierPrice(p)+'</p><button class="soft" onclick="toggleFavorite(\'supplier_product\',\''+p.id+'\')">'+(favoriteIds.supplier_products.has(p.id)?'♥ Guardado':'♡ Guardar produto')+'</button><p>'+escapeHTML(p.description||'')+'</p>'+(safeHttpUrl(p.image_url)?'<p><a href="'+escapeHTML(safeHttpUrl(p.image_url))+'" target="_blank" rel="noopener noreferrer">Ver fotografia</a></p>':'')+(safeHttpUrl(p.product_url)?'<p><a href="'+escapeHTML(safeHttpUrl(p.product_url))+'" target="_blank" rel="noopener noreferrer">Abrir produto</a></p>':'')+'</div>').join('');
+      return '<div class="item"><strong>'+escapeHTML(item.name)+'</strong><button class="soft" onclick="toggleFavorite(\'supplier\',\''+item.id+'\')">'+(favoriteIds.suppliers.has(item.id)?'♥ Guardado':'♡ Guardar fornecedor')+'</button><p class="sub">'+escapeHTML([item.city,item.country].filter(Boolean).join(', '))+'</p><p>'+escapeHTML(item.category||item.platform||'')+'</p><p>'+escapeHTML(item.description||'')+'</p><p>'+escapeHTML(item.contact||'')+'</p><span class="pill">Fornecedor verificado</span>'+website+(productHtml?'<div><b>Produtos aprovados</b>'+productHtml+'</div>':'')+'</div>';
+    }).join('');box.dataset.loaded='true';
+    if(!supplierFxRates)loadSupplierFxRates();
   }catch(error){console.error('Fornecedores:',error);box.textContent='Não foi possível carregar os fornecedores. '+(error.message||'Verifica as permissões da tabela.');}
 }
+async function loadSupplierRegistration(){
+  const status=document.getElementById('supplierRegistrationStatus');
+  if(!currentUser||!status)return;
+  const {data,error}=await sb.from('suppliers').select('id,name,country,city,category,website,contact,description,approval_status,rejection_reason').eq('owner_id',currentUser.id).maybeSingle();
+  if(error){status.textContent='Não foi possível consultar o teu registo: '+error.message;return;}
+  if(!data){status.textContent='Ainda não tens um perfil de fornecedor. Preenche o formulário para solicitar validação.';return;}
+  const form=document.getElementById('supplierRegistrationForm');
+  const editable=data.approval_status==='pending'||data.approval_status==='rejected';
+  form.dataset.supplierId=data.id;
+  form.classList.toggle('hidden',!editable);
+  if(editable){
+    document.getElementById('supplierBusinessName').value=data.name||'';
+    document.getElementById('supplierCountry').value=data.country||'';
+    document.getElementById('supplierCity').value=data.city||'';
+    document.getElementById('supplierCategory').value=data.category||'';
+    document.getElementById('supplierWebsite').value=data.website||'';
+    document.getElementById('supplierContact').value=data.contact||'';
+    document.getElementById('supplierDescription').value=data.description||'';
+    document.getElementById('supplierRegisterBtn').textContent=data.approval_status==='rejected'?'Corrigir e reenviar para validação':'Actualizar cadastro pendente';
+  }
+  status.textContent='Perfil "'+data.name+'": '+({pending:'Pendente de validação. Podes actualizar os dados enquanto aguarda análise.',approved:'Aprovado. Já podes adicionar produtos.',rejected:'Rejeitado. Corrige os dados e reenvia para validação.'}[data.approval_status]||data.approval_status)+(data.rejection_reason?' Motivo: '+data.rejection_reason:'');
+  document.getElementById('supplierProductCard').classList.remove('hidden');
+  await loadOwnSupplierProducts(data.id);
+  document.getElementById('supplierProductForm').dataset.supplierId=data.id;
+}
+async function loadOwnSupplierProducts(supplierId){
+  const box=document.getElementById('supplierOwnProducts');if(!box)return;
+  const {data,error}=await sb.from('supplier_products').select('name,approval_status,rejection_reason,price_text,currency').eq('supplier_id',supplierId).order('submitted_at',{ascending:false});
+  if(error){box.textContent='Não foi possível carregar os teus produtos: '+error.message;return;}
+  box.innerHTML='<h4>Os teus produtos submetidos</h4>'+((data||[]).map(p=>'<div class="item"><b>'+escapeHTML(p.name)+'</b><p class="sub">'+escapeHTML(p.price_text||'Preço não indicado')+' '+escapeHTML(p.currency||'')+' · '+escapeHTML(p.approval_status)+(p.rejection_reason?' · '+escapeHTML(p.rejection_reason):'')+'</p></div>').join('')||'<p class="sub">Ainda não submeteste produtos.</p>');
+}
+document.getElementById('supplierRegistrationForm')?.addEventListener('submit',async e=>{
+  e.preventDefault();const btn=document.getElementById('supplierRegisterBtn');btn.disabled=true;
+  try{
+    const payload={owner_id:currentUser.id,name:document.getElementById('supplierBusinessName').value.trim(),country:document.getElementById('supplierCountry').value.trim(),city:document.getElementById('supplierCity').value.trim()||null,category:document.getElementById('supplierCategory').value.trim()||null,website:document.getElementById('supplierWebsite').value.trim()||null,contact:document.getElementById('supplierContact').value.trim(),description:document.getElementById('supplierDescription').value.trim()||null,is_verified:false,is_active:false,approval_status:'pending'};
+    const form=document.getElementById('supplierRegistrationForm');
+    const supplierId=form.dataset.supplierId;
+    let result;
+    if(supplierId){
+      result=await sb.from('suppliers').update({...payload,approval_status:'pending',is_verified:false,is_active:false}).eq('id',supplierId);
+    }else{
+      result=await sb.from('suppliers').insert(payload);
+    }
+    if(result.error)throw result.error;
+    showMessage('supplierRegistrationMessage',supplierId?'Cadastro actualizado e reenviado para validação.':'Perfil enviado para validação. Aguarda a análise da equipa.',true);
+    await loadSupplierRegistration();
+  }catch(error){showMessage('supplierRegistrationMessage','Não foi possível enviar o perfil: '+error.message);}
+  finally{btn.disabled=false;}
+});
+document.getElementById('supplierProductForm')?.addEventListener('submit',async e=>{
+  e.preventDefault();const form=e.currentTarget,btn=document.getElementById('supplierProductSubmit');btn.disabled=true;
+  try{
+    const priceRaw=document.getElementById('supplierProductPrice').value.trim(),currency=(document.getElementById('supplierProductCurrency').value.trim()||'USD').toUpperCase();
+    const payload={supplier_id:form.dataset.supplierId,owner_id:currentUser.id,name:document.getElementById('supplierProductName').value.trim(),category:document.getElementById('supplierProductCategory').value.trim()||null,description:document.getElementById('supplierProductDescription').value.trim()||null,image_url:document.getElementById('supplierProductImage').value.trim()||null,product_url:document.getElementById('supplierProductUrl').value.trim()||null,price_text:priceRaw||null,currency,approval_status:'pending'};
+    let saved=await sb.from('supplier_products').insert({...payload,price_amount:priceRaw===''?null:Number(priceRaw),price_updated_at:priceRaw?new Date().toISOString():null});
+    if(saved.error&&/price_amount|price_updated_at|column/i.test(saved.error.message||''))saved=await sb.from('supplier_products').insert(payload);
+    if(saved.error)throw saved.error;
+    form.reset();document.getElementById('supplierProductCurrency').value='USD';showMessage('supplierProductMessage','Produto enviado para validação. Ainda não ficará visível no catálogo.',true);await loadOwnSupplierProducts(form.dataset.supplierId);
+  }catch(error){showMessage('supplierProductMessage','Não foi possível enviar o produto: '+error.message);}
+  finally{btn.disabled=false;}
+});
 async function loadHistory(){
   const box=document.getElementById('historyList');box.textContent='A carregar histórico...';
   try{
@@ -415,6 +705,7 @@ function renderAcademyPaymentInstructions(){
 }
 document.getElementById('academyPaymentMethod')?.addEventListener('change',renderAcademyPaymentInstructions);
 async function loadAcademy(){
+ await loadFavoriteIds();
  const box=document.getElementById('academyCatalog');if(!box)return;box.textContent='A carregar catálogo...';
  try{
   const results=await Promise.all([
@@ -435,7 +726,7 @@ function renderAcademyCatalog(){
  const box=document.getElementById('academyCatalog'),cat=document.getElementById('academyCategoryFilter').value,type=document.getElementById('academyTypeFilter').value;
  const rows=academyProducts.filter(p=>(!cat||p.category_id===cat)&&(!type||p.product_type===type));
  if(!rows.length){box.textContent='Ainda não existem conteúdos publicados nesta categoria. Volta mais tarde.';return;}
- box.innerHTML=rows.map(p=>'<div class="item">'+(safeHttpUrl(p.cover_url)?'<img src="'+escapeHTML(safeHttpUrl(p.cover_url))+'" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:100%;max-height:170px;object-fit:cover;border-radius:10px">':'')+'<span class="pill">'+(p.product_type==='ebook'?'E-book':p.product_type==='online_course'?'Curso online':'Formação presencial')+'</span><h3>'+escapeHTML(p.title)+'</h3><p class="sub">'+escapeHTML(p.academy_categories?.name||'Academia')+'</p><p>'+escapeHTML(p.short_description||p.description||'Conteúdo da Academia.')+'</p>'+(p.instructor_name?'<p class="sub">Formador / autor: '+escapeHTML(p.instructor_name)+'</p>':'')+(p.workload_hours?'<p class="sub">Carga horária: '+escapeHTML(p.workload_hours)+' horas</p>':'')+'<strong>'+formatKz(p.price_kz)+'</strong><button class="dark" style="display:block;width:100%;margin-top:10px" onclick="openAcademyCheckout(\''+p.id+'\')">'+(p.product_type==='in_person'?'Inscrever-me':'Comprar agora')+'</button></div>').join('');
+ box.innerHTML=rows.map(p=>'<div class="item">'+(safeHttpUrl(p.cover_url)?'<img src="'+escapeHTML(safeHttpUrl(p.cover_url))+'" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:100%;max-height:170px;object-fit:cover;border-radius:10px">':'')+'<span class="pill">'+(p.product_type==='ebook'?'E-book':p.product_type==='online_course'?'Curso online':'Formação presencial')+'</span><h3>'+escapeHTML(p.title)+'</h3><p class="sub">'+escapeHTML(p.academy_categories?.name||'Academia')+'</p><p>'+escapeHTML(p.short_description||p.description||'Conteúdo da Academia.')+'</p>'+(p.instructor_name?'<p class="sub">Formador / autor: '+escapeHTML(p.instructor_name)+'</p>':'')+(p.workload_hours?'<p class="sub">Carga horária: '+escapeHTML(p.workload_hours)+' horas</p>':'')+'<strong>'+formatKz(p.price_kz)+'</strong><button class="soft" onclick="toggleFavorite(\'academy_product\',\''+p.id+'\')">'+(favoriteIds.academy_products.has(p.id)?'♥ Guardado':'♡ Guardar conteúdo')+'</button><button class="dark" style="display:block;width:100%;margin-top:10px" onclick="openAcademyCheckout(\''+p.id+'\')">'+(p.product_type==='in_person'?'Inscrever-me':'Comprar agora')+'</button></div>').join('');
 }
 function openAcademyCheckout(id){
  academySelected=academyProducts.find(p=>p.id===id);if(!academySelected)return;
@@ -636,6 +927,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshVis
 window.addEventListener('focus',refreshVisiblePublicData);
 window.setInterval(refreshVisiblePublicData,60000);
 
+applyAppLanguage((()=>{try{return localStorage.getItem('ia_language')||'pt';}catch(_){return 'pt';}})());
 initialize();
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
   window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Service worker:',error)));
