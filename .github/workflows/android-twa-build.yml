@@ -8,6 +8,7 @@ on:
       - main
     paths:
       - "android/**"
+      - "public/**"
       - "public/icons/icon-512.png"
       - "public/manifest.webmanifest"
       - ".github/workflows/android-twa-build.yml"
@@ -93,13 +94,13 @@ jobs:
           echo "$SDK/platform-tools" >> "$GITHUB_PATH"
           echo "$CMDLINE_BIN" >> "$GITHUB_PATH"
           yes | "$SDKMANAGER" --licenses >/dev/null || true
-          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
           test -x "$SDK/platform-tools/adb"
-          test -d "$SDK/platforms/android-35"
-          test -d "$SDK/build-tools/35.0.0"
+          test -d "$SDK/platforms/android-36"
+          test -d "$SDK/build-tools/36.0.0"
 
       - name: Install Bubblewrap
-        run: npm install --global @bubblewrap/cli
+        run: npm install --global @bubblewrap/cli@1.28.1
 
       - name: Configure Bubblewrap without interactive prompts
         run: |
@@ -130,7 +131,7 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
           set -euo pipefail
-          npx --yes @bubblewrap/cli build \
+          bubblewrap build \
             --skipPwaValidation \
             --signingKeyPath="$RUNNER_TEMP/importa-angola-upload-key.jks" \
             --signingKeyAlias="$KEY_ALIAS"

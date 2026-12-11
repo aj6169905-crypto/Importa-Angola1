@@ -1,0 +1,26 @@
+name: Publicar preview do Importa Angola no Cloudflare
+
+on:
+  push:
+    branches:
+      - preview/cloudflare-importa-angola
+      - release/importa-angola-2026-12-11
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-preview:
+    name: Publicar Worker de testes isolado
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obter código do repositório
+        uses: actions/checkout@v4
+
+      - name: Publicar preview sem tocar na produção
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: c14885e2118bb2b00a076e6b631b2991
+          command: deploy --name importa-angola1-preview
+          wranglerVersion: "4"

@@ -5,7 +5,7 @@
   "name": "IMPORTA ANGOLA ADMINISTRAÇÃO",
   "launcherName": "IA Administração",
   "packageId": "ao.importaangola.admin",
-  "appVersionCode": 1,
+  "appVersionCode": 2,
   "display": "standalone",
   "orientation": "portrait",
   "themeColor": "#101d35",
@@ -26,5 +26,5 @@
     "path": "android-keystore",
     "alias": "importa-angola-upload"
   },
-  "appVersion": "1.0.0"
+  "appVersion": "1.0.1"
 }
