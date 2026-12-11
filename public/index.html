@@ -80,7 +80,7 @@ body:has(#bottomNav:not(.hidden)) main{padding-bottom:86px}
   <div id="authMsg" class="notice hidden" role="status" aria-live="polite"></div>
   <label for="email" data-i18n="email">Email</label><input id="email" type="email" autocomplete="email" placeholder="O teu email">
   <label for="password" data-i18n="password">Palavra-passe</label><input id="password" type="password" autocomplete="current-password" placeholder="Mínimo de 8 caracteres">
-  <div class="row"><button id="loginBtn" class="dark" onclick="signIn()">Entrar</button><button id="registerBtn" class="primary" onclick="signUp()">Criar conta</button></div>
+  <div class="row"><button type="button" id="loginBtn" class="dark">Entrar</button><button type="button" id="registerBtn" class="primary">Criar conta</button></div>
   <p class="sub">Se a confirmação por email estiver activa, confirma o teu endereço antes de entrar.</p>
 </section>
 <section id="appView" class="hidden">
@@ -299,7 +299,7 @@ function startPublicDataSync(){
   const tables=['suppliers','premium_plans','premium_payment_settings','importa_ja_students','academy_categories','academy_products','academy_cohorts'];
   let channel=sb.channel('public-data-sync-'+currentUser.id);
   for(const table of tables){
-    channel=channel.on('postgres_changes',{event:'*',schema:'public',table,dashboardEyebrow:'你的进口中心',dashboardTitle:'把机会转化为生意。',dashboardText:'在一个地方使用工具、寻找供应商并跟踪进口订单。',quickAccess:'快速入口',chooseTool:'选择工具',navAccount:'👤<span>账户</span>'},()=>refreshVisiblePublicData());
+    channel=channel.on('postgres_changes',{event:'*',schema:'public',table},()=>refreshVisiblePublicData());
   }
   publicDataChannel=channel.subscribe(status=>{
     if(status==='SUBSCRIBED')console.info('Sincronização de dados públicos activa.');
@@ -886,15 +886,28 @@ async function saveProfile(){
   }
 }
 function initialize(){
+  const loginBtn=document.getElementById('loginBtn'),registerBtn=document.getElementById('registerBtn');
+  loginBtn?.addEventListener('click',()=>{signIn().catch(error=>{console.error('Falha inesperada no login:',error);showMessage('authMsg','Não foi possível iniciar sessão: '+friendlyError(error));});});
+  registerBtn?.addEventListener('click',()=>{signUp().catch(error=>{console.error('Falha inesperada no registo:',error);showMessage('authMsg','Não foi possível criar a conta: '+friendlyError(error));});});
   if(!window.supabase||typeof window.supabase.createClient!=='function'){
-    showMessage('authMsg','A biblioteca de ligação não foi carregada. Actualiza a página e confirma a internet.');return;
+    showMessage('authMsg','A ligação segura ao serviço de contas não foi carregada. Verifica a ligação à internet e tenta actualizar a página.');
+    if(loginBtn)loginBtn.disabled=true;
+    if(registerBtn)registerBtn.disabled=true;
+    return;
   }
-  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-  sb.auth.onAuthStateChange((event,session)=>{setSession(session?.user||null);});
-  sb.auth.getSession().then(({data,error})=>{
-    if(error)throw error;
-    setSession(data.session?.user||null);
-  }).catch(error=>{console.error('Sessão:',error);showMessage('authMsg','Não foi possível verificar a sessão: '+friendlyError(error));});
+  try{
+    sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+    sb.auth.onAuthStateChange((event,session)=>{setSession(session?.user||null);});
+    sb.auth.getSession().then(({data,error})=>{
+      if(error)throw error;
+      setSession(data.session?.user||null);
+    }).catch(error=>{console.error('Sessão:',error);showMessage('authMsg','Não foi possível verificar a sessão: '+friendlyError(error));});
+  }catch(error){
+    console.error('Inicialização do Supabase:',error);
+    showMessage('authMsg','A ligação ao serviço de contas falhou: '+friendlyError(error));
+    if(loginBtn)loginBtn.disabled=true;
+    if(registerBtn)registerBtn.disabled=true;
+  }
 }
 let deferredInstallPrompt = null;
 const installBanner = document.getElementById('appInstallBanner');
