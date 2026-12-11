@@ -24,9 +24,8 @@ SELECT
   CASE WHEN c.oid IS NULL THEN false ELSE has_table_privilege('anon', c.oid, 'SELECT') END AS anon_can_select,
   CASE WHEN c.oid IS NULL THEN false ELSE has_table_privilege('authenticated', c.oid, 'SELECT') END AS authenticated_can_select
 FROM required r
-LEFT JOIN pg_class c ON c.relname = r.table_name
-LEFT JOIN pg_namespace n ON n.oid = c.relnamespace AND n.nspname = 'public'
-WHERE c.oid IS NULL OR n.oid IS NOT NULL
+LEFT JOIN pg_namespace n ON n.nspname = 'public'
+LEFT JOIN pg_class c ON c.relnamespace = n.oid AND c.relname = r.table_name
 ORDER BY r.table_name;
 
 -- 2) Functions called by the app/admin UI and critical authorization helpers.
@@ -45,9 +44,8 @@ SELECT
   has_function_privilege('anon', p.oid, 'EXECUTE') AS anon_can_execute,
   has_function_privilege('authenticated', p.oid, 'EXECUTE') AS authenticated_can_execute
 FROM required r
-LEFT JOIN pg_proc p ON p.proname = r.function_name
-LEFT JOIN pg_namespace n ON n.oid = p.pronamespace AND n.nspname = 'public'
-WHERE p.oid IS NULL OR n.oid IS NOT NULL
+LEFT JOIN pg_namespace n ON n.nspname = 'public'
+LEFT JOIN pg_proc p ON p.pronamespace = n.oid AND p.proname = r.function_name
 ORDER BY r.function_name, signature;
 
 -- 3) Storage buckets required by uploads/downloads.
