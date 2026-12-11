@@ -5,7 +5,7 @@
   "name": "IMPORTA ANGOLA",
   "launcherName": "Importa AO",
   "packageId": "ao.importaangola.app",
-  "appVersionCode": 1,
+  "appVersionCode": 2,
   "display": "standalone",
   "orientation": "portrait",
   "themeColor": "#101d35",
@@ -15,7 +15,7 @@
   "navigationColorDark": "#101d35",
   "navigationDividerColor": "#101d35",
   "navigationDividerColorDark": "#101d35",
-  "iconUrl": "https://raw.githubusercontent.com/aj6169905-crypto/Importa-Angola1/main/public/icons/icon-512.svg",
+  "iconUrl": "https://raw.githubusercontent.com/aj6169905-crypto/Importa-Angola1/main/public/icons/icon-512.png",
   "webManifestUrl": "https://importa-angola1.aj6169905.workers.dev/manifest.webmanifest",
   "fallbackType": "customtabs",
   "enableNotifications": false,
@@ -26,5 +26,5 @@
     "path": "android-keystore",
     "alias": "importa-angola-upload"
   },
-  "appVersion": "1.0.0"
+  "appVersion": "1.0.1"
 }
