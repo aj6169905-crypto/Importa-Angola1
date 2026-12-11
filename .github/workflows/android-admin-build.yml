@@ -7,6 +7,7 @@ on:
       - main
     paths:
       - "android-admin/**"
+      - "public/**"
       - ".github/workflows/android-admin-build.yml"
 
 permissions:
@@ -78,11 +79,11 @@ jobs:
           echo "$SDK/platform-tools" >> "$GITHUB_PATH"
           echo "$CMDLINE_BIN" >> "$GITHUB_PATH"
           yes | "$SDKMANAGER" --licenses >/dev/null || true
-          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
           test -x "$SDK/platform-tools/adb"
 
       - name: Install Bubblewrap
-        run: npm install --global @bubblewrap/cli
+        run: npm install --global @bubblewrap/cli@1.28.1
 
       - name: Configure Bubblewrap
         run: |
@@ -111,7 +112,7 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
           set -euo pipefail
-          npx --yes @bubblewrap/cli build \
+          bubblewrap build \
             --skipPwaValidation \
             --signingKeyPath="$RUNNER_TEMP/importa-angola-upload-key.jks" \
             --signingKeyAlias="$KEY_ALIAS"
