@@ -265,7 +265,7 @@ async function refreshAiQuota(){
     const {data,error}=await sb.rpc('get_ai_quota_status');
     if(error)throw error;
     if(data?.is_premium){box.textContent='Plano Premium activo — consultas sem limite diário gratuito.';return;}
-    const used=Math.max(0,Number(data?.used)||0),rawRemaining=Number(data?.remaining),remaining=Number.isFinite(rawRemaining)?Math.max(0,rawRemaining):Math.max(0,10-used);
+    const used=Math.max(0,Number(data?.used)||0),rawRemaining=Number(data?.remaining),remaining=Number.isFinite(rawRemaining)?Math.max(0,rawRemaining):Math.max(0,3-used);
     box.textContent='Consumiste '+used+' '+(used===1?'consulta':'consultas')+'. Restam '+remaining+' das tuas 3 consultas gratuitas de hoje.';
   }catch(error){console.error('Quota IMPORTA AI:',error);box.textContent='Não foi possível actualizar o contador de consultas.';}
 }
