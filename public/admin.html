@@ -654,7 +654,7 @@ async function runAutomationTest(id){
  await loadAutomationCenter();
 }
 async function deleteAutomationJob(id){
- if(!confirm("Eliminar esta tarefa e os respectivos registos associados?"))return;
+ if(!confirm("Eliminar esta tarefa? O histórico de execuções será preservado, mas deixará de estar ligado à tarefa."))return;
  const {error}=await db.from("automation_jobs").delete().eq("id",id);
  if(error){msg("automationStatus","Não foi possível eliminar: "+error.message,true);return}
  await loadAutomationCenter();
