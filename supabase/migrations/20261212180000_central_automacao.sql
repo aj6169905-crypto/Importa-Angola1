@@ -76,6 +76,7 @@ create policy automation_runs_admin_update on public.automation_runs
 
 grant select, insert, update, delete on public.automation_jobs to authenticated;
 grant select, insert, update on public.automation_runs to authenticated;
+grant all on public.automation_jobs, public.automation_runs to service_role;
 
 create or replace function public.claim_due_automation_jobs(p_limit integer default 20)
 returns table (id uuid, name text, task_type text, interval_minutes integer)
