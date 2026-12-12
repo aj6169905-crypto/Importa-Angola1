@@ -37,6 +37,7 @@
  <button data-page="ai">✦ IMPORTA AI</button>
  <button data-page="premium">★ Premium</button>
   <button data-page="academy">🎓 Academia</button>
+ <button data-page="automation">⚙ Central de Automação</button>
  <button data-page="settings">⚙ Estado do sistema</button>
 </nav>
 <main>
@@ -177,7 +178,33 @@
 <div class="panel"><h3>Validar certificado</h3><div class="form-grid"><div class="field"><label for="academyVerifyCode">Código de validação</label><input id="academyVerifyCode" placeholder="AZB-2026-XXXXXXXXXX"></div></div><div class="toolbar"><button type="button" id="academyVerifyBtn">Verificar código</button></div><div id="academyVerifyResult" class="status">A verificação consulta apenas certificados emitidos e activos.</div></div>
 <div class="panel"><div class="toolbar"><h3>Compras e pagamentos da Academia</h3><button class="secondary" id="academyReloadPayments">Actualizar</button></div><div class="notice">Confirma a entrada efectiva do dinheiro antes de aprovar. A aprovação liberta o conteúdo comprado ou confirma a inscrição presencial.</div><div id="academyPaymentsData" class="status">A carregar pagamentos...</div></div>
  </section>
- <section id="settings" class="page"><h2>Estado do sistema</h2><div class="panel"><p><b>Autenticação:</b> Supabase Auth</p><p><b>Base de dados:</b> Supabase</p><p><b>Aplicação:</b> Cloudflare Workers</p><p><b>IMPORTA AI:</b> Cloudflare Workers AI → OpenRouter → Gemini (Gemini fica fora dos testes desta fase).</p><div id="systemStatus" class="status">Sessão administrativa protegida por verificação de função no Supabase.</div></div></section>
+ <section id="automation" class="page">
+<h2>Central de Automação</h2>
+<p class="muted">Gestão inicial de tarefas, testes controlados e histórico de execuções.</p>
+<div class="notice">Esta primeira versão permite registar tarefas de verificação e executar testes manuais. A activação de rotinas automáticas ficará bloqueada até concluir a configuração segura do agendador no Cloudflare.</div>
+<div class="cards">
+ <div class="card">Tarefas registadas<div class="metric" id="automationJobsCount">—</div></div>
+ <div class="card">Execuções concluídas<div class="metric" id="automationRunsCount">—</div></div>
+ <div class="card">Falhas registadas<div class="metric" id="automationFailuresCount">—</div></div>
+</div>
+<div class="panel"><h3>Estado do motor</h3><div id="automationStatus" class="status">A verificar a estrutura de automação...</div><button id="automationReload" class="secondary" type="button">Actualizar central</button></div>
+<div class="panel">
+ <h3>Registar tarefa de verificação</h3>
+ <p class="muted">A primeira tarefa disponível é uma verificação segura da ligação à base de dados. Por enquanto, as tarefas são criadas como rascunho e não executam rotinas automáticas.</p>
+ <form id="automationJobForm">
+  <div class="form-grid">
+   <div class="field"><label for="automationJobName">Nome da tarefa</label><input id="automationJobName" required maxlength="120" placeholder="Ex.: Verificação diária do sistema"></div>
+   <div class="field"><label for="automationInterval">Intervalo pretendido</label><select id="automationInterval"><option value="15">15 minutos</option><option value="30">30 minutos</option><option value="60">1 hora</option><option value="360">6 horas</option><option value="1440">24 horas</option></select></div>
+   <div class="field full"><label for="automationJobDescription">Descrição</label><textarea id="automationJobDescription" rows="2" maxlength="500" placeholder="O que esta tarefa deverá verificar."></textarea></div>
+  </div>
+  <div class="toolbar"><button id="automationJobSave" type="submit">Guardar como rascunho</button><button id="automationJobClear" class="secondary" type="button">Limpar</button></div>
+  <div id="automationJobMsg" class="status">Nenhuma tarefa será activada automaticamente nesta fase.</div>
+ </form>
+</div>
+<div class="panel"><h3>Tarefas registadas</h3><div id="automationJobsData" class="status">A carregar tarefas...</div></div>
+<div class="panel"><h3>Histórico de execuções</h3><div id="automationRunsData" class="status">A carregar execuções...</div></div>
+</section>
+<section id="settings" class="page"><h2>Estado do sistema</h2><div class="panel"><p><b>Autenticação:</b> Supabase Auth</p><p><b>Base de dados:</b> Supabase</p><p><b>Aplicação:</b> Cloudflare Workers</p><p><b>IMPORTA AI:</b> Cloudflare Workers AI → OpenRouter → Gemini (Gemini fica fora dos testes desta fase).</p><div id="systemStatus" class="status">Sessão administrativa protegida por verificação de função no Supabase.</div></div></section>
 </main></div></div>
 <script>
 const SUPABASE_URL="https://cebzzqhdhwftoremfyys.supabase.co";
@@ -207,7 +234,7 @@ async function currentSession(){
 }
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;msg("loginMsg","A autenticar...");try{await login($("email").value.trim(),$("password").value);$("password").value=""}catch(e){msg("loginMsg",e.message,true)}finally{$("loginBtn").disabled=false}});
 $("logoutBtn").onclick=async()=>{await db.auth.signOut();location.reload()};
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.page).classList.add("active");if(b.dataset.page==="suppliers")loadSuppliers();if(b.dataset.page==="users")loadUsers();if(b.dataset.page==="ai")loadAI();if(b.dataset.page==="premium")loadPremiumAdmin();if(b.dataset.page==="academy")loadAcademyAdmin()});
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.page).classList.add("active");if(b.dataset.page==="suppliers")loadSuppliers();if(b.dataset.page==="users")loadUsers();if(b.dataset.page==="ai")loadAI();if(b.dataset.page==="premium")loadPremiumAdmin();if(b.dataset.page==="academy")loadAcademyAdmin();if(b.dataset.page==="automation")loadAutomationCenter()});
 async function count(table){const {count,error}=await db.from(table).select("*",{count:"exact",head:true});if(error)throw error;return count??0}
 async function refreshOverview(){try{const [u,s,a]=await Promise.all([count("profiles"),count("suppliers"),count("ai_daily_usage")]);$("nUsers").textContent=u;$("nSuppliers").textContent=s;$("nAI").textContent=a;msg("connection","Ligação confirmada. Estatísticas actualizadas.")}catch(e){msg("connection","Erro ao consultar estatísticas: "+e.message,true)}}
 $("refreshBtn").onclick=refreshOverview;
@@ -564,6 +591,73 @@ $("academyLessonForm").addEventListener("submit",async e=>{
 async function loadAcademyAdmin(){
  try{await loadAcademyCategories();await Promise.all([loadAcademyProducts(),loadAcademyCohorts(),loadAcademyPayments()]);await loadAcademyContentSelectors();await loadAcademyCertificateProducts();await loadAcademyCertificates()}
  catch(e){msg("academyProductMsg","Erro ao carregar Academia: "+e.message,true)}
+}
+
+
+async function loadAutomationCenter(){
+ msg("automationStatus","A verificar as tabelas de automação...");
+ const [jobsRes,runsRes]=await Promise.all([
+  db.from("automation_jobs").select("id,name,description,task_type,interval_minutes,is_enabled,last_run_at,next_run_at,created_at").order("created_at",{ascending:false}).limit(100),
+  db.from("automation_runs").select("id,job_id,job_name_snapshot,task_type,status,trigger_source,started_at,completed_at,duration_ms,error_message,result").order("started_at",{ascending:false}).limit(100)
+ ]);
+ if(jobsRes.error||runsRes.error){
+  const e=jobsRes.error||runsRes.error;
+  msg("automationStatus","A estrutura da Central ainda não está instalada ou a autorização foi recusada: "+e.message,true);
+  $("automationJobsData").textContent="Depois de instalar a migração SQL, actualiza esta página.";
+  $("automationRunsData").textContent="O histórico ficará disponível após a instalação da migração.";
+  return;
+ }
+ const jobs=jobsRes.data||[],runs=runsRes.data||[];
+ $("automationJobsCount").textContent=jobs.length;
+ $("automationRunsCount").textContent=runs.filter(x=>x.status==="succeeded").length;
+ $("automationFailuresCount").textContent=runs.filter(x=>x.status==="failed").length;
+ msg("automationStatus","Base de dados ligada. "+jobs.length+" tarefa(s) registada(s). O agendamento automático permanece desactivado até à configuração do Cron Trigger e da chave de serviço no Cloudflare.");
+ $("automationJobsData").innerHTML=jobs.length?'<div class="table-wrap"><table><thead><tr><th>Tarefa</th><th>Tipo</th><th>Intervalo</th><th>Estado</th><th>Último teste</th><th>Acções</th></tr></thead><tbody>'+jobs.map(j=>'<tr><td><b>'+esc(j.name)+'</b><br><small>'+esc(j.description||"Sem descrição")+'</small></td><td>'+esc(j.task_type)+'</td><td>'+esc(j.interval_minutes)+' min</td><td><span class="tag off">Rascunho · não agendada</span></td><td>'+esc(j.last_run_at?new Date(j.last_run_at).toLocaleString("pt-AO"):"Nunca")+'</td><td><div class="actions"><button data-automation-test="'+esc(j.id)+'">Testar</button><button class="danger" data-automation-delete="'+esc(j.id)+'">Eliminar</button></div></td></tr>').join("")+'</tbody></table></div>':"Ainda não existem tarefas registadas.";
+ $("automationJobsData").querySelectorAll("[data-automation-test]").forEach(b=>b.onclick=()=>runAutomationTest(b.dataset.automationTest));
+ $("automationJobsData").querySelectorAll("[data-automation-delete]").forEach(b=>b.onclick=()=>deleteAutomationJob(b.dataset.automationDelete));
+ $("automationRunsData").innerHTML=runs.length?'<div class="table-wrap"><table><thead><tr><th>Tarefa</th><th>Estado</th><th>Origem</th><th>Início</th><th>Duração</th><th>Detalhe</th></tr></thead><tbody>'+runs.map(r=>'<tr><td>'+esc(r.job_name_snapshot||r.task_type)+'</td><td>'+esc(r.status)+'</td><td>'+esc(r.trigger_source)+'</td><td>'+esc(r.started_at?new Date(r.started_at).toLocaleString("pt-AO"):"—")+'</td><td>'+esc(r.duration_ms??"—")+' ms</td><td>'+esc(r.error_message||r.result?.message||"—")+'</td></tr>').join("")+'</tbody></table></div>':"Ainda não existem execuções.";
+}
+$("automationReload").onclick=loadAutomationCenter;
+$("automationJobClear").onclick=()=>{$("automationJobForm").reset();$("automationInterval").value="15"};
+$("automationJobForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const {data:{user},error:userError}=await db.auth.getUser();
+ if(userError||!user){msg("automationJobMsg","Sessão administrativa inválida.",true);return}
+ const name=$("automationJobName").value.trim();
+ if(!name){msg("automationJobMsg","Indica o nome da tarefa.",true);return}
+ $("automationJobSave").disabled=true;
+ try{
+  const {error}=await db.from("automation_jobs").insert({name,description:$("automationJobDescription").value.trim()||null,task_type:"health_check",interval_minutes:Number($("automationInterval").value),is_enabled:false,created_by:user.id});
+  if(error)throw error;
+  msg("automationJobMsg","Tarefa guardada como rascunho. A execução automática continua desactivada até à configuração do motor.");
+  $("automationJobForm").reset();$("automationInterval").value="15";await loadAutomationCenter();
+ }catch(err){msg("automationJobMsg","Não foi possível guardar a tarefa: "+err.message,true)}
+ finally{$("automationJobSave").disabled=false}
+});
+async function runAutomationTest(id){
+ if(!confirm("Executar agora uma verificação manual da ligação à base de dados?"))return;
+ const {data:{user},error:userError}=await db.auth.getUser();
+ if(userError||!user){msg("automationStatus","Sessão inválida.",true);return}
+ const {data:job,error:jobError}=await db.from("automation_jobs").select("id,name,task_type").eq("id",id).single();
+ if(jobError){msg("automationStatus","Não foi possível carregar a tarefa: "+jobError.message,true);return}
+ const started=new Date(),startedAt=started.toISOString();
+ const created=await db.from("automation_runs").insert({job_id:job.id,job_name_snapshot:job.name,task_type:job.task_type,status:"running",trigger_source:"manual",started_at:startedAt,created_by:user.id}).select("id").single();
+ if(created.error){msg("automationStatus","Não foi possível iniciar o teste: "+created.error.message,true);return}
+ let result={message:"Ligação à base de dados confirmada."},status="succeeded",errorMessage=null;
+ const check=await db.from("automation_jobs").select("id").eq("id",id).limit(1);
+ if(check.error){status="failed";errorMessage=check.error.message;result={message:"A verificação da base de dados falhou."}}
+ const completed=new Date(),duration=completed.getTime()-started.getTime();
+ const update=await db.from("automation_runs").update({status,completed_at:completed.toISOString(),duration_ms:duration,result,error_message:errorMessage}).eq("id",created.data.id);
+ await db.from("automation_jobs").update({last_run_at:completed.toISOString()}).eq("id",id);
+ if(update.error){msg("automationStatus","O teste terminou, mas não foi possível guardar o resultado: "+update.error.message,true);return}
+ msg("automationStatus",status==="succeeded"?"Teste concluído: ligação à base de dados confirmada.":"Teste concluído com falha: "+errorMessage,status!=="succeeded");
+ await loadAutomationCenter();
+}
+async function deleteAutomationJob(id){
+ if(!confirm("Eliminar esta tarefa? O histórico de execuções será preservado, mas deixará de estar ligado à tarefa."))return;
+ const {error}=await db.from("automation_jobs").delete().eq("id",id);
+ if(error){msg("automationStatus","Não foi possível eliminar: "+error.message,true);return}
+ await loadAutomationCenter();
 }
 
 currentSession().catch(e=>msg("loginMsg",e.message,true));
