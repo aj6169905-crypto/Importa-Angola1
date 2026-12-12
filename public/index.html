@@ -355,7 +355,12 @@ function showPage(page){
   if(page==='academyPage')loadAcademy();
 }
 async function signIn(){
-  if(!sb||busyAuth)return;
+  if(busyAuth)return;
+  if(!sb){
+    showMessage('authMsg','A ligação ao serviço de contas ainda não foi inicializada. Verifica a internet e actualiza a aplicação. Se o problema continuar, contacta o suporte.');
+    console.error('Login interrompido: cliente Supabase não inicializado.');
+    return;
+  }
   const email=document.getElementById('email').value.trim(),password=document.getElementById('password').value;
   if(!email||!password){showMessage('authMsg','Preenche o email e a palavra-passe.');return;}
   busyAuth=true;const btn=document.getElementById('loginBtn');btn.disabled=true;btn.textContent='A entrar...';
