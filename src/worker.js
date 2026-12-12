@@ -87,7 +87,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/api/automation/health") {
-      return json({ ok: true, service: "importa-angola-automation", scheduler_handler: "available", scheduler_credentials: Boolean(env.SUPABASE_SERVICE_ROLE_KEY) });
+      return json({ ok: true, service: "importa-angola-automation", scheduler_handler: "available" });
     }
     if (url.pathname.startsWith("/api/")) return json({ error: "Endpoint not found." }, 404);
     return env.ASSETS.fetch(request);
