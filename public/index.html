@@ -356,10 +356,10 @@ function showPage(page){
 }
 async function signIn(){
   if(busyAuth)return;
-  if(!sb&&sbReadyPromise){
+  if(!sb){
     const btn=document.getElementById('loginBtn');
     btn.disabled=true;btn.textContent='A preparar ligação...';
-    try{await sbReadyPromise;}finally{btn.disabled=false;btn.textContent='Entrar';}
+    try{if(!sbReadyPromise)sbReadyPromise=initialize();await sbReadyPromise;}finally{btn.disabled=false;btn.textContent='Entrar';}
   }
   if(!sb){
     if(!document.getElementById('authMsg').textContent.trim()){
@@ -380,7 +380,7 @@ async function signIn(){
 }
 async function signUp(){
   if(busyAuth)return;
-  if(!sb&&sbReadyPromise){try{await sbReadyPromise;}catch(_){}}
+  if(!sb){try{if(!sbReadyPromise)sbReadyPromise=initialize();await sbReadyPromise;}catch(_){}}
   if(!sb){showMessage('authMsg','Não foi possível inicializar o serviço de contas. Actualiza a aplicação e tenta novamente.');return;}
   const email=document.getElementById('email').value.trim(),password=document.getElementById('password').value;
   if(!email||!password){showMessage('authMsg','Preenche o email e a palavra-passe.');return;}
@@ -951,6 +951,7 @@ window.addEventListener('focus',refreshVisiblePublicData);
 window.setInterval(refreshVisiblePublicData,60000);
 
 applyAppLanguage((()=>{try{return localStorage.getItem('ia_language')||'pt';}catch(_){return 'pt';}})());
+window.__IMPORTA_AUTH_BOOT='script-loaded';
 sbReadyPromise=initialize();
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
   window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Service worker:',error)));
