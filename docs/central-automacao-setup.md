@@ -8,8 +8,8 @@
 - Não publicar esta branch em produção.
 
 ## Activação no ambiente de teste
-1. Rever e executar uma única vez o SQL em `supabase/migrations/20261212180000_central_automacao.sql` no projecto de teste do Supabase.
-2. Configurar `SUPABASE_URL` como variável não secreta no Worker de teste.
+1. Preparar um projecto ou branch isolado de desenvolvimento no Supabase. Não executar esta migração no projecto principal enquanto não existir um ambiente de teste confirmado. Depois, rever e executar o SQL uma única vez nesse ambiente isolado.
+2. Configurar `SUPABASE_URL` como variável não secreta no Worker de teste, apontando exclusivamente para o projecto isolado.
 3. Configurar `SUPABASE_SERVICE_ROLE_KEY` como Secret no Worker de teste. Nunca colocar a chave no GitHub, HTML, JavaScript do browser ou mensagens.
 4. Só depois de confirmar as permissões e o isolamento do Worker de teste, configurar um Cron Trigger de 15 em 15 minutos.
 5. Criar tarefas do tipo `health_check`, testar manualmente e confirmar o histórico.
