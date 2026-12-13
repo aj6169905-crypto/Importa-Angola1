@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101d35">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://cebzzqhdhwftoremfyys.supabase.co wss://cebzzqhdhwftoremfyys.supabase.co; font-src 'self' data: https://cdn.jsdelivr.net; media-src 'self' blob: https://cebzzqhdhwftoremfyys.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://cebzzqhdhwftoremfyys.supabase.co wss://cebzzqhdhwftoremfyys.supabase.co https://importa-angola-automation-dev.aj6169905.workers.dev; font-src 'self' data: https://cdn.jsdelivr.net; media-src 'self' blob: https://cebzzqhdhwftoremfyys.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
 <meta name="description" content="IMPORTA ANGOLA - Aprende, calcula e importa.">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icons/icon-192.svg">
@@ -285,6 +285,21 @@ const authView=document.getElementById('authView');
 const appView=document.getElementById('appView');
 const bottomNav=document.getElementById('bottomNav');
 let sb=null,currentUser=null,busyAuth=false,activeUserId=null;
+const AUTOMATION_EVENTS_URL='https://importa-angola-automation-dev.aj6169905.workers.dev/events';
+async function sendAutomationEvent(eventType,metadata={},accessToken=null){
+  try{
+    let token=accessToken;
+    if(!token&&sb){const sessionResult=await sb.auth.getSession();token=sessionResult.data?.session?.access_token||null;}
+    if(!token)return;
+    const safeMetadata={};
+    if(typeof metadata.screen==='string')safeMetadata.screen=metadata.screen.slice(0,40);
+    if(typeof metadata.category==='string')safeMetadata.category=metadata.category.slice(0,40);
+    if(Number.isFinite(metadata.count))safeMetadata.count=Math.max(0,Math.min(100000,Math.floor(metadata.count)));
+    safeMetadata.app_version='1.0.1';
+    const response=await fetch(AUTOMATION_EVENTS_URL,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({event_type:eventType,idempotency_key:crypto.randomUUID(),metadata:safeMetadata})});
+    if(!response.ok)throw new Error('HTTP '+response.status);
+  }catch(error){console.warn('Central de Automação indisponível; a operação principal continua normalmente.',error?.message||error);}
+}
 let publicDataChannel=null;
 
 function refreshVisiblePublicData(){
@@ -474,7 +489,7 @@ async function calculate(){
   if(currentUser){
     try{
       const {error}=await sb.from('calculation_history').insert({user_id:currentUser.id,goods_cost:goods,freight_cost:freight,other_cost:other,margin_percent:margin,total_cost:total,estimated_profit:profit,suggested_price:selling});
-      if(error)showMessage('calcResult','Cálculo feito, mas não foi possível guardar no histórico: '+error.message);
+      if(error)showMessage('calcResult','Cálculo feito, mas não foi possível guardar no histórico: '+error.message);else void sendAutomationEvent('import.calculation_saved',{screen:'calculator',category:'import'});
     }catch(error){console.error('Histórico:',error);}
   }
 }
@@ -604,6 +619,7 @@ document.getElementById('supplierRegistrationForm')?.addEventListener('submit',a
       result=await sb.from('suppliers').insert(payload);
     }
     if(result.error)throw result.error;
+    void sendAutomationEvent('supplier.registration_submitted',{screen:'suppliers'});
     showMessage('supplierRegistrationMessage',supplierId?'Cadastro actualizado e reenviado para validação.':'Perfil enviado para validação. Aguarda a análise da equipa.',true);
     await loadSupplierRegistration();
   }catch(error){showMessage('supplierRegistrationMessage','Não foi possível enviar o perfil: '+error.message);}
@@ -617,6 +633,7 @@ document.getElementById('supplierProductForm')?.addEventListener('submit',async 
     let saved=await sb.from('supplier_products').insert({...payload,price_amount:priceRaw===''?null:Number(priceRaw),price_updated_at:priceRaw?new Date().toISOString():null});
     if(saved.error&&/price_amount|price_updated_at|column/i.test(saved.error.message||''))saved=await sb.from('supplier_products').insert(payload);
     if(saved.error)throw saved.error;
+    void sendAutomationEvent('supplier.product_submitted',{screen:'suppliers'});
     form.reset();document.getElementById('supplierProductCurrency').value='USD';showMessage('supplierProductMessage','Produto enviado para validação. Ainda não ficará visível no catálogo.',true);await loadOwnSupplierProducts(form.dataset.supplierId);
   }catch(error){showMessage('supplierProductMessage','Não foi possível enviar o produto: '+error.message);}
   finally{btn.disabled=false;}
@@ -698,6 +715,7 @@ async function submitPremiumPayment(){
     const payload={user_id:currentUser.id,plan_id:form.dataset.planId,payment_method:document.getElementById('premiumMethod').value,amount_kz:Number(selectedPlan.price_kz),payer_name:payer,payer_phone:document.getElementById('premiumPayerPhone').value.trim()||null,transaction_reference:reference,proof_url:uploadedPath,user_note:document.getElementById('premiumNote').value.trim()||null};
     const {error}=await sb.from('premium_payment_requests').insert(payload);
     if(error)throw error;
+    void sendAutomationEvent('premium.payment_submitted',{screen:'premium'});
     msg.textContent='Pedido enviado! O administrador irá verificar o pagamento antes de activar o Premium.';
     document.getElementById('premiumPayerName').value='';document.getElementById('premiumPayerPhone').value='';document.getElementById('premiumReference').value='';document.getElementById('premiumProof').value='';document.getElementById('premiumNote').value='';
     await loadPremium();
@@ -760,11 +778,13 @@ async function submitAcademyOrder(){
  try{
   const order={user_id:currentUser.id,product_id:academySelected.id,cohort_id:academySelected.product_type==='in_person'?cohort:null,amount_kz:Number(academySelected.price_kz),status:'pending'};
   const created=await sb.from('academy_orders').insert(order).select('id').single();if(created.error)throw created.error;orderId=created.data.id;
+   void sendAutomationEvent('academy.order_submitted',{screen:'academy',category:academySelected.product_type});
   const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-70);
   uploaded=currentUser.id+'/academy-proofs/'+created.data.id+'/'+crypto.randomUUID()+'-'+safe;
   const up=await sb.storage.from('academy-private').upload(uploaded,file,{upsert:false,contentType:file.type});if(up.error)throw up.error;
   const pay={order_id:created.data.id,user_id:currentUser.id,payment_method:document.getElementById('academyPaymentMethod').value,payer_name:payer,payer_phone:document.getElementById('academyPayerPhone').value.trim()||null,transaction_reference:reference,proof_path:uploaded,user_note:document.getElementById('academyPaymentNote').value.trim()||null};
   const sent=await sb.from('academy_payment_requests').insert(pay);if(sent.error)throw sent.error;
+   void sendAutomationEvent('academy.payment_submitted',{screen:'academy'});
   msg.textContent='Pedido enviado. A equipa da Academia irá verificar o pagamento. O acesso será concedido após aprovação.';
   ['academyPayerName','academyPayerPhone','academyPaymentReference','academyPaymentProof','academyPaymentNote'].forEach(id=>document.getElementById(id).value='');
   await loadAcademyMyOrders();
@@ -909,7 +929,7 @@ async function initialize(){
     }
     sb=supabaseModule.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
     window.__IMPORTA_AUTH_INIT='ready';
-    sb.auth.onAuthStateChange((event,session)=>{setSession(session?.user||null);});
+    sb.auth.onAuthStateChange((event,session)=>{setSession(session?.user||null);if(event==='SIGNED_IN'&&session?.access_token)void sendAutomationEvent('app.session_started',{screen:'authentication'},session.access_token);});
     const {data,error}=await sb.auth.getSession();
     if(error)throw error;
     setSession(data.session?.user||null);
