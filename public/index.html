@@ -452,6 +452,7 @@ async function askAI(){
     }
     const answer=data?.answer||data?.response||data?.reply;
     if(!answer){showMessage('quotaMsg','O servidor respondeu, mas não enviou uma resposta válida.');return;}
+    void sendAutomationEvent('import.ai_consultation',{screen:'importa-ai'});
     answerText.textContent=answer;answerBox.classList.remove('hidden');await refreshAiQuota();showMessage('quotaMsg','Resposta recebida com sucesso.',true);
   }catch(error){console.error('IMPORTA AI:',error);await refreshAiQuota();showMessage('quotaMsg','Falha de ligação ao IMPORTA AI. Verifica a internet e tenta novamente.');}
   finally{btn.disabled=false;btn.textContent='Enviar pergunta';}
@@ -853,6 +854,7 @@ async function openAcademyLibrary(productId){
 async function markAcademyLessonComplete(lessonId){
  const {error:saveError}=await sb.from('academy_lesson_progress').upsert({user_id:currentUser.id,lesson_id:lessonId,completed:true,last_position_seconds:0,updated_at:new Date().toISOString()},{onConflict:'user_id,lesson_id'});
  if(saveError){alert('Não foi possível guardar o progresso: '+saveError.message);return;}
+ void sendAutomationEvent('academy.lesson_completed',{screen:'academy'});
  const {data:lesson,error:lessonError}=await sb.from('academy_course_lessons').select('module_id').eq('id',lessonId).single();
  if(lessonError){alert('A aula foi marcada, mas não foi possível actualizar a página: '+lessonError.message);return;}
  const {data:module,error:moduleError}=await sb.from('academy_course_modules').select('product_id').eq('id',lesson.module_id).single();
