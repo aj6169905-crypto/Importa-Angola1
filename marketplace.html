@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-AO">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101d35">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://stdlhlgdmoxzrzliownz.supabase.co wss://stdlhlgdmoxzrzliownz.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
+<title>IMPORTA ANGOLA | Marketplace DEV</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+<style>
+:root{--navy:#101d35;--navy2:#1b3154;--gold:#d8ad4b;--bg:#f3f5f8;--text:#172033;--muted:#697386;--line:#e3e8ef;--green:#176b49;--red:#a53c3c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px Arial,sans-serif}button,input,textarea,select{font:inherit}button{border:0;border-radius:10px;padding:11px 14px;font-weight:700;cursor:pointer}button:disabled{opacity:.5}.primary{background:var(--gold);color:var(--navy)}.dark{background:var(--navy);color:white}.soft{background:#edf1f6;color:var(--navy)}.danger{background:#fbe8e8;color:var(--red)}header{background:linear-gradient(130deg,var(--navy),var(--navy2));color:white;padding:22px 18px;border-radius:0 0 22px 22px}header,main{max-width:980px;margin:auto}header .brand{font-weight:900;letter-spacing:1px;font-size:22px}header .brand span{color:var(--gold)}header p{margin:7px 0 0;color:#d4deec;font-size:13px}main{padding:15px}.card{background:white;border:1px solid var(--line);border-radius:15px;padding:16px;margin:12px 0}.title{font-size:20px;font-weight:800;margin:5px 0 12px}.sub,.muted{color:var(--muted);font-size:13px;line-height:1.5}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.field{margin:10px 0}.field label{display:block;font-weight:700;font-size:13px;margin-bottom:6px}input,textarea,select{width:100%;padding:12px;border:1px solid #d5dce6;border-radius:9px;background:#fff;color:var(--text)}textarea{resize:vertical}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.tabs{display:flex;gap:7px;overflow:auto;padding:4px 0 10px}.tabs button{white-space:nowrap;background:#e8edf4;color:var(--navy)}.tabs button.active{background:var(--navy);color:white}.page{display:none}.page.active{display:block}.notice{padding:11px;border-radius:9px;background:#fff5d9;color:#614c19;font-size:13px;line-height:1.45}.ok{background:#e8f6ee;color:var(--green)}.err{background:#fbe8e8;color:var(--red)}.product{display:flex;gap:12px;align-items:flex-start}.product img{width:94px;height:94px;object-fit:cover;border-radius:10px;background:#eef1f6}.product .grow{flex:1;min-width:0}.product h3{margin:2px 0 7px;font-size:16px}.price{font-weight:800;color:var(--navy);margin:8px 0}.pill{display:inline-block;background:#edf1f6;border-radius:30px;padding:4px 8px;font-size:11px}.list-item{border-top:1px solid var(--line);padding:12px 0}.hidden{display:none!important}footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
+</style>
+</head>
+<body>
+<header><div class="brand">IMPORTA <span>ANGOLA</span> · MARKETPLACE</div><p>Produtos, fornecedores e pedidos de importação — ambiente de desenvolvimento.</p></header>
+<main>
+<section id="auth" class="card">
+ <div class="title">Entrar na tua conta</div><p class="sub">Usa a conta do Importa Angola. Se ainda não tens conta, podes criar uma aqui.</p>
+ <div class="grid"><div class="field"><label>Email</label><input id="email" type="email" autocomplete="email"></div><div class="field"><label>Palavra-passe</label><input id="password" type="password" autocomplete="current-password"></div></div>
+ <div class="row"><button class="dark" id="login">Entrar</button><button class="soft" id="register">Criar conta</button></div><div id="authMsg" class="notice hidden" role="status"></div>
+</section>
+<section id="app" class="hidden">
+ <div class="card row"><div style="flex:2"><b id="who"></b><div class="sub" id="roleLabel"></div></div><button class="soft" id="logout">Sair</button></div>
+ <div class="tabs" id="tabs">
+  <button class="active" data-page="catalog">Catálogo</button>
+  <button data-page="orders">Os meus pedidos</button>
+  <button data-page="supplier">Área do fornecedor</button>
+  <button data-page="admin" id="adminTab" class="hidden">Administração + Central</button>
+ </div>
+ <section class="page active" id="catalog">
+  <div class="title">Marketplace</div><p class="sub">Vê os produtos aprovados e solicita uma cotação. O contacto privado do fornecedor não é apresentado ao comprador.</p>
+  <div class="row"><input id="search" placeholder="Pesquisar produtos ou categorias"><button class="soft" id="refreshCatalog">Actualizar</button></div>
+  <div id="catalogList" class="card">A carregar catálogo...</div>
+ </section>
+ <section class="page" id="orders">
+  <div class="title">Os meus pedidos de importação</div><div id="myOrders" class="card">A carregar...</div>
+ </section>
+ <section class="page" id="supplier">
+  <div class="title">Área do fornecedor</div><p class="sub">Regista a tua empresa. O perfil fica pendente até ser validado pela administração.</p>
+  <div class="card"><h3>Perfil da empresa</h3>
+   <div class="field"><label>Nome público / comercial</label><input id="sName" maxlength="120"></div>
+   <div class="grid"><div class="field"><label>Nome legal</label><input id="sLegal" maxlength="160"></div><div class="field"><label>Tipo de negócio</label><input id="sType" maxlength="80"></div><div class="field"><label>País</label><input id="sCountry" value="China" maxlength="80"></div><div class="field"><label>Cidade</label><input id="sCity" maxlength="100"></div><div class="field"><label>Nome de contacto</label><input id="sContact" maxlength="120"></div><div class="field"><label>Email de contacto</label><input id="sEmail" type="email" maxlength="180"></div><div class="field"><label>Telefone (privado)</label><input id="sPhone" maxlength="50"></div></div>
+   <div class="field"><label>Descrição</label><textarea id="sDescription" rows="3" maxlength="1200"></textarea></div><button class="primary" id="saveSupplier">Submeter perfil</button><div id="supplierMsg" class="notice hidden"></div>
+  </div>
+  <div class="card"><h3>Submeter produto</h3><p id="supplierStatus" class="notice">A verificar o estado do teu perfil...</p>
+   <div class="field"><label>Produto</label><input id="pTitle" maxlength="180"></div><div class="field"><label>Categoria</label><input id="pCategory" maxlength="100" placeholder="Ex.: calçado, cosméticos, electrónica"></div>
+   <div class="field"><label>Descrição</label><textarea id="pDescription" rows="3"></textarea></div><div class="grid"><div class="field"><label>Preço indicativo</label><input id="pPrice" type="number" min="0" step="0.01"></div><div class="field"><label>Moeda</label><select id="pCurrency"><option>USD</option><option>CNY</option><option>EUR</option><option>AOA</option></select></div><div class="field"><label>Quantidade mínima</label><input id="pMin" type="number" min="1" value="1"></div><div class="field"><label>Disponibilidade</label><select id="pAvailability"><option value="on_request">Sob consulta</option><option value="in_stock">Em stock</option><option value="out_of_stock">Sem stock</option></select></div></div>
+   <div class="field"><label>Links das imagens (um por linha)</label><textarea id="pImages" rows="2" placeholder="https://..."></textarea></div><button class="dark" id="submitProduct">Enviar para moderação</button><div id="productMsg" class="notice hidden"></div>
+  </div>
+ </section>
+ <section class="page" id="admin">
+  <div class="title">Administração do Marketplace + Central de Automação</div>
+  <div id="adminMsg" class="notice">A carregar indicadores...</div>
+  <div class="grid"><div class="card"><b>Fornecedores pendentes</b><div class="title" id="pendingSup">—</div></div><div class="card"><b>Produtos pendentes</b><div class="title" id="pendingProd">—</div></div><div class="card"><b>Pedidos recebidos</b><div class="title" id="pendingReq">—</div></div><div class="card"><b>Eventos na fila</b><div class="title" id="queuedEvents">—</div></div></div>
+  <div class="card"><h3>Validação de fornecedores</h3><div id="adminSuppliers">A carregar...</div></div>
+  <div class="card"><h3>Moderação de produtos</h3><div id="adminProducts">A carregar...</div></div>
+  <div class="card"><h3>Pedidos de importação</h3><div id="adminRequests">A carregar...</div></div>
+  <div class="card"><h3>Central de Automação · Eventos recentes</h3><div id="automationEvents">A carregar...</div></div>
+  <div class="card"><h3>Central de Automação · Tarefas com falha</h3><div id="automationFailures">A carregar...</div></div>
+ </section>
+</section>
+<footer>IMPORTA ANGOLA · Marketplace DEV · Os pedidos são tratados pela equipa Zungueiro D’Benguela.</footer>
+</main>
+<script>
+const SUPABASE_URL='https://stdlhlgdmoxzrzliownz.supabase.co';
+const SUPABASE_KEY='sb_publishable_msJ-KZDZKtpzzPJjvOP4ig_Zp6tmShe';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser=null,currentSupplier=null,isAdmin=false,products=[];
+const $=id=>document.getElementById(id);
+function msg(id,text,type='notice'){const e=$(id);e.textContent=text;e.className='notice '+type;e.classList.remove('hidden')}
+function money(v,c){return v==null?'Preço sob consulta':new Intl.NumberFormat('pt-PT',{maximumFractionDigits:2}).format(v)+' '+(c||'USD')}
+function page(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));if(id==='orders')loadOrders();if(id==='supplier')loadSupplier();if(id==='admin'&&isAdmin)loadAdmin()}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>page(b.dataset.page)));
+async function authRefresh(){const {data:{session}}=await sb.auth.getSession();currentUser=session?.user||null;if(!currentUser){$('auth').classList.remove('hidden');$('app').classList.add('hidden');return}
+isAdmin=currentUser.app_metadata?.role==='admin';$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('who').textContent=currentUser.email||'Conta autenticada';$('roleLabel').textContent=isAdmin?'Administrador · acesso de gestão':'Comprador / fornecedor';$('adminTab').classList.toggle('hidden',!isAdmin);await loadCatalog();await loadSupplier();if(isAdmin)loadAdmin()}
+$('login').onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)msg('authMsg',error.message,'err');else await authRefresh()};
+$('register').onclick=async()=>{const {error}=await sb.auth.signUp({email:$('email').value.trim(),password:$('password').value});if(error)msg('authMsg',error.message,'err');else msg('authMsg','Conta criada. Se a confirmação por email estiver activa, confirma o endereço e entra.','ok')};
+$('logout').onclick=async()=>{await sb.auth.signOut();await authRefresh()};sb.auth.onAuthStateChange(()=>setTimeout(authRefresh,0));
+async function loadCatalog(){const {data,error}=await sb.from('marketplace_public_catalog').select('*').order('created_at',{ascending:false});if(error){$('catalogList').textContent='Não foi possível carregar o catálogo: '+error.message;return}products=data||[];renderCatalog()}
+function renderCatalog(){const q=$('search').value.toLowerCase();const list=products.filter(p=>(p.title+' '+(p.category||'')+' '+(p.description||'')).toLowerCase().includes(q));$('catalogList').innerHTML=list.length?list.map(p=>'<div class="list-item product"><div class="grow"><h3>'+esc(p.title)+'</h3><div class="sub">'+esc(p.category||'Sem categoria')+' · '+esc(p.supplier_name||'Fornecedor validado')+'</div><p class="sub">'+esc(p.description||'')+'</p><div class="price">'+money(p.indicative_price,p.price_currency)+'</div><span class="pill">Mínimo: '+p.minimum_quantity+'</span> <button class="primary" data-order="'+p.id+'">Pedir cotação</button></div></div>').join(''):'Ainda não existem produtos aprovados para apresentar.';document.querySelectorAll('[data-order]').forEach(b=>b.onclick=()=>createOrder(b.dataset.order))}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('search').oninput=renderCatalog;$('refreshCatalog').onclick=loadCatalog;
+async function createOrder(productId){const p=products.find(x=>x.id===productId);if(!p)return;const qty=Number(prompt('Quantidade pretendida (mínimo '+p.minimum_quantity+')',String(p.minimum_quantity)));if(!Number.isInteger(qty)||qty<p.minimum_quantity)return alert('Indica uma quantidade válida.');const province=prompt('Província de destino:');if(!province)return;const city=prompt('Município / cidade (opcional):')||null;const phone=prompt('O teu telefone para contacto da equipa Importa Angola:');if(!phone)return;const {error}=await sb.from('marketplace_import_requests').insert({request_code:'',product_id:productId,quantity:qty,destination_province:province,destination_city:city,buyer_phone:phone,selected_options:{}});if(error)alert('Não foi possível criar o pedido: '+error.message);else{alert('Pedido submetido. A equipa Importa Angola irá analisar e preparar a cotação.');await loadOrders();page('orders')}}
+async function loadOrders(){const {data,error}=await sb.from('marketplace_import_requests').select('id,request_code,status,quantity,destination_province,destination_city,quoted_total,quoted_currency,created_at').order('created_at',{ascending:false});$('myOrders').innerHTML=error?'Erro: '+esc(error.message):(data?.length?data.map(r=>'<div class="list-item"><b>'+esc(r.request_code)+'</b> · '+esc(r.status)+'<div class="sub">'+r.quantity+' unidades · '+esc(r.destination_province)+' · '+new Date(r.created_at).toLocaleDateString('pt-PT')+'</div><div class="price">'+money(r.quoted_total,r.quoted_currency)+'</div></div>').join(''):'Ainda não tens pedidos.')}
+async function loadSupplier(){const {data,error}=await sb.from('marketplace_suppliers').select('*').eq('owner_user_id',currentUser.id).maybeSingle();if(error){$('supplierStatus').textContent='Erro ao consultar perfil: '+error.message;return}currentSupplier=data;if(data){$('sName').value=data.public_name||'';$('sLegal').value=data.legal_name||'';$('sType').value=data.business_type||'';$('sCountry').value=data.country||'China';$('sCity').value=data.city||'';$('sContact').value=data.contact_name||'';$('sEmail').value=data.contact_email||'';$('sPhone').value=data.contact_phone||'';$('sDescription').value=data.description||'';$('supplierStatus').textContent='Estado do fornecedor: '+data.verification_status+'. '+(data.verification_status==='approved'?'Já podes submeter produtos.':'Aguarda a validação administrativa para publicar produtos.')}else $('supplierStatus').textContent='Ainda não registaste um perfil de fornecedor.';$('submitProduct').disabled=!data||data.verification_status!=='approved'}
+$('saveSupplier').onclick=async()=>{const public_name=$('sName').value.trim();if(public_name.length<2)return msg('supplierMsg','Indica o nome comercial.','err');const payload={owner_user_id:currentUser.id,public_name,legal_name:$('sLegal').value,business_type:$('sType').value,country:$('sCountry').value,city:$('sCity').value,contact_name:$('sContact').value,contact_email:$('sEmail').value,contact_phone:$('sPhone').value,description:$('sDescription').value};const q=currentSupplier?sb.from('marketplace_suppliers').update(payload).eq('id',currentSupplier.id):sb.from('marketplace_suppliers').insert(payload);const {error}=await q;if(error)msg('supplierMsg','Erro: '+error.message,'err');else{msg('supplierMsg','Perfil submetido. Aguardará validação da administração.','ok');await loadSupplier()}};
+$('submitProduct').onclick=async()=>{if(!currentSupplier||currentSupplier.verification_status!=='approved')return;const title=$('pTitle').value.trim(),category=$('pCategory').value.trim(),min=Number($('pMin').value);if(title.length<3||!category||!Number.isInteger(min)||min<1)return msg('productMsg','Preenche o produto, categoria e quantidade mínima válida.','err');const price=$('pPrice').value;const payload={supplier_id:currentSupplier.id,title,category,description:$('pDescription').value,indicative_price:price===''?null:Number(price),price_currency:$('pCurrency').value,minimum_quantity:min,availability:$('pAvailability').value,image_urls:$('pImages').value.split('\n').map(x=>x.trim()).filter(x=>/^https:\/\//i.test(x)),moderation_status:'pending'};const {error}=await sb.from('marketplace_products').insert(payload);if(error)msg('productMsg','Erro: '+error.message,'err');else{msg('productMsg','Produto enviado para moderação. Só ficará público após aprovação.','ok');$('pTitle').value='';$('pDescription').value='';$('pImages').value=''}};
+async function loadAdmin(){if(!isAdmin)return;msg('adminMsg','A carregar dados administrativos...');const [s,p,r,e,t,f]=await Promise.all([
+sb.from('marketplace_suppliers').select('*').order('created_at',{ascending:false}),
+sb.from('marketplace_products').select('*,marketplace_suppliers(public_name,verification_status)').order('created_at',{ascending:false}),
+sb.from('marketplace_import_requests').select('*').order('created_at',{ascending:false}),
+sb.from('automation_event_inbox').select('*').order('created_at',{ascending:false}).limit(12),
+sb.from('automation_tasks').select('id',{count:'exact',head:true}).eq('status','pending'),
+sb.from('automation_tasks').select('*').eq('status','failed').order('created_at',{ascending:false}).limit(10)
+]);if(s.error||p.error||r.error){msg('adminMsg','Falha ao consultar dados: '+[s.error,p.error,r.error].filter(Boolean).map(x=>x.message).join(' | '),'err');return}
+const suppliers=s.data||[],prods=p.data||[],reqs=r.data||[];$('pendingSup').textContent=suppliers.filter(x=>x.verification_status==='pending').length;$('pendingProd').textContent=prods.filter(x=>x.moderation_status==='pending').length;$('pendingReq').textContent=reqs.filter(x=>['received','under_review'].includes(x.status)).length;$('queuedEvents').textContent=e.error?'—':(e.data||[]).filter(x=>['received','queued'].includes(x.status)).length;
+$('adminSuppliers').innerHTML=suppliers.length?suppliers.map(x=>'<div class="list-item"><b>'+esc(x.public_name)+'</b> · '+esc(x.verification_status)+'<div class="sub">'+esc(x.country)+' / '+esc(x.city||'')+' · '+esc(x.contact_email||'')+'</div><div class="row"><button class="primary" data-sup="'+x.id+'" data-status="approved">Aprovar</button><button class="danger" data-sup="'+x.id+'" data-status="rejected">Rejeitar</button><button class="soft" data-sup="'+x.id+'" data-status="suspended">Suspender</button></div></div>').join(''):'Sem fornecedores.';
+document.querySelectorAll('[data-sup]').forEach(b=>b.onclick=()=>reviewSupplier(b.dataset.sup,b.dataset.status));
+$('adminProducts').innerHTML=prods.length?prods.map(x=>'<div class="list-item"><b>'+esc(x.title)+'</b> · '+esc(x.moderation_status)+'<div class="sub">'+esc(x.marketplace_suppliers?.public_name||'')+' · '+esc(x.category)+'</div><div class="row"><button class="primary" data-prod="'+x.id+'" data-status="approved">Aprovar</button><button class="danger" data-prod="'+x.id+'" data-status="rejected">Rejeitar</button><button class="soft" data-prod="'+x.id+'" data-status="paused">Pausar</button></div></div>').join(''):'Sem produtos.';
+document.querySelectorAll('[data-prod]').forEach(b=>b.onclick=()=>reviewProduct(b.dataset.prod,b.dataset.status));
+$('adminRequests').innerHTML=reqs.length?reqs.map(x=>'<div class="list-item"><b>'+esc(x.request_code)+'</b> · '+esc(x.status)+'<div class="sub">'+x.quantity+' unidades · '+esc(x.destination_province)+' · '+esc(x.buyer_phone)+'</div><div class="row"><select id="st-'+x.id+'">'+['received','under_review','quoted','awaiting_payment','confirmed','purchasing','in_transit','customs','ready_for_delivery','completed','cancelled'].map(v=>'<option '+(v===x.status?'selected':'')+'>'+v+'</option>').join('')+'</select><input id="qt-'+x.id+'" type="number" min="0" step=".01" placeholder="Total cotado" value="'+(x.quoted_total??'')+'"><button class="primary" data-req="'+x.id+'">Guardar</button></div></div>').join(''):'Sem pedidos.';
+document.querySelectorAll('[data-req]').forEach(b=>b.onclick=()=>updateRequest(b.dataset.req));
+$('automationEvents').innerHTML=e.error?'Acesso à fila indisponível: '+esc(e.error.message):(e.data||[]).map(x=>'<div class="list-item"><b>'+esc(x.event_type)+'</b> · '+esc(x.status)+'<div class="sub">'+new Date(x.created_at).toLocaleString('pt-PT')+'</div></div>').join('')||'Sem eventos.';
+$('automationFailures').innerHTML=f.error?'Acesso às tarefas indisponível: '+esc(f.error.message):(f.data||[]).map(x=>'<div class="list-item"><b>'+esc(x.task_key)+'</b><div class="sub">'+esc(x.last_error||'Sem detalhe')+'</div></div>').join('')||'Sem tarefas com falha.';
+msg('adminMsg','Dados carregados. As aprovações e alterações de pedidos são manuais; a Central regista os eventos automaticamente.','ok')}
+async function reviewSupplier(id,status){const {error}=await sb.from('marketplace_suppliers').update({verification_status:status,verified_at:status==='approved'?new Date().toISOString():null,verified_by:currentUser.id}).eq('id',id);if(error)alert(error.message);else loadAdmin()}
+async function reviewProduct(id,status){const {error}=await sb.from('marketplace_products').update({moderation_status:status,reviewed_at:new Date().toISOString(),reviewed_by:currentUser.id}).eq('id',id);if(error)alert(error.message);else loadAdmin()}
+async function updateRequest(id){const status=$('st-'+id).value,raw=$('qt-'+id).value;const payload={status};if(raw!=='')payload.quoted_total=Number(raw);const {error}=await sb.from('marketplace_import_requests').update(payload).eq('id',id);if(error)alert(error.message);else loadAdmin()}
+</script>
+</body></html>
