@@ -6,9 +6,44 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://stdlhlgdmoxzrzliownz.supabase.co wss://stdlhlgdmoxzrzliownz.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
 <title>IMPORTA ANGOLA | Marketplace DEV</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <style>
 :root{--navy:#101d35;--navy2:#1b3154;--gold:#d8ad4b;--bg:#f3f5f8;--text:#172033;--muted:#697386;--line:#e3e8ef;--green:#176b49;--red:#a53c3c}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px Arial,sans-serif}button,input,textarea,select{font:inherit}button{border:0;border-radius:10px;padding:11px 14px;font-weight:700;cursor:pointer}button:disabled{opacity:.5}.primary{background:var(--gold);color:var(--navy)}.dark{background:var(--navy);color:white}.soft{background:#edf1f6;color:var(--navy)}.danger{background:#fbe8e8;color:var(--red)}header{background:linear-gradient(130deg,var(--navy),var(--navy2));color:white;padding:22px 18px;border-radius:0 0 22px 22px}header,main{max-width:980px;margin:auto}header .brand{font-weight:900;letter-spacing:1px;font-size:22px}header .brand span{color:var(--gold)}header p{margin:7px 0 0;color:#d4deec;font-size:13px}main{padding:15px}.card{background:white;border:1px solid var(--line);border-radius:15px;padding:16px;margin:12px 0}.title{font-size:20px;font-weight:800;margin:5px 0 12px}.sub,.muted{color:var(--muted);font-size:13px;line-height:1.5}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.field{margin:10px 0}.field label{display:block;font-weight:700;font-size:13px;margin-bottom:6px}input,textarea,select{width:100%;padding:12px;border:1px solid #d5dce6;border-radius:9px;background:#fff;color:var(--text)}textarea{resize:vertical}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.tabs{display:flex;gap:7px;overflow:auto;padding:4px 0 10px}.tabs button{white-space:nowrap;background:#e8edf4;color:var(--navy)}.tabs button.active{background:var(--navy);color:white}.page{display:none}.page.active{display:block}.notice{padding:11px;border-radius:9px;background:#fff5d9;color:#614c19;font-size:13px;line-height:1.45}.ok{background:#e8f6ee;color:var(--green)}.err{background:#fbe8e8;color:var(--red)}.product{display:flex;gap:12px;align-items:flex-start}.product img{width:94px;height:94px;object-fit:cover;border-radius:10px;background:#eef1f6}.product .grow{flex:1;min-width:0}.product h3{margin:2px 0 7px;font-size:16px}.price{font-weight:800;color:var(--navy);margin:8px 0}.pill{display:inline-block;background:#edf1f6;border-radius:30px;padding:4px 8px;font-size:11px}.list-item{border-top:1px solid var(--line);padding:12px 0}.hidden{display:none!important}footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
+ 
+:root{--gold2:#f2d58e;--shadow:0 12px 32px rgba(16,29,53,.08)}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;background:#f5f7fb}
+header{max-width:none;border-radius:0;padding:20px max(18px,calc((100vw - 1180px)/2));box-shadow:0 8px 28px #101d3520}
+main{max-width:1180px;padding:22px}
+.hero{background:linear-gradient(115deg,#101d35,#203d67 65%,#31547b);color:#fff;border-radius:22px;padding:26px;display:grid;grid-template-columns:1.4fr .8fr;gap:18px;align-items:center}
+.hero h1{font-size:clamp(26px,4vw,42px);line-height:1.08;margin:8px 0 10px}
+.hero p{color:#dce6f3;max-width:580px;line-height:1.55}
+.hero-tag,.admin-kicker{color:#d8ad4b;font-weight:800;letter-spacing:1.3px;font-size:11px}
+.hero-art{font-size:92px;text-align:center}
+.catalog-toolbar{display:grid;grid-template-columns:1fr 190px;gap:10px;margin:16px 0}
+.category-chips{display:flex;gap:8px;overflow:auto;padding:4px 0 12px}
+.category-chips button{white-space:nowrap;border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:99px;padding:9px 15px}
+.category-chips button.active{background:var(--navy);color:#fff}
+.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:15px}
+.product-card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 3px 12px #10203a08}
+.product-photo{width:100%;aspect-ratio:1/1;object-fit:cover;background:#edf1f6;display:block}
+.product-card-body{padding:13px}
+.product-card h3{font-size:14px;line-height:1.4;margin:0 0 7px;min-height:40px}
+.product-card .price{font-size:17px;color:#a77819;margin:10px 0}
+.supplier-line{font-size:11px;color:var(--muted)}
+.product-card .primary{width:100%;margin-top:10px}
+.dropzone{border:1.5px dashed #b8c5d8;border-radius:13px;padding:16px;background:#f8faff}
+.preview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:9px;margin-top:10px}
+.preview-grid img{width:100%;height:92px;object-fit:cover;border-radius:9px}
+.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin:14px 0}
+.metric,.chart-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:15px;box-shadow:0 3px 12px #10203a06}
+.metric small{display:block;color:var(--muted);font-weight:700;font-size:11px}
+.metric strong{display:block;font-size:27px;color:var(--navy);margin-top:5px}
+.metric-note{font-size:11px;color:var(--muted);margin-top:3px}
+.chart-grid{display:grid;grid-template-columns:1fr 1.4fr;gap:14px}
+.chart-card h3{margin:2px 0 14px;font-size:15px}
+.chart-wrap{height:245px;position:relative}
+@media(max-width:680px){main{padding:13px}.hero{grid-template-columns:1fr;padding:21px}.hero-art{display:none}.catalog-toolbar{grid-template-columns:1fr}.chart-grid{grid-template-columns:1fr}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -28,9 +63,11 @@
   <button data-page="admin" id="adminTab" class="hidden">Administração + Central</button>
  </div>
  <section class="page active" id="catalog">
-  <div class="title">Marketplace</div><p class="sub">Vê os produtos aprovados e solicita uma cotação. O contacto privado do fornecedor não é apresentado ao comprador.</p>
-  <div class="row"><input id="search" placeholder="Pesquisar produtos ou categorias"><button class="soft" id="refreshCatalog">Actualizar</button></div>
-  <div id="catalogList" class="card">A carregar catálogo...</div>
+  <div class="hero"><div><div class="hero-tag">IMPORTA ANGOLA · MERCADO GLOBAL</div><h1>Encontra produtos. Nós tratamos da importação.</h1><p>Descobre oportunidades de fornecedores internacionais e pede uma cotação com acompanhamento da nossa equipa em Angola.</p><button class="primary" onclick="document.getElementById('search').focus()">Explorar produtos</button></div><div class="hero-art">📦🌍</div></div>
+  <div class="admin-kicker">CATÁLOGO DE PRODUTOS</div><div class="title">Descobre o que procuras</div>
+  <div class="catalog-toolbar"><input id="search" placeholder="Pesquisar produto, categoria ou fornecedor..."><select id="sortCatalog"><option value="recent">Mais recentes</option><option value="price-low">Menor preço</option><option value="price-high">Maior preço</option><option value="name">Nome A–Z</option></select></div>
+  <div class="category-chips" id="categoryChips"><button class="active" data-category="">Todos</button></div><div class="sub" id="catalogCount"></div>
+  <div id="catalogList" class="product-grid">A carregar catálogo...</div>
  </section>
  <section class="page" id="orders">
   <div class="title">Os meus pedidos de importação</div><div id="myOrders" class="card">A carregar...</div>
@@ -45,13 +82,22 @@
   <div class="card"><h3>Submeter produto</h3><p id="supplierStatus" class="notice">A verificar o estado do teu perfil...</p>
    <div class="field"><label>Produto</label><input id="pTitle" maxlength="180"></div><div class="field"><label>Categoria</label><input id="pCategory" maxlength="100" placeholder="Ex.: calçado, cosméticos, electrónica"></div>
    <div class="field"><label>Descrição</label><textarea id="pDescription" rows="3"></textarea></div><div class="grid"><div class="field"><label>Preço indicativo</label><input id="pPrice" type="number" min="0" step="0.01"></div><div class="field"><label>Moeda</label><select id="pCurrency"><option>USD</option><option>CNY</option><option>EUR</option><option>AOA</option></select></div><div class="field"><label>Quantidade mínima</label><input id="pMin" type="number" min="1" value="1"></div><div class="field"><label>Disponibilidade</label><select id="pAvailability"><option value="on_request">Sob consulta</option><option value="in_stock">Em stock</option><option value="out_of_stock">Sem stock</option></select></div></div>
-   <div class="field"><label>Links das imagens (um por linha)</label><textarea id="pImages" rows="2" placeholder="https://..."></textarea></div><button class="dark" id="submitProduct">Enviar para moderação</button><div id="productMsg" class="notice hidden"></div>
+   <div class="field"><label>Fotografias do produto (até 6 imagens)</label><div class="dropzone"><input id="pImages" type="file" accept="image/jpeg,image/png,image/webp" multiple><div class="sub">Escolhe imagens JPG, PNG ou WebP no teu telemóvel. Máximo de 6 MB por imagem.</div><div id="imagePreview" class="preview-grid"></div></div></div><button class="dark" id="submitProduct">Enviar produto para moderação</button><div id="productMsg" class="notice hidden"></div>
   </div>
  </section>
  <section class="page" id="admin">
-  <div class="title">Administração do Marketplace + Central de Automação</div>
+  <div class="admin-kicker">PAINEL DE CONTROLO</div><div class="title">Marketplace & Central de Automação</div>
   <div id="adminMsg" class="notice">A carregar indicadores...</div>
-  <div class="grid"><div class="card"><b>Fornecedores pendentes</b><div class="title" id="pendingSup">—</div></div><div class="card"><b>Produtos pendentes</b><div class="title" id="pendingProd">—</div></div><div class="card"><b>Pedidos recebidos</b><div class="title" id="pendingReq">—</div></div><div class="card"><b>Eventos na fila</b><div class="title" id="queuedEvents">—</div></div></div>
+  <div class="metric-grid">
+   <div class="metric"><small>Fornecedores pendentes</small><strong id="pendingSup">—</strong><div class="metric-note">Aguardam validação</div></div>
+   <div class="metric"><small>Produtos pendentes</small><strong id="pendingProd">—</strong><div class="metric-note">Aguardam moderação</div></div>
+   <div class="metric"><small>Pedidos recebidos</small><strong id="pendingReq">—</strong><div class="metric-note">Novos / em análise</div></div>
+   <div class="metric"><small>Eventos na fila</small><strong id="queuedEvents">—</strong><div class="metric-note">Por processar</div></div>
+   <div class="metric"><small>Execuções concluídas</small><strong id="completedRuns">—</strong><div class="metric-note">Histórico da automação</div></div>
+   <div class="metric"><small>Tarefas com falha</small><strong id="failedRuns">—</strong><div class="metric-note">Precisam de revisão</div></div>
+   <div class="metric"><small>Taxa de sucesso</small><strong id="successRate">—</strong><div class="metric-note">Execuções registadas</div></div>
+  </div>
+  <div class="chart-grid"><div class="chart-card"><h3>Estado das execuções</h3><div class="chart-wrap"><canvas id="executionStatusChart"></canvas></div></div><div class="chart-card"><h3>Actividade dos últimos 7 dias</h3><div class="chart-wrap"><canvas id="executionTrendChart"></canvas></div></div></div>
   <div class="card"><h3>Validação de fornecedores</h3><div id="adminSuppliers">A carregar...</div></div>
   <div class="card"><h3>Moderação de produtos</h3><div id="adminProducts">A carregar...</div></div>
   <div class="card"><h3>Pedidos de importação</h3><div id="adminRequests">A carregar...</div></div>
