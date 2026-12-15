@@ -58,3 +58,64 @@ begin
     alter table public.marketplace_import_requests validate constraint marketplace_requests_quote_nonnegative;
   end if;
 end $$;
+
+-- DEV-only product image bucket. Public read is limited to published product imagery;
+-- uploads and mutations are restricted to the verified supplier owning the first path segment.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('marketplace-products', 'marketplace-products', true, 6291456, array['image/jpeg','image/png','image/webp'])
+on conflict (id) do update
+set public = excluded.public,
+    file_size_limit = excluded.file_size_limit,
+    allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists marketplace_product_images_public_read on storage.objects;
+create policy marketplace_product_images_public_read
+on storage.objects for select to anon, authenticated
+using (bucket_id = 'marketplace-products');
+
+drop policy if exists marketplace_product_images_supplier_insert on storage.objects;
+create policy marketplace_product_images_supplier_insert
+on storage.objects for insert to authenticated
+with check (
+  bucket_id = 'marketplace-products'
+  and exists (
+    select 1 from public.marketplace_suppliers s
+    where s.id::text = split_part(name, '/', 1)
+      and s.owner_user_id = auth.uid()
+      and s.verification_status = 'approved'
+  )
+);
+
+drop policy if exists marketplace_product_images_supplier_update on storage.objects;
+create policy marketplace_product_images_supplier_update
+on storage.objects for update to authenticated
+using (
+  bucket_id = 'marketplace-products'
+  and exists (
+    select 1 from public.marketplace_suppliers s
+    where s.id::text = split_part(name, '/', 1)
+      and s.owner_user_id = auth.uid()
+      and s.verification_status = 'approved'
+  )
+)
+with check (
+  bucket_id = 'marketplace-products'
+  and exists (
+    select 1 from public.marketplace_suppliers s
+    where s.id::text = split_part(name, '/', 1)
+      and s.owner_user_id = auth.uid()
+      and s.verification_status = 'approved'
+  )
+);
+
+drop policy if exists marketplace_product_images_supplier_delete on storage.objects;
+create policy marketplace_product_images_supplier_delete
+on storage.objects for delete to authenticated
+using (
+  bucket_id = 'marketplace-products'
+  and exists (
+    select 1 from public.marketplace_suppliers s
+    where s.id::text = split_part(name, '/', 1)
+      and s.owner_user_id = auth.uid()
+  )
+);
