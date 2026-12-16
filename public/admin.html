@@ -241,8 +241,8 @@ function showApp(user){
   document.querySelector('nav button[data-page="team"]').classList.add("hidden");
   document.querySelector('nav button[data-page="overview"]').classList.add("hidden");
   const workBtn=document.querySelector('nav button[data-page="teamWork"]');
-  if(!workBtn){const b=document.createElement("button");b.dataset.page="teamWork";b.textContent="Área de trabalho";document.querySelector("nav").prepend(b);b.onclick=()=>showPage("teamWork")}
-  showPage("teamWork");loadTeamWorkspace();loadMyTeamTasks();
+  if(!workBtn){const b=document.createElement("button");b.dataset.page="teamWork";b.textContent="Área de trabalho";document.querySelector("nav").prepend(b);b.onclick=()=>{showPage("teamWork");loadTeamWorkspace().then(loadMyTeamTasks)}}
+  showPage("teamWork");loadTeamWorkspace().then(loadMyTeamTasks);
  }else{refreshOverview();loadTeamMembers()}
 }
 function showPage(id){
@@ -250,7 +250,7 @@ function showPage(id){
  document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
  const b=document.querySelector('nav button[data-page="'+id+'"]');if(b)b.classList.add("active");
  const target=$(id);if(target)target.classList.add("active");
- if(id==="team"){loadTeamMembers();loadTeamTasks()}if(id==="teamWork"){loadTeamWorkspace();loadMyTeamTasks()};
+ if(id==="team"){loadTeamMembers();loadTeamTasks()}if(id==="teamWork"){loadTeamWorkspace().then(loadMyTeamTasks)};
 }
 async function login(email,password){
  const {data,error}=await db.auth.signInWithPassword({email,password});
