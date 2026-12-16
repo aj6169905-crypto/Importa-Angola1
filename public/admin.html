@@ -271,12 +271,12 @@ const TEAM_ROLES={
  logistics_manager:{label:"Responsável de Logística",description:"Acompanha pedidos, expedição, transporte, chegada e entrega. Sem acesso a pagamentos ou dados de autenticação.",permissions:["orders.read","orders.logistics","suppliers.read"]},
  content_editor:{label:"Editor de conteúdos",description:"Actualiza conteúdos, descrições e materiais publicados. Não aprova fornecedores nem pagamentos.",permissions:["products.read","content.manage"]},
  product_moderator:{label:"Moderador de produtos",description:"Analisa qualidade, categorias, imagens e conformidade dos produtos submetidos.",permissions:["products.read","products.moderate"]},
- supplier_manager:{label:"Gestor de fornecedores",description:"Acompanha cadastro, convites e documentação de fornecedores.",permissions:["suppliers.read","suppliers.invite","products.read"]},
+ supplier_manager:{label:"Gestor de fornecedores",description:"Acompanha cadastro, convites e documentação de fornecedores.",permissions:["suppliers.read","suppliers.contact.read","suppliers.invite","products.read"]},
  customer_support:{label:"Assistente de Atendimento",description:"Consulta pedidos e apoia clientes, sem acesso a gestão financeira.",permissions:["customers.read","orders.read","support.manage"]},
  finance_manager:{label:"Responsável Financeiro",description:"Consulta valores, custos, comprovativos e relatórios financeiros. Aprovações críticas continuam sob controlo do administrador.",permissions:["orders.read","finance.read","payments.review"]},
  academy_coordinator:{label:"Coordenador da Academia",description:"Acompanha formandos, turmas, conteúdos e certificados da Academia.",permissions:["academy.read","academy.manage"]},
  marketing_manager:{label:"Gestor de Marketing",description:"Gere campanhas, materiais e conteúdos de comunicação.",permissions:["content.manage","marketing.read","products.read"]},
- operations_manager:{label:"Gestor de Operações",description:"Coordena atendimento, logística, fornecedores e acompanhamento de processos, sem poderes de administrador.",permissions:["customers.read","orders.read","orders.logistics","suppliers.read","suppliers.invite","products.read","products.moderate","automation.read"]}
+ operations_manager:{label:"Gestor de Operações",description:"Coordena atendimento, logística, fornecedores e acompanhamento de processos, sem poderes de administrador.",permissions:["customers.read","orders.read","orders.logistics","suppliers.read","suppliers.contact.read","suppliers.invite","products.read","products.moderate","automation.read"]}
 };
 function initTeamRoles(){
  $("teamRole").innerHTML=Object.entries(TEAM_ROLES).map(([k,v])=>'<option value="'+k+'">'+esc(v.label)+'</option>').join("");
@@ -708,6 +708,30 @@ $("academyLessonForm").addEventListener("submit",async e=>{
 async function loadAcademyAdmin(){
  try{await loadAcademyCategories();await Promise.all([loadAcademyProducts(),loadAcademyCohorts(),loadAcademyPayments()]);await loadAcademyContentSelectors();await loadAcademyCertificateProducts();await loadAcademyCertificates()}
  catch(e){msg("academyProductMsg","Erro ao carregar Academia: "+e.message,true)}
+}
+
+
+async function loadTeamWorkspace(){
+ const p=currentAccess?.permissions||[];
+ $("teamWorkTitle").textContent=(currentAccess?.display_name||currentAdminUser?.email||"Colaborador")+" · "+(TEAM_ROLES[currentAccess?.role_key]?.label||currentAccess?.role_key||"Equipa");
+ $("teamWorkPermissions").innerHTML="<b>As tuas permissões</b><br>"+(p.length?p.map(esc).join(" · "):"Sem permissões atribuídas.");
+ const {data,error}=await db.rpc("team_workspace_data");
+ if(error){$("teamWorkSummary").innerHTML="";$("teamWorkQueue").textContent="Não foi possível carregar a área autorizada: "+error.message;return}
+ const labels={orders:"Pedidos",suppliers:"Fornecedores",products:"Produtos",automation:"Eventos de automação"};
+ const summaries=[];
+ for(const key of Object.keys(labels)){if(data?.[key])summaries.push('<div class="card"><small>'+labels[key]+'</small><div class="metric">'+(data[key].count??data[key].pending??0)+'</div><small class="muted">Registos visíveis para o teu cargo</small></div>')}
+ $("teamWorkSummary").innerHTML=summaries.join("")||'<div class="card">Não tens filas de consulta atribuídas. Usa as tarefas internas.</div>';
+ let html="";
+ for(const key of Object.keys(labels)){
+  const section=data?.[key];if(!section)continue;
+  html+='<div class="item"><b>'+labels[key]+'</b>';
+  if(key==="orders")html+=(section.items||[]).map(x=>'<p class="muted">'+esc(x.request_code)+' · '+esc(x.status)+' · '+esc(x.product_title||"Produto")+' · '+esc(x.quantity)+' un. · '+esc(x.destination_province||"")+'</p>').join("")||'<p class="muted">Sem pedidos recentes.</p>';
+  if(key==="suppliers")html+=(section.items||[]).map(x=>'<p class="muted">'+esc(x.public_name)+' · '+esc(x.verification_status)+' · '+esc(x.country||"")+(x.contact_email?' · '+esc(x.contact_email):"")+'</p>').join("")||'<p class="muted">Sem fornecedores recentes.</p>';
+  if(key==="products")html+=(section.items||[]).map(x=>'<p class="muted">'+esc(x.title)+' · '+esc(x.category||"")+' · '+esc(x.moderation_status)+'</p>').join("")||'<p class="muted">Sem produtos recentes.</p>';
+  if(key==="automation")html+=(section.items||[]).map(x=>'<p class="muted">'+esc(x.event_type)+' · '+esc(x.status)+'</p>').join("")||'<p class="muted">Sem eventos recentes.</p>';
+  html+='</div>';
+ }
+ $("teamWorkQueue").innerHTML=html||"Sem dados de consulta disponíveis para este cargo.";
 }
 
 currentSession().catch(e=>msg("loginMsg",e.message,true));
