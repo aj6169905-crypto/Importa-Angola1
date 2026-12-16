@@ -74,7 +74,7 @@ const SUPABASE_URL='https://stdlhlgdmoxzrzliownz.supabase.co';
 const SUPABASE_KEY='sb_publishable_msJ-KZDZKtpzzPJjvOP4ig_Zp6tmShe';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
-const invitedEmail=new URLSearchParams(location.search).get('email');if(invitedEmail&&/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(invitedEmail))$('email').value=invitedEmail.toLowerCase();
+const invitedEmail=new URLSearchParams(location.search).get('email');if(invitedEmail&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(invitedEmail))$('email').value=invitedEmail.toLowerCase();
 let user=null,supplier=null,invite=null,images=[],editing=null;
 const msg=(id,text,kind='')=>{$(id).textContent=text;$(id).className='notice '+kind;$(id).classList.remove('hidden')};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
