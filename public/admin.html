@@ -7,13 +7,13 @@
 <link rel="manifest" href="/admin-manifest.webmanifest">
 <link rel="icon" href="/admin-icon.svg" type="image/svg+xml">
 <meta name="mobile-web-app-capable" content="yes">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://cebzzqhdhwftoremfyys.supabase.co wss://cebzzqhdhwftoremfyys.supabase.co; font-src 'self' data: https://cdn.jsdelivr.net; media-src 'self' blob: https://cebzzqhdhwftoremfyys.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://stdlhlgdmoxzrzliownz.supabase.co wss://stdlhlgdmoxzrzliownz.supabase.co; font-src 'self' data: https://cdn.jsdelivr.net; media-src 'self' blob: https://stdlhlgdmoxzrzliownz.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
 <title>IMPORTA ANGOLA | Administração</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{color-scheme:dark;--bg:#081426;--panel:#11233d;--panel2:#172c49;--gold:#d9b45b;--muted:#9eafc5;--line:#29415f;--green:#1e9b70;--red:#c65b5b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f6fa;font:15px system-ui,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:9px;padding:11px 15px;font-weight:700;background:var(--gold);color:#101d35}button:disabled{opacity:.55;cursor:not-allowed}.secondary{background:#263d5b;color:#fff}.danger{background:#773c45;color:#fff}.muted{color:var(--muted)}.hidden{display:none!important}
-.login{max-width:420px;margin:9vh auto;padding:28px;background:var(--panel);border:1px solid var(--gold);border-radius:18px}.brand{color:var(--gold);font-size:24px;font-weight:900;letter-spacing:1px}.login label,.field label{display:block;color:var(--muted);font-size:13px;margin:15px 0 6px}input,select,textarea{width:100%;padding:12px;border-radius:9px;border:1px solid var(--line);background:#09182c;color:white}header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 22px;border-bottom:1px solid var(--line);background:#0c1b30;position:sticky;top:0;z-index:3}header>div{min-width:0;flex:1 1 220px;overflow-wrap:anywhere}header button{flex:0 0 auto;white-space:nowrap;max-width:100%}.admin-account-email{display:inline-block;max-width:100%;overflow-wrap:anywhere;word-break:break-word}.layout{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 70px)}nav{padding:18px;border-right:1px solid var(--line);background:#0b192c}nav button{display:block;width:100%;text-align:left;margin-bottom:8px;background:transparent;color:#dce5f1}nav button.active,nav button:hover{background:var(--panel2);color:var(--gold)}main{padding:24px;max-width:1200px;width:100%;margin:auto}.page{display:none}.page.active{display:block}h1,h2,h3{margin-top:0}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:18px 0}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:17px;margin-bottom:14px}.metric{font-size:28px;font-weight:800;color:var(--gold);margin-top:8px}.toolbar{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:14px 0}.toolbar input{max-width:330px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:600px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--gold);font-size:13px}.actions{display:flex;gap:7px;flex-wrap:wrap}.actions button{padding:7px 10px;font-size:12px}.status{padding:12px;border-radius:9px;background:#0b1a2e;color:var(--muted);margin:12px 0}.ok{color:#70d5ae}.error{color:#ff9c9c}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.field.full{grid-column:1/-1}.notice{border-left:3px solid var(--gold);padding:12px;background:#172b45;color:#d8e1ec;border-radius:6px}.tag{display:inline-block;border-radius:30px;padding:4px 9px;background:#254b40;color:#9be2c2;font-size:12px}.tag.off{background:#503039;color:#ffb5b5}.right{margin-left:auto}
+.login{max-width:420px;margin:9vh auto;padding:28px;background:var(--panel);border:1px solid var(--gold);border-radius:18px}.brand{color:var(--gold);font-size:24px;font-weight:900;letter-spacing:1px}.login label,.field label{display:block;color:var(--muted);font-size:13px;margin:15px 0 6px}input,select,textarea{width:100%;padding:12px;border-radius:9px;border:1px solid var(--line);background:#09182c;color:white}header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 22px;border-bottom:1px solid var(--line);background:#0c1b30;position:sticky;top:0;z-index:3}header>div{min-width:0;flex:1 1 220px;overflow-wrap:anywhere}header button{flex:0 0 auto;white-space:nowrap;max-width:100%}.admin-account-email{display:inline-block;max-width:100%;overflow-wrap:anywhere;word-break:break-word}.layout{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 70px)}nav{padding:18px;border-right:1px solid var(--line);background:#0b192c}nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-bottom:8px;background:transparent;color:#dce5f1}nav button svg{width:18px;height:18px;flex:0 0 18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}nav button.active,nav button:hover{background:var(--panel2);color:var(--gold)}.admin-market-link{display:block;margin:8px 0;padding:11px 12px;border-radius:9px;background:var(--gold);color:#101d35;font-weight:800;text-decoration:none}.admin-market-link:hover{filter:brightness(1.06)}main{padding:24px;max-width:1200px;width:100%;margin:auto}.page{display:none}.page.active{display:block}h1,h2,h3{margin-top:0}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:18px 0}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:17px;margin-bottom:14px}.metric{font-size:28px;font-weight:800;color:var(--gold);margin-top:8px}.toolbar{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:14px 0}.toolbar input{max-width:330px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:600px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--gold);font-size:13px}.actions{display:flex;gap:7px;flex-wrap:wrap}.actions button{padding:7px 10px;font-size:12px}.status{padding:12px;border-radius:9px;background:#0b1a2e;color:var(--muted);margin:12px 0}.ok{color:#70d5ae}.error{color:#ff9c9c}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.field.full{grid-column:1/-1}.notice{border-left:3px solid var(--gold);padding:12px;background:#172b45;color:#d8e1ec;border-radius:6px}.tag{display:inline-block;border-radius:30px;padding:4px 9px;background:#254b40;color:#9be2c2;font-size:12px}.tag.off{background:#503039;color:#ffb5b5}.right{margin-left:auto}
 @media(max-width:760px){.layout{display:block}nav{display:flex;overflow:auto;border-right:0;border-bottom:1px solid var(--line);padding:9px;gap:6px}nav button{white-space:nowrap;width:auto;margin:0;padding:10px}.layout main{padding:15px}header{padding:13px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
 @media(max-width:520px){header{align-items:flex-start;flex-wrap:wrap}header>div{flex:1 1 100%;width:100%}header button{margin-left:auto}}
 </style>
@@ -31,13 +31,16 @@
 <header><div><div class="brand">IMPORTA ANGOLA</div><small class="muted">Administração · <span id="adminEmail" class="admin-account-email"></span></small></div><button class="secondary" id="logoutBtn">Terminar sessão</button></header>
 <div class="layout">
 <nav>
- <button class="active" data-page="overview">⌂ Visão geral</button>
- <button data-page="users">♙ Utilizadores</button>
- <button data-page="suppliers">▣ Fornecedores</button>
- <button data-page="ai">✦ IMPORTA AI</button>
- <button data-page="premium">★ Premium</button>
-  <button data-page="academy">🎓 Academia</button>
- <button data-page="settings">⚙ Estado do sistema</button>
+ <button class="active" data-page="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg> Visão geral</button>
+ <button data-page="users"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1.5a6.5 6.5 0 0 1 13 0V20M16 5.5a3.5 3.5 0 0 1 0 6.8M18 14a5 5 0 0 1 3.5 4.8V20"/></svg> Utilizadores</button>
+ <button data-page="suppliers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13M3 10h18M8 21v-6h8v6"/></svg> Fornecedores</button>
+ <button data-page="ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4m0 12v4M4.9 4.9l2.8 2.8m8.6 8.6 2.8 2.8M2 12h4m12 0h4M4.9 19.1l2.8-2.8m8.6-8.6 2.8-2.8"/><circle cx="12" cy="12" r="4"/></svg> IMPORTA AI</button>
+ <button data-page="premium"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 7 7 .5-5.5 4.5 2 8L12 17.5 5.5 22l2-8L2 9.5 9 9z"/></svg> Premium</button>
+ <button data-page="academy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5zM6 11v5c3.5 3 8.5 3 12 0v-5M22 9v7"/></svg> Academia</button>
+ <button data-page="team"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20v-1a6 6 0 0 1 12 0v1m1-5a5 5 0 0 1 7 4v1"/></svg> Equipa e funções</button>
+ <button data-page="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.5 2.6-1.7-.7a8 8 0 0 1-1.8 1l-.3 1.9h-3l-.3-1.9a8 8 0 0 1-1.8-1l-1.7.7-1.5-2.6 1.4-1.1a8 8 0 0 1 0-2l-1.4-1.1 1.5-2.6 1.7.7a8 8 0 0 1 1.8-1L12.6 6h3l.3 1.9a8 8 0 0 1 1.8 1l1.7-.7 1.5 2.6-1.4 1.1a8 8 0 0 1-.1 3.1z"/></svg> Estado do sistema</button>
+ <a class="admin-market-link" href="/marketplace.html">Marketplace & Automação</a>
+ <a class="admin-market-link" href="https://importa-angola-fornecedores-preview.aj6169905.workers.dev/">Portal de Fornecedores</a>
 </nav>
 <main>
 <section id="overview" class="page active"><h2>Visão geral</h2><p class="muted">Resumo dos dados disponíveis na plataforma.</p>
@@ -177,24 +180,78 @@
 <div class="panel"><h3>Validar certificado</h3><div class="form-grid"><div class="field"><label for="academyVerifyCode">Código de validação</label><input id="academyVerifyCode" placeholder="AZB-2026-XXXXXXXXXX"></div></div><div class="toolbar"><button type="button" id="academyVerifyBtn">Verificar código</button></div><div id="academyVerifyResult" class="status">A verificação consulta apenas certificados emitidos e activos.</div></div>
 <div class="panel"><div class="toolbar"><h3>Compras e pagamentos da Academia</h3><button class="secondary" id="academyReloadPayments">Actualizar</button></div><div class="notice">Confirma a entrada efectiva do dinheiro antes de aprovar. A aprovação liberta o conteúdo comprado ou confirma a inscrição presencial.</div><div id="academyPaymentsData" class="status">A carregar pagamentos...</div></div>
  </section>
- <section id="settings" class="page"><h2>Estado do sistema</h2><div class="panel"><p><b>Autenticação:</b> Supabase Auth</p><p><b>Base de dados:</b> Supabase</p><p><b>Aplicação:</b> Cloudflare Workers</p><p><b>IMPORTA AI:</b> Cloudflare Workers AI → OpenRouter → Gemini (Gemini fica fora dos testes desta fase).</p><div id="systemStatus" class="status">Sessão administrativa protegida por verificação de função no Supabase.</div></div></section>
+ <section id="team" class="page">
+ <h2>Equipa e funções</h2><p class="muted">Atribui funções a contas já registadas. Cada cargo recebe apenas as permissões definidas para a sua responsabilidade. O administrador mantém o controlo total.</p>
+ <div class="panel"><h3>Adicionar / actualizar colaborador</h3>
+ <form id="teamMemberForm"><div class="form-grid">
+  <div class="field"><label for="teamUserId">UUID da conta do colaborador *</label><input id="teamUserId" required placeholder="UUID copiado da secção Utilizadores"></div>
+  <div class="field"><label for="teamEmail">Email da conta *</label><input id="teamEmail" type="email" required maxlength="180"></div>
+  <div class="field"><label for="teamName">Nome / identificação *</label><input id="teamName" required maxlength="140"></div>
+  <div class="field"><label for="teamRole">Cargo *</label><select id="teamRole" required></select></div>
+  <div class="field full"><label for="teamNotes">Observações / área de responsabilidade</label><textarea id="teamNotes" rows="2" maxlength="500"></textarea></div>
+ </div><div class="notice" id="teamRoleDescription">Selecciona um cargo para consultar as respectivas permissões.</div>
+ <div class="toolbar"><button id="saveTeamMember" type="submit">Guardar colaborador</button><button id="clearTeamForm" class="secondary" type="button">Limpar</button></div></form>
+ <div id="teamMemberMsg" class="status">A conta do colaborador deve existir previamente no Importa Angola. A atribuição de cargo não cria uma conta nem envia convite de autenticação.</div></div>
+ <div class="panel"><h3>Colaboradores registados</h3><div class="toolbar"><button id="reloadTeam" class="secondary" type="button">Actualizar equipa</button></div><div id="teamMembersData" class="status">A carregar...</div></div>
+ <div class="panel"><h3>Distribuir tarefas à equipa</h3>
+<form id="teamTaskForm"><div class="form-grid">
+<div class="field full"><label for="teamTaskTitle">Tarefa *</label><input id="teamTaskTitle" required maxlength="180"></div>
+<div class="field"><label for="teamTaskType">Área</label><select id="teamTaskType"><option value="general">Geral</option><option value="customer_support">Atendimento</option><option value="logistics">Logística</option><option value="supplier_review">Fornecedores</option><option value="product_review">Moderação de produtos</option><option value="finance">Financeiro</option><option value="academy">Academia</option><option value="content">Conteúdos</option><option value="marketing">Marketing</option><option value="operations">Operações</option></select></div>
+<div class="field"><label for="teamTaskPriority">Prioridade</label><select id="teamTaskPriority"><option value="normal">Normal</option><option value="low">Baixa</option><option value="high">Alta</option><option value="urgent">Urgente</option></select></div>
+<div class="field"><label for="teamTaskAssignee">Atribuir a *</label><select id="teamTaskAssignee" required></select></div>
+<div class="field"><label for="teamTaskDue">Prazo (opcional)</label><input id="teamTaskDue" type="datetime-local"></div>
+<div class="field full"><label for="teamTaskDescription">Instruções</label><textarea id="teamTaskDescription" rows="2" maxlength="1500"></textarea></div>
+</div><div class="toolbar"><button id="saveTeamTask" type="submit">Atribuir tarefa</button></div></form>
+<div id="teamTaskMsg" class="status">As tarefas atribuídas ficam visíveis apenas ao administrador e ao colaborador responsável.</div>
+<div id="teamTasksData" class="status">A carregar tarefas...</div></div>
+<div class="panel"><h3>Estrutura recomendada</h3><div class="cards" id="teamRoleCards"></div></div>
+</section>
+<section id="teamWork" class="page">
+ <h2>Área de trabalho do colaborador</h2><p class="muted">Acesso limitado pelo cargo atribuído. As áreas sem permissão não são disponibilizadas.</p>
+ <div class="panel"><h3 id="teamWorkTitle">A carregar perfil...</h3><div id="teamWorkPermissions" class="status"></div></div>
+ <div class="cards" id="teamWorkSummary"></div>
+ <div class="panel"><h3>Fila de trabalho autorizada</h3><div id="teamWorkQueue" class="status">A consultar tarefas permitidas...</div></div>
+</section>
+<section id="settings" class="page"><h2>Estado do sistema</h2><div class="panel"><p><b>Autenticação:</b> Supabase Auth</p><p><b>Base de dados:</b> Supabase</p><p><b>Aplicação:</b> Cloudflare Workers</p><p><b>IMPORTA AI:</b> Cloudflare Workers AI → OpenRouter → Gemini (Gemini fica fora dos testes desta fase).</p><div id="systemStatus" class="status">Sessão administrativa protegida por verificação de função no Supabase.</div></div></section>
 </main></div></div>
 <script>
-const SUPABASE_URL="https://cebzzqhdhwftoremfyys.supabase.co";
-const SUPABASE_KEY="sb_publishable_PV9_3L9seUsNaGFYlQ_pBg_TpBuAajv";
+const SUPABASE_URL="https://stdlhlgdmoxzrzliownz.supabase.co";
+const SUPABASE_KEY="sb_publishable_msJ-KZDZKtpzzPJjvOP4ig_Zp6tmShe";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function safeHttpUrl(value){try{const u=new URL(String(value||''));return u.protocol==='https:'||u.protocol==='http:'?u.href:''}catch(_){return ''}}
 function msg(id,text,error=false){$(id).textContent=text;$(id).className="status "+(error?"error":"ok")}
+let currentAccess=null,currentAdminUser=null;
 async function ensureAdmin(user){
  if(!user) throw new Error("Sessão não encontrada.");
- const {data,error}=await db.rpc("admin_access_check");
- if(error) throw new Error("Não foi possível confirmar a autorização administrativa: "+error.message);
- if(data!==true) throw new Error("Esta conta não tem função administrativa autorizada.");
- return true;
+ const {data,error}=await db.rpc("team_access_check");
+ if(error) throw new Error("Não foi possível confirmar as permissões da conta: "+error.message);
+ if(!data?.allowed) throw new Error("Esta conta não tem acesso ao painel. Solicita ao administrador a atribuição de um cargo.");
+ currentAccess=data;currentAdminUser=user;return data;
 }
-function showApp(user){$("login").classList.add("hidden");$("app").classList.remove("hidden");$("adminEmail").textContent=user.email||"Administrador";refreshOverview()}
+function showApp(user){
+ $("login").classList.add("hidden");$("app").classList.remove("hidden");$("adminEmail").textContent=user.email||"Colaborador";
+ const admin=!!currentAccess?.is_admin;
+ document.querySelectorAll('nav button[data-page]').forEach(b=>{
+  const restricted=b.dataset.page!=="team"&&b.dataset.page!=="teamWork"&&b.dataset.page!=="overview";
+  b.classList.toggle("hidden",!admin&&restricted);
+ });
+ if(!admin){
+  document.querySelector('nav button[data-page="team"]').classList.add("hidden");
+  document.querySelector('nav button[data-page="overview"]').classList.add("hidden");
+  const workBtn=document.querySelector('nav button[data-page="teamWork"]');
+  if(!workBtn){const b=document.createElement("button");b.dataset.page="teamWork";b.textContent="Área de trabalho";document.querySelector("nav").prepend(b);b.onclick=()=>{showPage("teamWork");loadTeamWorkspace().then(loadMyTeamTasks)}}
+  showPage("teamWork");loadTeamWorkspace().then(loadMyTeamTasks);
+ }else{refreshOverview();loadTeamMembers()}
+}
+function showPage(id){
+ document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+ const b=document.querySelector('nav button[data-page="'+id+'"]');if(b)b.classList.add("active");
+ const target=$(id);if(target)target.classList.add("active");
+ if(id==="team"){loadTeamMembers();loadTeamTasks()}if(id==="teamWork"){loadTeamWorkspace().then(loadMyTeamTasks)};
+}
 async function login(email,password){
  const {data,error}=await db.auth.signInWithPassword({email,password});
  if(error) throw error;
@@ -207,7 +264,94 @@ async function currentSession(){
 }
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;msg("loginMsg","A autenticar...");try{await login($("email").value.trim(),$("password").value);$("password").value=""}catch(e){msg("loginMsg",e.message,true)}finally{$("loginBtn").disabled=false}});
 $("logoutBtn").onclick=async()=>{await db.auth.signOut();location.reload()};
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.page).classList.add("active");if(b.dataset.page==="suppliers")loadSuppliers();if(b.dataset.page==="users")loadUsers();if(b.dataset.page==="ai")loadAI();if(b.dataset.page==="premium")loadPremiumAdmin();if(b.dataset.page==="academy")loadAcademyAdmin()});
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{const id=b.dataset.page;if(!currentAccess?.is_admin&&id!=="teamWork")return;showPage(id);if(id==="suppliers")loadSuppliers();if(id==="users")loadUsers();if(id==="ai")loadAI();if(id==="premium")loadPremiumAdmin();if(id==="academy")loadAcademyAdmin()});
+
+const TEAM_ROLES={
+ assistant:{label:"Assistente administrativo",description:"Apoio geral, organização de registos e acompanhamento de pedidos. Sem aprovações financeiras.",permissions:["customers.read","orders.read","suppliers.read"]},
+ logistics_manager:{label:"Responsável de Logística",description:"Acompanha pedidos, expedição, transporte, chegada e entrega. Sem acesso a pagamentos ou dados de autenticação.",permissions:["orders.read","orders.logistics","suppliers.read"]},
+ content_editor:{label:"Editor de conteúdos",description:"Actualiza conteúdos, descrições e materiais publicados. Não aprova fornecedores nem pagamentos.",permissions:["products.read","content.manage"]},
+ product_moderator:{label:"Moderador de produtos",description:"Analisa qualidade, categorias, imagens e conformidade dos produtos submetidos.",permissions:["products.read","products.moderate"]},
+ supplier_manager:{label:"Gestor de fornecedores",description:"Acompanha cadastro, convites e documentação de fornecedores.",permissions:["suppliers.read","suppliers.contact.read","suppliers.invite","products.read"]},
+ customer_support:{label:"Assistente de Atendimento",description:"Consulta pedidos e apoia clientes, sem acesso a gestão financeira.",permissions:["customers.read","orders.read","support.manage"]},
+ finance_manager:{label:"Responsável Financeiro",description:"Consulta valores, custos, comprovativos e relatórios financeiros. Aprovações críticas continuam sob controlo do administrador.",permissions:["orders.read","finance.read","payments.review"]},
+ academy_coordinator:{label:"Coordenador da Academia",description:"Acompanha formandos, turmas, conteúdos e certificados da Academia.",permissions:["academy.read","academy.manage"]},
+ marketing_manager:{label:"Gestor de Marketing",description:"Gere campanhas, materiais e conteúdos de comunicação.",permissions:["content.manage","marketing.read","products.read"]},
+ operations_manager:{label:"Gestor de Operações",description:"Coordena atendimento, logística, fornecedores e acompanhamento de processos, sem poderes de administrador.",permissions:["customers.read","orders.read","orders.logistics","suppliers.read","suppliers.contact.read","suppliers.invite","products.read","products.moderate","automation.read"]}
+};
+function initTeamRoles(){
+ $("teamRole").innerHTML=Object.entries(TEAM_ROLES).map(([k,v])=>'<option value="'+k+'">'+esc(v.label)+'</option>').join("");
+ $("teamRole").onchange=()=>{const r=TEAM_ROLES[$("teamRole").value];$("teamRoleDescription").innerHTML="<b>"+esc(r.label)+"</b><br>"+esc(r.description)+"<br><small>Permissões: "+esc(r.permissions.join(" · "))+"</small>"};
+ $("teamRole").dispatchEvent(new Event("change"));
+ $("teamRoleCards").innerHTML=Object.entries(TEAM_ROLES).map(([k,v])=>'<div class="card"><b>'+esc(v.label)+'</b><p class="muted">'+esc(v.description)+'</p><small>'+esc(v.permissions.length)+' permissões iniciais</small></div>').join("");
+}
+$("teamMemberForm").addEventListener("submit",async e=>{
+ e.preventDefault();const userId=$("teamUserId").value.trim();
+ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(userId)){msg("teamMemberMsg","Introduz um UUID válido da conta já criada.",true);return}
+ const role=TEAM_ROLES[$("teamRole").value];if(!role)return;
+ const {data:{user}}=await db.auth.getUser();const payload={user_id:userId,email:$("teamEmail").value.trim().toLowerCase(),display_name:$("teamName").value.trim(),role_key:$("teamRole").value,permissions:role.permissions,status:"active",notes:$("teamNotes").value.trim()||null,assigned_by:user.id,updated_at:new Date().toISOString()};
+ $("saveTeamMember").disabled=true;
+ try{const {error}=await db.from("team_members").upsert(payload,{onConflict:"user_id"});if(error)throw error;msg("teamMemberMsg","Colaborador guardado. As permissões passam a valer após renovar a sessão do colaborador.");$("teamMemberForm").reset();initTeamRoles();await loadTeamMembers()}
+ catch(err){msg("teamMemberMsg","Não foi possível guardar: "+err.message,true)}finally{$("saveTeamMember").disabled=false}
+});
+$("clearTeamForm").onclick=()=>$("teamMemberForm").reset();
+$("reloadTeam").onclick=loadTeamMembers;
+
+async function loadTeamTasks(){
+ if(!currentAccess?.is_admin)return;
+ const [tasks,members]=await Promise.all([
+  db.from("team_tasks").select("id,title,task_type,priority,status,due_at,assigned_to,team_members(display_name,email)").order("created_at",{ascending:false}).limit(200),
+  db.from("team_members").select("user_id,display_name,email,status").order("display_name")
+ ]);
+ if(members.error){msg("teamTaskMsg","Não foi possível carregar colaboradores: "+members.error.message,true);return}
+ $("teamTaskAssignee").innerHTML=(members.data||[]).filter(m=>m.status==="active").map(m=>'<option value="'+esc(m.user_id)+'">'+esc(m.display_name)+' · '+esc(m.email)+'</option>').join("");
+ if(tasks.error){msg("teamTasksData",tasks.error.message,true);return}
+ if(!tasks.data?.length){msg("teamTasksData","Ainda não existem tarefas atribuídas.");return}
+ $("teamTasksData").innerHTML='<div class="table-wrap"><table><thead><tr><th>Tarefa</th><th>Responsável</th><th>Prioridade</th><th>Estado</th><th>Prazo</th></tr></thead><tbody>'+tasks.data.map(t=>'<tr><td><b>'+esc(t.title)+'</b><br><small>'+esc(t.task_type)+'</small></td><td>'+esc(t.team_members?.display_name||"—")+'</td><td>'+esc(t.priority)+'</td><td><select data-task-status="'+esc(t.id)+'"><option value="pending" '+(t.status==="pending"?"selected":"")+'>Pendente</option><option value="in_progress" '+(t.status==="in_progress"?"selected":"")+'>Em curso</option><option value="blocked" '+(t.status==="blocked"?"selected":"")+'>Bloqueada</option><option value="completed" '+(t.status==="completed"?"selected":"")+'>Concluída</option><option value="cancelled" '+(t.status==="cancelled"?"selected":"")+'>Cancelada</option></select></td><td>'+esc(t.due_at?new Date(t.due_at).toLocaleString("pt-AO"):"Sem prazo")+'</td></tr>').join("")+'</tbody></table></div>';
+ $("teamTasksData").querySelectorAll("[data-task-status]").forEach(sel=>sel.onchange=async()=>{const {error}=await db.from("team_tasks").update({status:sel.value,updated_at:new Date().toISOString()}).eq("id",sel.dataset.taskStatus);if(error){msg("teamTaskMsg",error.message,true);await loadTeamTasks()}else msg("teamTaskMsg","Estado da tarefa actualizado.")});
+}
+$("teamTaskForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!currentAccess?.is_admin)return;
+ const {data:{user}}=await db.auth.getUser();
+ const due=$("teamTaskDue").value;
+ const payload={title:$("teamTaskTitle").value.trim(),description:$("teamTaskDescription").value.trim()||null,task_type:$("teamTaskType").value,priority:$("teamTaskPriority").value,assigned_to:$("teamTaskAssignee").value,created_by:user.id,due_at:due?new Date(due).toISOString():null};
+ if(!payload.assigned_to){msg("teamTaskMsg","Cria primeiro pelo menos um colaborador activo.",true);return}
+ $("saveTeamTask").disabled=true;
+ try{const {error}=await db.from("team_tasks").insert(payload);if(error)throw error;msg("teamTaskMsg","Tarefa atribuída com sucesso.");$("teamTaskForm").reset();await loadTeamTasks()}
+ catch(err){msg("teamTaskMsg","Não foi possível atribuir a tarefa: "+err.message,true)}finally{$("saveTeamTask").disabled=false}
+});
+async function loadMyTeamTasks(){
+ const {data,error}=await db.from("team_tasks").select("id,title,description,priority,status,due_at,notes").eq("assigned_to",currentAdminUser.id).order("created_at",{ascending:false}).limit(50);
+ const html=error?'<p class="muted">'+esc(error.message)+'</p>':(data||[]).map(t=>'<div class="card"><b>'+esc(t.title)+'</b><p class="muted">'+esc(t.description||"")+' · '+esc(t.priority)+' · '+esc(t.due_at?new Date(t.due_at).toLocaleString("pt-AO"):"Sem prazo")+'</p><select data-my-task="'+esc(t.id)+'"><option value="pending" '+(t.status==="pending"?"selected":"")+'>Pendente</option><option value="in_progress" '+(t.status==="in_progress"?"selected":"")+'>Em curso</option><option value="blocked" '+(t.status==="blocked"?"selected":"")+'>Bloqueada</option><option value="completed" '+(t.status==="completed"?"selected":"")+'>Concluída</option></select><textarea data-my-task-notes="'+esc(t.id)+'" rows="2" placeholder="Notas de execução">'+esc(t.notes||"")+'</textarea><button type="button" data-my-task-save="'+esc(t.id)+'">Guardar actualização</button></div>').join("")||'<p class="muted">Não tens tarefas atribuídas neste momento.</p>';
+ $("teamWorkQueue").innerHTML+='<div class="item"><b>As minhas tarefas</b>'+html+'</div>';
+ $("teamWorkQueue").querySelectorAll("[data-my-task-save]").forEach(b=>b.onclick=async()=>{const id=b.dataset.myTaskSave,status=$("teamWorkQueue").querySelector('[data-my-task="'+id+'"]').value,notes=$("teamWorkQueue").querySelector('[data-my-task-notes="'+id+'"]').value.trim()||null;const {error}=await db.from("team_tasks").update({status,notes,updated_at:new Date().toISOString()}).eq("id",id);if(error)alert("Não foi possível actualizar: "+error.message);else{b.textContent="Actualizado";b.disabled=true}});
+}
+
+async function loadTeamMembers(){
+ if(!currentAccess?.is_admin)return;
+ msg("teamMembersData","A carregar colaboradores...");
+ const {data,error}=await db.from("team_members").select("user_id,email,display_name,role_key,permissions,status,notes,created_at").order("created_at",{ascending:false});
+ if(error){msg("teamMembersData",error.message,true);return}
+ if(!data?.length){msg("teamMembersData","Ainda não existem colaboradores. Adiciona uma conta já registada para atribuir o primeiro cargo.");return}
+ $("teamMembersData").innerHTML='<div class="table-wrap"><table><thead><tr><th>Colaborador</th><th>Cargo</th><th>Permissões</th><th>Estado</th><th>Acções</th></tr></thead><tbody>'+data.map(x=>'<tr><td><b>'+esc(x.display_name)+'</b><br><small>'+esc(x.email)+'<br>'+esc(x.user_id)+'</small></td><td>'+esc(TEAM_ROLES[x.role_key]?.label||x.role_key)+'</td><td><small>'+esc((x.permissions||[]).join(" · "))+'</small></td><td>'+(x.status==="active"?'<span class="tag">Activo</span>':'<span class="tag off">Suspenso</span>')+'</td><td><div class="actions"><button class="secondary" data-team-edit="'+esc(x.user_id)+'">Editar</button><button class="secondary" data-team-toggle="'+esc(x.user_id)+'" data-active="'+(x.status==="active")+'">'+(x.status==="active"?"Suspender":"Reactivar")+'</button><button class="danger" data-team-remove="'+esc(x.user_id)+'">Remover</button></div></td></tr>').join("")+'</tbody></table></div>';
+ $("teamMembersData").querySelectorAll("[data-team-edit]").forEach(b=>b.onclick=()=>{const x=data.find(v=>v.user_id===b.dataset.teamEdit);if(!x)return;$("teamUserId").value=x.user_id;$("teamEmail").value=x.email;$("teamName").value=x.display_name;$("teamRole").value=x.role_key;$("teamNotes").value=x.notes||"";$("teamRole").dispatchEvent(new Event("change"));window.scrollTo({top:0,behavior:"smooth"})});
+ $("teamMembersData").querySelectorAll("[data-team-toggle]").forEach(b=>b.onclick=async()=>{const status=b.dataset.active==="true"?"suspended":"active";const {error}=await db.from("team_members").update({status,updated_at:new Date().toISOString()}).eq("user_id",b.dataset.teamToggle);if(error)msg("teamMemberMsg",error.message,true);else await loadTeamMembers()});
+ $("teamMembersData").querySelectorAll("[data-team-remove]").forEach(b=>b.onclick=async()=>{if(!confirm("Remover a atribuição de cargo deste colaborador? A conta do utilizador não será eliminada."))return;const {error}=await db.from("team_members").delete().eq("user_id",b.dataset.teamRemove);if(error)msg("teamMemberMsg",error.message,true);else await loadTeamMembers()});
+}
+async function loadTeamWorkspace(){
+ const p=currentAccess?.permissions||[];$("teamWorkTitle").textContent=(currentAccess?.display_name||currentAdminUser?.email||"Colaborador")+" · "+(TEAM_ROLES[currentAccess?.role_key]?.label||currentAccess?.role_key||"Equipa");
+ $("teamWorkPermissions").innerHTML="<b>As tuas permissões</b><br>"+(p.length?p.map(esc).join(" · "):"Sem permissões atribuídas.");
+ const jobs=[];
+ if(p.includes("orders.read"))jobs.push(["Pedidos", "marketplace_import_requests","id,request_code,status,quantity,created_at"]);
+ if(p.includes("suppliers.read"))jobs.push(["Fornecedores","marketplace_suppliers","id,public_name,verification_status,created_at"]);
+ if(p.includes("products.read"))jobs.push(["Produtos","marketplace_products","id,title,moderation_status,created_at"]);
+ if(p.includes("automation.read"))jobs.push(["Eventos de automação","automation_event_inbox","id,event_type,status,created_at"]);
+ if(!jobs.length){$("teamWorkQueue").textContent="Não existem filas de consulta para as permissões atribuídas. Contacta o administrador para rever o teu cargo.";return}
+ const results=await Promise.all(jobs.map(async j=>({label:j[0],...await db.from(j[1]).select(j[2]).order("created_at",{ascending:false}).limit(8)})));
+ $("teamWorkSummary").innerHTML=results.map(r=>'<div class="card"><small>'+esc(r.label)+'</small><div class="metric">'+(r.data?.length??0)+'</div><small class="muted">'+(r.error?"Sem acesso": "Registos recentes")+'</small></div>').join("");
+ $("teamWorkQueue").innerHTML=results.map(r=>'<div class="item"><b>'+esc(r.label)+'</b><p class="muted">'+(r.error?esc(r.error.message):(r.data?.length? r.data.map(v=>esc(v.request_code||v.public_name||v.title||v.event_type||v.id)+" · "+esc(v.status||v.verification_status||v.moderation_status||"")).join("<br>"):"Sem registos recentes"))+'</p></div>').join("");
+}
+initTeamRoles();
+
 async function count(table){const {count,error}=await db.from(table).select("*",{count:"exact",head:true});if(error)throw error;return count??0}
 async function refreshOverview(){try{const [u,s,a]=await Promise.all([count("profiles"),count("suppliers"),count("ai_daily_usage")]);$("nUsers").textContent=u;$("nSuppliers").textContent=s;$("nAI").textContent=a;msg("connection","Ligação confirmada. Estatísticas actualizadas.")}catch(e){msg("connection","Erro ao consultar estatísticas: "+e.message,true)}}
 $("refreshBtn").onclick=refreshOverview;
@@ -564,6 +708,30 @@ $("academyLessonForm").addEventListener("submit",async e=>{
 async function loadAcademyAdmin(){
  try{await loadAcademyCategories();await Promise.all([loadAcademyProducts(),loadAcademyCohorts(),loadAcademyPayments()]);await loadAcademyContentSelectors();await loadAcademyCertificateProducts();await loadAcademyCertificates()}
  catch(e){msg("academyProductMsg","Erro ao carregar Academia: "+e.message,true)}
+}
+
+
+async function loadTeamWorkspace(){
+ const p=currentAccess?.permissions||[];
+ $("teamWorkTitle").textContent=(currentAccess?.display_name||currentAdminUser?.email||"Colaborador")+" · "+(TEAM_ROLES[currentAccess?.role_key]?.label||currentAccess?.role_key||"Equipa");
+ $("teamWorkPermissions").innerHTML="<b>As tuas permissões</b><br>"+(p.length?p.map(esc).join(" · "):"Sem permissões atribuídas.");
+ const {data,error}=await db.rpc("team_workspace_data");
+ if(error){$("teamWorkSummary").innerHTML="";$("teamWorkQueue").textContent="Não foi possível carregar a área autorizada: "+error.message;return}
+ const labels={orders:"Pedidos",suppliers:"Fornecedores",products:"Produtos",automation:"Eventos de automação"};
+ const summaries=[];
+ for(const key of Object.keys(labels)){if(data?.[key])summaries.push('<div class="card"><small>'+labels[key]+'</small><div class="metric">'+(data[key].count??data[key].pending??0)+'</div><small class="muted">Registos visíveis para o teu cargo</small></div>')}
+ $("teamWorkSummary").innerHTML=summaries.join("")||'<div class="card">Não tens filas de consulta atribuídas. Usa as tarefas internas.</div>';
+ let html="";
+ for(const key of Object.keys(labels)){
+  const section=data?.[key];if(!section)continue;
+  html+='<div class="item"><b>'+labels[key]+'</b>';
+  if(key==="orders")html+=(section.items||[]).map(x=>'<p class="muted">'+esc(x.request_code)+' · '+esc(x.status)+' · '+esc(x.product_title||"Produto")+' · '+esc(x.quantity)+' un. · '+esc(x.destination_province||"")+'</p>').join("")||'<p class="muted">Sem pedidos recentes.</p>';
+  if(key==="suppliers")html+=(section.items||[]).map(x=>'<p class="muted">'+esc(x.public_name)+' · '+esc(x.verification_status)+' · '+esc(x.country||"")+(x.contact_name?' · '+esc(x.contact_name):"")+(x.contact_email?' · '+esc(x.contact_email):"")+(x.contact_phone?' · '+esc(x.contact_phone):"")+'</p>').join("")||'<p class="muted">Sem fornecedores recentes.</p>';
+  if(key==="products")html+=(section.items||[]).map(x=>'<p class="muted">'+esc(x.title)+' · '+esc(x.category||"")+' · '+esc(x.moderation_status)+'</p>').join("")||'<p class="muted">Sem produtos recentes.</p>';
+  if(key==="automation")html+=(section.items||[]).map(x=>'<p class="muted">'+esc(x.event_type)+' · '+esc(x.status)+'</p>').join("")||'<p class="muted">Sem eventos recentes.</p>';
+  html+='</div>';
+ }
+ $("teamWorkQueue").innerHTML=html||"Sem dados de consulta disponíveis para este cargo.";
 }
 
 currentSession().catch(e=>msg("loginMsg",e.message,true));
