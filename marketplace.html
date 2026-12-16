@@ -223,7 +223,7 @@ function shareSupplierInvite(email){
 }
 async function createSupplierInvite(){
  const email=$('inviteEmail').value.trim().toLowerCase();
- if(!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){msg('inviteMsg','Indica um email válido.','err');return}
+ if(!email || !/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email)){msg('inviteMsg','Indica um email válido.','err');return}
  const btn=$('createSupplierInvite');btn.disabled=true;
  try{
   const expired=await sb.from('marketplace_supplier_invites').update({status:'expired'}).eq('email',email).eq('status','pending').lt('expires_at',new Date().toISOString());
