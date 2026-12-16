@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "IMPORTA ANGOLA FORNECEDORES",
+  "short_name": "IA Fornecedores",
+  "description": "Aplicação privada para gestão de lojas e produtos dos fornecedores Importa Angola.",
+  "lang": "pt-AO",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f5f8",
+  "theme_color": "#10213b",
+  "categories": [
+    "business",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "/fornecedores-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
