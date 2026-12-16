@@ -110,7 +110,7 @@ main{max-width:1180px;padding:22px}
    <div class="metric"><small>Taxa de sucesso</small><strong id="successRate">—</strong><div class="metric-note">Execuções registadas</div></div>
   </div>
   <div class="chart-grid"><div class="chart-card"><h3>Estado das execuções</h3><div class="chart-wrap"><canvas id="executionStatusChart"></canvas></div></div><div class="chart-card"><h3>Actividade dos últimos 7 dias</h3><div class="chart-wrap"><canvas id="executionTrendChart"></canvas></div></div></div>
-  <div class="card"><h3>Convidar fornecedor</h3><p class="sub">Só os emails convidados podem abrir uma loja. Usa o endereço exacto que o fornecedor utilizará no registo.</p><div class="grid"><div class="field"><label>Email do fornecedor</label><input id="inviteEmail" type="email" maxlength="180" placeholder="fornecedor@empresa.com"></div><div class="field"><label>Nota interna</label><input id="inviteNotes" maxlength="300" placeholder="Empresa, país ou contacto"></div></div><button class="primary" id="createSupplierInvite">Criar convite</button><div id="inviteMsg" class="notice hidden"></div><div id="supplierInvites" class="list-item">A carregar convites...</div></div><div class="card"><h3>Validação de fornecedores</h3><div id="adminSuppliers">A carregar...</div></div>
+  <div class="card"><h3>Convidar fornecedor</h3><p class="sub">Só os emails convidados podem abrir uma loja. Usa o endereço exacto que o fornecedor utilizará no registo.</p><div class="grid"><div class="field"><label>Email do fornecedor</label><input id="inviteEmail" type="email" maxlength="180" placeholder="fornecedor@empresa.com"></div><div class="field"><label>Nota interna</label><input id="inviteNotes" maxlength="300" placeholder="Empresa, país ou contacto"></div></div><button class="primary" id="createSupplierInvite">Criar convite</button><div id="inviteMsg" class="notice hidden"></div><div id="inviteShare" class="notice hidden"></div><div id="supplierInvites" class="list-item">A carregar convites...</div></div><div class="card"><h3>Validação de fornecedores</h3><div id="adminSuppliers">A carregar...</div></div>
   <div class="card"><h3>Moderação de produtos</h3><div id="adminProducts">A carregar...</div></div>
   <div class="card"><h3>Pedidos de importação</h3><div id="adminRequests">A carregar...</div></div>
   <div class="card"><h3>Central de Automação · Eventos recentes</h3><button class="primary" id="runAutomation">Processar fila de eventos</button><div id="runnerMsg" class="notice hidden"></div><div id="automationEvents">A carregar...</div></div>
@@ -208,19 +208,30 @@ async function loadSupplierInvites(){
  if(!isAdmin)return;
  const {data,error}=await sb.from('marketplace_supplier_invites').select('id,email,status,notes,expires_at').order('created_at',{ascending:false}).limit(100);
  if(error){$('supplierInvites').textContent='Erro: '+error.message;return}
- $('supplierInvites').innerHTML=(data||[]).map(x=>'<div class="list-item"><b>'+esc(x.email)+'</b> · '+esc(x.status)+'<div class="sub">'+esc(x.notes||'')+' · expira '+new Date(x.expires_at).toLocaleDateString('pt-PT')+'</div>'+(x.status==='pending'?'<button class="danger" data-revoke-invite="'+x.id+'">Revogar</button>':'')+'</div>').join('')||'Ainda não existem convites.';
- document.querySelectorAll('[data-revoke-invite]').forEach(b=>b.onclick=async()=>{const {error}=await sb.from('marketplace_supplier_invites').update({status:'revoked'}).eq('id',b.dataset.revokeInvite);if(error)msg('inviteMsg',error.message,'err');else loadSupplierInvites()});
+ $('supplierInvites').innerHTML=(data||[]).map(x=>'<div class="list-item"><b>'+esc(x.email)+'</b> · '+esc(x.status)+'<div class="sub">'+esc(x.notes||'')+' · expira '+new Date(x.expires_at).toLocaleDateString('pt-PT')+'</div>'+(x.status==='pending'?'<div class="row"><button class="soft" data-share-invite="'+esc(x.email)+'">Enviar WhatsApp</button><button class="danger" data-revoke-invite="'+x.id+'">Revogar</button></div>':'')+'</div>').join('')||'Ainda não existem convites.';
+ document.querySelectorAll('[data-share-invite]').forEach(b=>b.onclick=()=>shareSupplierInvite(b.dataset.shareInvite));
+ document.querySelectorAll('[data-revoke-invite]').forEach(b=>b.onclick=async()=>{if(!confirm('Revogar este convite?'))return;const {error}=await sb.from('marketplace_supplier_invites').update({status:'revoked'}).eq('id',b.dataset.revokeInvite);if(error)msg('inviteMsg',error.message,'err');else loadSupplierInvites()});
+}
+function supplierInviteUrl(email){return 'https://importa-angola-fornecedores-preview.aj6169905.workers.dev/?email='+encodeURIComponent(email)}
+function shareSupplierInvite(email){
+ const url=supplierInviteUrl(email);
+ const message='Olá! A equipa Importa Angola convida a tua empresa a gerir a sua loja e produtos no nosso portal de fornecedores.\n\nAcede aqui: '+url+'\n\nRegista-te com este email exacto: '+email+'\n\nA loja e os produtos serão analisados pela nossa equipa antes de serem publicados.';
+ $('inviteShare').innerHTML='<b>Convite pronto para partilhar</b><p>'+esc(email)+'</p><div class="row"><button class="primary" id="openInviteWhatsApp" type="button">Abrir WhatsApp</button><button class="soft" id="copyInviteLink" type="button">Copiar endereço</button></div><small>O WhatsApp abre a mensagem preparada; confirma o destinatário antes de enviar.</small>';
+ $('inviteShare').classList.remove('hidden');
+ $('openInviteWhatsApp').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(message),'_blank','noopener');
+ $('copyInviteLink').onclick=async()=>{try{await navigator.clipboard.writeText(url);msg('inviteMsg','Endereço do portal copiado.','ok')}catch(_){msg('inviteMsg','Não foi possível copiar automaticamente. Usa o endereço: '+url,'err')}};
 }
 async function createSupplierInvite(){
  const email=$('inviteEmail').value.trim().toLowerCase();
- if(!email || !email.includes('@') || !email.includes('.')){msg('inviteMsg','Indica um email válido.','err');return}
+ if(!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){msg('inviteMsg','Indica um email válido.','err');return}
  const btn=$('createSupplierInvite');btn.disabled=true;
  try{
-  await sb.from('marketplace_supplier_invites').update({status:'expired'}).eq('email',email).eq('status','pending').lt('expires_at',new Date().toISOString());
-  const {error}=await sb.from('marketplace_supplier_invites').insert({email,notes:$('inviteNotes').value.trim()||null,invited_by:currentUser.id});
+  const expired=await sb.from('marketplace_supplier_invites').update({status:'expired'}).eq('email',email).eq('status','pending').lt('expires_at',new Date().toISOString());
+  if(expired.error)throw expired.error;
+  const {data,error}=await sb.from('marketplace_supplier_invites').insert({email,notes:$('inviteNotes').value.trim()||null,invited_by:currentUser.id}).select('id').single();
   if(error)throw error;
-  msg('inviteMsg','Convite criado. Envia manualmente o endereço da aplicação ao fornecedor; ele deve registar-se com este mesmo email.','ok');
-  $('inviteEmail').value='';$('inviteNotes').value='';await loadSupplierInvites();
+  msg('inviteMsg','Convite criado. Partilha o acesso por WhatsApp. O registo exige este mesmo email e continua sujeito à aprovação da equipa.','ok');
+  $('inviteEmail').value='';$('inviteNotes').value='';shareSupplierInvite(email);await loadSupplierInvites();
  }catch(e){msg('inviteMsg','Não foi possível criar o convite: '+e.message,'err')}finally{btn.disabled=false}
 }
 $('createSupplierInvite').onclick=createSupplierInvite;
