@@ -726,7 +726,7 @@ async function loadTeamWorkspace(){
   const section=data?.[key];if(!section)continue;
   html+='<div class="item"><b>'+labels[key]+'</b>';
   if(key==="orders")html+=(section.items||[]).map(x=>'<p class="muted">'+esc(x.request_code)+' · '+esc(x.status)+' · '+esc(x.product_title||"Produto")+' · '+esc(x.quantity)+' un. · '+esc(x.destination_province||"")+'</p>').join("")||'<p class="muted">Sem pedidos recentes.</p>';
-  if(key==="suppliers")html+=(section.items||[]).map(x=>'<p class="muted">'+esc(x.public_name)+' · '+esc(x.verification_status)+' · '+esc(x.country||"")+(x.contact_email?' · '+esc(x.contact_email):"")+'</p>').join("")||'<p class="muted">Sem fornecedores recentes.</p>';
+  if(key==="suppliers")html+=(section.items||[]).map(x=>'<p class="muted">'+esc(x.public_name)+' · '+esc(x.verification_status)+' · '+esc(x.country||"")+(x.contact_name?' · '+esc(x.contact_name):"")+(x.contact_email?' · '+esc(x.contact_email):"")+(x.contact_phone?' · '+esc(x.contact_phone):"")+'</p>').join("")||'<p class="muted">Sem fornecedores recentes.</p>';
   if(key==="products")html+=(section.items||[]).map(x=>'<p class="muted">'+esc(x.title)+' · '+esc(x.category||"")+' · '+esc(x.moderation_status)+'</p>').join("")||'<p class="muted">Sem produtos recentes.</p>';
   if(key==="automation")html+=(section.items||[]).map(x=>'<p class="muted">'+esc(x.event_type)+' · '+esc(x.status)+'</p>').join("")||'<p class="muted">Sem eventos recentes.</p>';
   html+='</div>';
