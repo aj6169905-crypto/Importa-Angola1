@@ -27,7 +27,7 @@ label{font-size:13px;font-weight:bold}input,textarea{display:block;width:100%;bo
 textarea{resize:vertical}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .tile{min-height:105px;text-align:left;background:white;color:var(--text);border:1px solid var(--line);padding:15px}
 .tile b{display:block;margin:8px 0 4px}.tile small{color:var(--muted)}.icon{font-size:23px}
-.ai-mark{display:block;width:48px;height:48px;flex:0 0 48px;border-radius:14px;box-shadow:0 5px 14px rgba(16,29,53,.16)}
+.ai-mark{display:block;width:48px;height:48px;flex:0 0 48px;border-radius:14px;box-shadow:0 5px 14px rgba(16,29,53,.16)}.ai-emoji{display:grid;place-items:center;width:48px;height:48px;flex:0 0 48px;border-radius:14px;background:linear-gradient(145deg,#fff1c9,#f3dfaa);font-size:29px;line-height:1;box-shadow:0 5px 14px rgba(16,29,53,.16)}
 .ai-tile{border-color:rgba(216,173,75,.45);background:linear-gradient(145deg,#fff,#fbfaf6)}
 .ai-title{display:flex;align-items:center;gap:11px}.ai-title .ai-mark{width:44px;height:44px;flex-basis:44px}
 .account-row{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}.account-meta{flex:1 1 220px;min-width:0}.account-meta strong{display:block;overflow-wrap:anywhere;word-break:break-word}.account-row .account-logout{flex:0 0 auto;white-space:nowrap}
@@ -57,7 +57,7 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
 #homePage .tile{min-height:124px;border-radius:16px;padding:15px;box-shadow:0 3px 12px rgba(16,29,53,.045);display:flex;flex-direction:column;align-items:flex-start;gap:3px}
 #homePage .tile .icon{width:39px;height:39px;display:grid;place-items:center;border-radius:12px;background:#f0f3f8;font-size:21px;margin-bottom:5px}
 #homePage .tile b{font-size:14px;line-height:1.25;margin:2px 0}#homePage .tile small{font-size:11px;line-height:1.35;color:var(--muted)}
-#homePage .tile.ai-tile{background:linear-gradient(145deg,#fffaf0,#fff);border-color:#e8d6a9}.angola-flag{font-size:17px;vertical-align:middle;letter-spacing:0}.products-tile{background:linear-gradient(135deg,#fff9e9,#fff)!important;border:2px solid #d8ad4b!important;box-shadow:0 7px 18px rgba(216,173,75,.18)!important}.products-tile .icon{background:#f5e8c5!important}#homePage .ai-tile .ai-mark{width:39px;height:39px;flex-basis:39px;margin-bottom:5px}
+#homePage .tile.ai-tile{background:linear-gradient(145deg,#fffaf0,#fff);border-color:#e8d6a9}.angola-flag{font-size:17px;vertical-align:middle;letter-spacing:0}.products-tile{background:linear-gradient(135deg,#fff9e9,#fff)!important;border:2px solid #d8ad4b!important;box-shadow:0 7px 18px rgba(216,173,75,.18)!important}.products-tile .icon{background:#f5e8c5!important}#homePage .ai-tile .ai-mark,#homePage .ai-tile .ai-emoji{width:39px;height:39px;flex-basis:39px;margin-bottom:5px;font-size:24px}
 .nav{position:fixed;left:0;right:0;bottom:0;max-width:760px;margin:auto;border-radius:16px 16px 0 0;box-shadow:0 -5px 18px rgba(16,29,53,.09);padding:7px 4px calc(7px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);backdrop-filter:blur(12px)}
 .nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px;font-size:10px;line-height:1.15;white-space:normal}.nav button.active{background:#f1f4f8;color:var(--navy);font-weight:800}
 body:has(#bottomNav:not(.hidden)) main{padding-bottom:86px}
@@ -93,7 +93,7 @@ body:has(#bottomNav:not(.hidden)) main{padding-bottom:86px}
     <div class="dashboard-welcome"><div class="eyebrow" data-i18n="dashboardEyebrow">O TEU CENTRO DE IMPORTAÇÃO</div><h2 data-i18n="dashboardTitle">Transforma oportunidades em negócios.</h2><p data-i18n="dashboardText">Acede às ferramentas, encontra fornecedores e acompanha as tuas importações num só lugar.</p></div><div class="section-heading"><h3 data-i18n="quickAccess">Acesso rápido</h3><span data-i18n="chooseTool">Escolhe uma ferramenta</span></div><div class="title" data-i18n="homeTitle">O que pretendes fazer hoje?</div>
     <div class="grid">
       <button class="tile products-tile" onclick="window.location.href='./marketplace.html'"><span class="icon">🛒</span><b data-i18n="products">Produtos 🛒</b><small data-i18n="productsSub">Descobre produtos e pede a tua importação</small></button>
-      <button class="tile ai-tile" onclick="showPage('aiPage')"><img class="ai-mark" src="./importa-ai.svg" alt=""><b>IMPORTA AI</b><small data-i18n="aiSub">Assistente inteligente</small></button>
+      <button class="tile ai-tile" onclick="showPage('aiPage')"><span class="ai-emoji" role="img" aria-label="Assistente de inteligência artificial">🧑‍💻</span><b>IMPORTA AI</b><small data-i18n="aiSub">Assistente inteligente</small></button>
       <button class="tile" onclick="showPage('calcPage')"><span class="icon">🧮</span><b data-i18n="calculator">Calculadora</b><small data-i18n="calcSub">Calcular custos e lucros</small></button>
       <button class="tile" onclick="showPage('supPage')"><span class="icon">🌍</span><b data-i18n="suppliers">Fornecedores</b><small data-i18n="suppliersSub">Consultar fornecedores</small></button>
       <button class="tile" onclick="showPage('premiumPage')"><span class="icon">⭐</span><b>Premium</b><small>Funcionalidades exclusivas</small></button>
@@ -273,13 +273,15 @@ function translateExtraText(root,lang){
 
 function applyAppLanguage(lang){
  const chosen=APP_TRANSLATIONS[lang]?lang:'pt';document.documentElement.lang=chosen==='zh'?'zh-CN':chosen;
- document.querySelectorAll('[data-i18n]').forEach(el=>{const value=APP_TRANSLATIONS[chosen][el.dataset.i18n];if(value!==undefined)el.innerHTML=value;});
+ document.querySelectorAll('[data-i18n]').forEach(el=>{const value=APP_TRANSLATIONS[chosen][el.dataset.i18n];if(value!==undefined&&el.innerHTML!==value)el.innerHTML=value;});
  translateExtraText(document.body,chosen);
  const select=document.getElementById('appLanguage');if(select)select.value=chosen;
  try{localStorage.setItem('ia_language',chosen);}catch(_){}
 }
-document.getElementById('appLanguage')?.addEventListener('change',e=>applyAppLanguage(e.target.value));
-let iaTranslationObserverTimer;new MutationObserver(()=>{clearTimeout(iaTranslationObserverTimer);iaTranslationObserverTimer=setTimeout(()=>{let lang='pt';try{lang=localStorage.getItem('ia_language')||'pt';}catch(_){}translateExtraText(document.body,lang);},60);}).observe(document.body,{subtree:true,childList:true,characterData:true});
+const appLanguageSelect=document.getElementById('appLanguage');
+appLanguageSelect?.addEventListener('change',e=>applyAppLanguage(e.target.value));
+appLanguageSelect?.addEventListener('input',e=>applyAppLanguage(e.target.value));
+let iaTranslationObserverTimer;new MutationObserver(()=>{clearTimeout(iaTranslationObserverTimer);iaTranslationObserverTimer=setTimeout(()=>{let lang='pt';try{lang=localStorage.getItem('ia_language')||'pt';}catch(_){}applyAppLanguage(lang);},100);}).observe(document.body,{subtree:true,childList:true,characterData:true});
 const SUPABASE_URL='https://stdlhlgdmoxzrzliownz.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_msJ-KZDZKtpzzPJjvOP4ig_Zp6tmShe';
 const authView=document.getElementById('authView');
