@@ -133,7 +133,7 @@ $('saveProfile').onclick=async()=>{
 };
 async function loadProducts(){
  if(!supplier)return;
- const {data,error}=await sb.from('marketplace_products').select('id,title,description,category,origin_country,moderation_status,indicative_price,price_currency,minimum_quantity,availability,image_urls,created_at').eq('supplier_id',supplier.id).order('created_at',{ascending:false});
+ const {data,error}=await sb.from('marketplace_products').select('id,title,description,category,origin_country,moderation_status,indicative_price,price_currency,minimum_quantity,availability,image_urls,options,created_at').eq('supplier_id',supplier.id).order('created_at',{ascending:false});
  if(error){$('myProducts').textContent='Erro: '+error.message;return}
  const rows=data||[];$('productCount').textContent=rows.length;$('approvedCount').textContent=rows.filter(p=>p.moderation_status==='approved').length;
  $('myProducts').innerHTML=rows.length?rows.map(p=>'<div class="product">'+(p.image_urls?.[0]?'<img src="'+esc(p.image_urls[0])+'" alt="">':'<div class="metric">📦</div>')+'<div><h3>'+esc(p.title)+'</h3><div class="sub">'+esc(p.category)+' · '+esc(p.moderation_status)+' · '+money(p.indicative_price,p.price_currency)+' · mín. '+p.minimum_quantity+'</div><div class="actions"><button class="soft" data-edit="'+p.id+'">Editar</button>'+(p.moderation_status==='approved'?'<button class="soft" data-pause="'+p.id+'">Pausar</button>':p.moderation_status==='paused'?'<button class="soft" data-resume="'+p.id+'">Reactivar para revisão</button>':'')+'<button class="danger" data-delete="'+p.id+'">Remover</button></div></div></div>').join(''):'Ainda não tens produtos submetidos.';
@@ -157,7 +157,7 @@ $('saveProduct').onclick=async()=>{
  $('saveProduct').disabled=true;
  try{
   for(const f of images){const ext=f.type==='image/png'?'png':f.type==='image/webp'?'webp':'jpg',path=supplier.id+'/'+id+'/'+crypto.randomUUID()+'.'+ext;const {error}=await sb.storage.from('marketplace-products').upload(path,f,{upsert:false,contentType:f.type,cacheControl:'3600'});if(error)throw error;urls.push(sb.storage.from('marketplace-products').getPublicUrl(path).data.publicUrl)}
-  const payload={title,category,origin_country:$('pOrigin').value.trim()||'China',description:$('pDescription').value.trim(),indicative_price:price===''?null:Number(price),price_currency:$('pCurrency').value,minimum_quantity:min,availability:$('pAvailability').value,image_urls:urls};
+  const payload={title,category,origin_country:$('pOrigin').value.trim()||'China',description:$('pDescription').value.trim(),indicative_price:price===''?null:Number(price),price_currency:$('pCurrency').value,minimum_quantity:min,availability:$('pAvailability').value,image_urls:urls,options:editing?.options||{}};
   const result=$('editingId').value?await sb.from('marketplace_products').update(payload).eq('id',id).eq('supplier_id',supplier.id):await sb.from('marketplace_products').insert({...payload,id,supplier_id:supplier.id,moderation_status:'pending'});
   if(result.error)throw result.error;msg('productMsg',$('editingId').value?'Produto actualizado e reenviado para moderação.':'Produto enviado para moderação.','ok');resetProduct();await loadProducts();
  }catch(e){msg('productMsg','Erro ao guardar produto: '+e.message,'err')}finally{$('saveProduct').disabled=false}
