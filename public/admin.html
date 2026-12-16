@@ -193,7 +193,18 @@
  <div class="toolbar"><button id="saveTeamMember" type="submit">Guardar colaborador</button><button id="clearTeamForm" class="secondary" type="button">Limpar</button></div></form>
  <div id="teamMemberMsg" class="status">A conta do colaborador deve existir previamente no Importa Angola. A atribuição de cargo não cria uma conta nem envia convite de autenticação.</div></div>
  <div class="panel"><h3>Colaboradores registados</h3><div class="toolbar"><button id="reloadTeam" class="secondary" type="button">Actualizar equipa</button></div><div id="teamMembersData" class="status">A carregar...</div></div>
- <div class="panel"><h3>Estrutura recomendada</h3><div class="cards" id="teamRoleCards"></div></div>
+ <div class="panel"><h3>Distribuir tarefas à equipa</h3>
+<form id="teamTaskForm"><div class="form-grid">
+<div class="field full"><label for="teamTaskTitle">Tarefa *</label><input id="teamTaskTitle" required maxlength="180"></div>
+<div class="field"><label for="teamTaskType">Área</label><select id="teamTaskType"><option value="general">Geral</option><option value="customer_support">Atendimento</option><option value="logistics">Logística</option><option value="supplier_review">Fornecedores</option><option value="product_review">Moderação de produtos</option><option value="finance">Financeiro</option><option value="academy">Academia</option><option value="content">Conteúdos</option><option value="marketing">Marketing</option><option value="operations">Operações</option></select></div>
+<div class="field"><label for="teamTaskPriority">Prioridade</label><select id="teamTaskPriority"><option value="normal">Normal</option><option value="low">Baixa</option><option value="high">Alta</option><option value="urgent">Urgente</option></select></div>
+<div class="field"><label for="teamTaskAssignee">Atribuir a *</label><select id="teamTaskAssignee" required></select></div>
+<div class="field"><label for="teamTaskDue">Prazo (opcional)</label><input id="teamTaskDue" type="datetime-local"></div>
+<div class="field full"><label for="teamTaskDescription">Instruções</label><textarea id="teamTaskDescription" rows="2" maxlength="1500"></textarea></div>
+</div><div class="toolbar"><button id="saveTeamTask" type="submit">Atribuir tarefa</button></div></form>
+<div id="teamTaskMsg" class="status">As tarefas atribuídas ficam visíveis apenas ao administrador e ao colaborador responsável.</div>
+<div id="teamTasksData" class="status">A carregar tarefas...</div></div>
+<div class="panel"><h3>Estrutura recomendada</h3><div class="cards" id="teamRoleCards"></div></div>
 </section>
 <section id="teamWork" class="page">
  <h2>Área de trabalho do colaborador</h2><p class="muted">Acesso limitado pelo cargo atribuído. As áreas sem permissão não são disponibilizadas.</p>
@@ -231,7 +242,7 @@ function showApp(user){
   document.querySelector('nav button[data-page="overview"]').classList.add("hidden");
   const workBtn=document.querySelector('nav button[data-page="teamWork"]');
   if(!workBtn){const b=document.createElement("button");b.dataset.page="teamWork";b.textContent="Área de trabalho";document.querySelector("nav").prepend(b);b.onclick=()=>showPage("teamWork")}
-  showPage("teamWork");loadTeamWorkspace();
+  showPage("teamWork");loadTeamWorkspace();loadMyTeamTasks();
  }else{refreshOverview();loadTeamMembers()}
 }
 function showPage(id){
@@ -239,7 +250,7 @@ function showPage(id){
  document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
  const b=document.querySelector('nav button[data-page="'+id+'"]');if(b)b.classList.add("active");
  const target=$(id);if(target)target.classList.add("active");
- if(id==="team")loadTeamMembers();if(id==="teamWork")loadTeamWorkspace();
+ if(id==="team"){loadTeamMembers();loadTeamTasks()}if(id==="teamWork"){loadTeamWorkspace();loadMyTeamTasks()};
 }
 async function login(email,password){
  const {data,error}=await db.auth.signInWithPassword({email,password});
@@ -284,6 +295,37 @@ $("teamMemberForm").addEventListener("submit",async e=>{
 });
 $("clearTeamForm").onclick=()=>$("teamMemberForm").reset();
 $("reloadTeam").onclick=loadTeamMembers;
+
+async function loadTeamTasks(){
+ if(!currentAccess?.is_admin)return;
+ const [tasks,members]=await Promise.all([
+  db.from("team_tasks").select("id,title,task_type,priority,status,due_at,assigned_to,team_members(display_name,email)").order("created_at",{ascending:false}).limit(200),
+  db.from("team_members").select("user_id,display_name,email,status").order("display_name")
+ ]);
+ if(members.error){msg("teamTaskMsg","Não foi possível carregar colaboradores: "+members.error.message,true);return}
+ $("teamTaskAssignee").innerHTML=(members.data||[]).filter(m=>m.status==="active").map(m=>'<option value="'+esc(m.user_id)+'">'+esc(m.display_name)+' · '+esc(m.email)+'</option>').join("");
+ if(tasks.error){msg("teamTasksData",tasks.error.message,true);return}
+ if(!tasks.data?.length){msg("teamTasksData","Ainda não existem tarefas atribuídas.");return}
+ $("teamTasksData").innerHTML='<div class="table-wrap"><table><thead><tr><th>Tarefa</th><th>Responsável</th><th>Prioridade</th><th>Estado</th><th>Prazo</th></tr></thead><tbody>'+tasks.data.map(t=>'<tr><td><b>'+esc(t.title)+'</b><br><small>'+esc(t.task_type)+'</small></td><td>'+esc(t.team_members?.display_name||"—")+'</td><td>'+esc(t.priority)+'</td><td><select data-task-status="'+esc(t.id)+'"><option value="pending" '+(t.status==="pending"?"selected":"")+'>Pendente</option><option value="in_progress" '+(t.status==="in_progress"?"selected":"")+'>Em curso</option><option value="blocked" '+(t.status==="blocked"?"selected":"")+'>Bloqueada</option><option value="completed" '+(t.status==="completed"?"selected":"")+'>Concluída</option><option value="cancelled" '+(t.status==="cancelled"?"selected":"")+'>Cancelada</option></select></td><td>'+esc(t.due_at?new Date(t.due_at).toLocaleString("pt-AO"):"Sem prazo")+'</td></tr>').join("")+'</tbody></table></div>';
+ $("teamTasksData").querySelectorAll("[data-task-status]").forEach(sel=>sel.onchange=async()=>{const {error}=await db.from("team_tasks").update({status:sel.value,updated_at:new Date().toISOString()}).eq("id",sel.dataset.taskStatus);if(error){msg("teamTaskMsg",error.message,true);await loadTeamTasks()}else msg("teamTaskMsg","Estado da tarefa actualizado.")});
+}
+$("teamTaskForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!currentAccess?.is_admin)return;
+ const {data:{user}}=await db.auth.getUser();
+ const due=$("teamTaskDue").value;
+ const payload={title:$("teamTaskTitle").value.trim(),description:$("teamTaskDescription").value.trim()||null,task_type:$("teamTaskType").value,priority:$("teamTaskPriority").value,assigned_to:$("teamTaskAssignee").value,created_by:user.id,due_at:due?new Date(due).toISOString():null};
+ if(!payload.assigned_to){msg("teamTaskMsg","Cria primeiro pelo menos um colaborador activo.",true);return}
+ $("saveTeamTask").disabled=true;
+ try{const {error}=await db.from("team_tasks").insert(payload);if(error)throw error;msg("teamTaskMsg","Tarefa atribuída com sucesso.");$("teamTaskForm").reset();await loadTeamTasks()}
+ catch(err){msg("teamTaskMsg","Não foi possível atribuir a tarefa: "+err.message,true)}finally{$("saveTeamTask").disabled=false}
+});
+async function loadMyTeamTasks(){
+ const {data,error}=await db.from("team_tasks").select("id,title,description,priority,status,due_at,notes").eq("assigned_to",currentAdminUser.id).order("created_at",{ascending:false}).limit(50);
+ const html=error?'<p class="muted">'+esc(error.message)+'</p>':(data||[]).map(t=>'<div class="card"><b>'+esc(t.title)+'</b><p class="muted">'+esc(t.description||"")+' · '+esc(t.priority)+' · '+esc(t.due_at?new Date(t.due_at).toLocaleString("pt-AO"):"Sem prazo")+'</p><select data-my-task="'+esc(t.id)+'"><option value="pending" '+(t.status==="pending"?"selected":"")+'>Pendente</option><option value="in_progress" '+(t.status==="in_progress"?"selected":"")+'>Em curso</option><option value="blocked" '+(t.status==="blocked"?"selected":"")+'>Bloqueada</option><option value="completed" '+(t.status==="completed"?"selected":"")+'>Concluída</option></select><textarea data-my-task-notes="'+esc(t.id)+'" rows="2" placeholder="Notas de execução">'+esc(t.notes||"")+'</textarea><button type="button" data-my-task-save="'+esc(t.id)+'">Guardar actualização</button></div>').join("")||'<p class="muted">Não tens tarefas atribuídas neste momento.</p>';
+ $("teamWorkQueue").innerHTML+='<div class="item"><b>As minhas tarefas</b>'+html+'</div>';
+ $("teamWorkQueue").querySelectorAll("[data-my-task-save]").forEach(b=>b.onclick=async()=>{const id=b.dataset.myTaskSave,status=$("teamWorkQueue").querySelector('[data-my-task="'+id+'"]').value,notes=$("teamWorkQueue").querySelector('[data-my-task-notes="'+id+'"]').value.trim()||null;const {error}=await db.from("team_tasks").update({status,notes,updated_at:new Date().toISOString()}).eq("id",id);if(error)alert("Não foi possível actualizar: "+error.message);else{b.textContent="Actualizado";b.disabled=true}});
+}
+
 async function loadTeamMembers(){
  if(!currentAccess?.is_admin)return;
  msg("teamMembersData","A carregar colaboradores...");
