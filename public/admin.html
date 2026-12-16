@@ -7,7 +7,7 @@
 <link rel="manifest" href="/admin-manifest.webmanifest">
 <link rel="icon" href="/admin-icon.svg" type="image/svg+xml">
 <meta name="mobile-web-app-capable" content="yes">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://cebzzqhdhwftoremfyys.supabase.co wss://cebzzqhdhwftoremfyys.supabase.co; font-src 'self' data: https://cdn.jsdelivr.net; media-src 'self' blob: https://cebzzqhdhwftoremfyys.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://stdlhlgdmoxzrzliownz.supabase.co wss://stdlhlgdmoxzrzliownz.supabase.co; font-src 'self' data: https://cdn.jsdelivr.net; media-src 'self' blob: https://stdlhlgdmoxzrzliownz.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
 <title>IMPORTA ANGOLA | Administração</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -181,8 +181,8 @@
  <section id="settings" class="page"><h2>Estado do sistema</h2><div class="panel"><p><b>Autenticação:</b> Supabase Auth</p><p><b>Base de dados:</b> Supabase</p><p><b>Aplicação:</b> Cloudflare Workers</p><p><b>IMPORTA AI:</b> Cloudflare Workers AI → OpenRouter → Gemini (Gemini fica fora dos testes desta fase).</p><div id="systemStatus" class="status">Sessão administrativa protegida por verificação de função no Supabase.</div></div></section>
 </main></div></div>
 <script>
-const SUPABASE_URL="https://cebzzqhdhwftoremfyys.supabase.co";
-const SUPABASE_KEY="sb_publishable_PV9_3L9seUsNaGFYlQ_pBg_TpBuAajv";
+const SUPABASE_URL="https://stdlhlgdmoxzrzliownz.supabase.co";
+const SUPABASE_KEY="sb_publishable_msJ-KZDZKtpzzPJjvOP4ig_Zp6tmShe";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
