@@ -179,7 +179,7 @@ $('submitProduct').onclick=async()=>{
  const title=$('pTitle').value.trim(),category=$('pCategory').value.trim(),min=Number($('pMin').value),price=$('pPrice').value;
  if(title.length<3||!category||!Number.isInteger(min)||min<1)return msg('productMsg','Preenche o produto, categoria e quantidade mínima válida.','err');
  if(selectedImages.length>6)return msg('productMsg','Máximo de 6 imagens.','err');
- const editingId=$('editingProductId').value,productId=editingId||crypto.randomUUID(),imageUrls=editingProduct&&editingProduct.image_urls?[...editingProduct.image_urls]:[];
+ const editingId=$('editingProductId').value,productId=editingId||crypto.randomUUID(),imageUrls=selectedImages.length?[]:(editingProduct&&editingProduct.image_urls?[...editingProduct.image_urls]:[]);
  const btn=$('submitProduct');btn.disabled=true;
  try{
   if(selectedImages.length){for(let i=0;i<selectedImages.length;i++){const file=selectedImages[i],ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path=currentSupplier.id+'/'+productId+'/'+crypto.randomUUID()+'.'+ext;const {error:uploadError}=await sb.storage.from('marketplace-products').upload(path,file,{upsert:false,contentType:file.type,cacheControl:'3600'});if(uploadError)throw uploadError;imageUrls.push(sb.storage.from('marketplace-products').getPublicUrl(path).data.publicUrl)}}
