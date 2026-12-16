@@ -216,9 +216,10 @@ function supplierInviteUrl(email){return 'https://importa-angola-fornecedores-pr
 function shareSupplierInvite(email){
  const url=supplierInviteUrl(email);
  const message='Olá! A equipa Importa Angola convida a tua empresa a gerir a sua loja e produtos no nosso portal de fornecedores.\n\nAcede aqui: '+url+'\n\nRegista-te com este email exacto: '+email+'\n\nA loja e os produtos serão analisados pela nossa equipa antes de serem publicados.';
- $('inviteShare').innerHTML='<b>Convite pronto para partilhar</b><p>'+esc(email)+'</p><div class="row"><button class="primary" id="openInviteWhatsApp" type="button">Abrir WhatsApp</button><button class="soft" id="copyInviteLink" type="button">Copiar endereço</button></div><small>O WhatsApp abre a mensagem preparada; confirma o destinatário antes de enviar.</small>';
+ $('inviteShare').innerHTML='<b>Convite pronto para partilhar</b><p>'+esc(email)+'</p><div class="row"><button class="primary" id="openInviteWhatsApp" type="button">Abrir WhatsApp</button><button class="soft" id="openInviteEmail" type="button">Preparar email</button><button class="soft" id="copyInviteLink" type="button">Copiar endereço</button></div><small>O WhatsApp abre a mensagem preparada; confirma o destinatário antes de enviar.</small>';
  $('inviteShare').classList.remove('hidden');
  $('openInviteWhatsApp').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(message),'_blank','noopener');
+ $('openInviteEmail').onclick=()=>{window.location.href='mailto:?subject='+encodeURIComponent('Convite para o Portal de Fornecedores Importa Angola')+'&body='+encodeURIComponent(message)};
  $('copyInviteLink').onclick=async()=>{try{await navigator.clipboard.writeText(url);msg('inviteMsg','Endereço do portal copiado.','ok')}catch(_){msg('inviteMsg','Não foi possível copiar automaticamente. Usa o endereço: '+url,'err')}};
 }
 async function createSupplierInvite(){
