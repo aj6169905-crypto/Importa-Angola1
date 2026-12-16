@@ -125,8 +125,8 @@ zh:{'Entrar na tua conta':'登录你的账户','Usa a conta do Importa Angola. S
 };
 let marketLanguage='pt';
 function applyMarketLanguage(lang){marketLanguage=MARKET_TRANSLATIONS[lang]?lang:'pt';document.documentElement.lang=marketLanguage==='zh'?'zh-CN':marketLanguage;const dict=MARKET_TRANSLATIONS[marketLanguage]||{};const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode()){const n=walker.currentNode,p=n.parentElement;if(p&&!['SCRIPT','STYLE','TEXTAREA','INPUT','OPTION'].includes(p.tagName)&&!p.closest('[data-no-translate]')&&n.nodeValue.trim())nodes.push(n);}for(const n of nodes){if(!n.dataset.marketOriginal)n.dataset.marketOriginal=n.nodeValue;const original=n.dataset.marketOriginal.trim();if(dict[original]!==undefined)n.nodeValue=n.nodeValue.replace(original,dict[original]);else if(n.nodeValue!==n.dataset.marketOriginal)n.nodeValue=n.dataset.marketOriginal;}document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(el=>{if(!el.dataset.marketPlaceholder)el.dataset.marketPlaceholder=el.placeholder;el.placeholder=dict[el.dataset.marketPlaceholder]||el.dataset.marketPlaceholder;});try{localStorage.setItem('ia_language',marketLanguage)}catch(_){}const select=$('marketLanguage');if(select)select.value=marketLanguage;}
-$('marketLanguage').value=(()=>{try{return localStorage.getItem('ia_language')||'pt'}catch(_){return 'pt'}})();
-$('marketLanguage').addEventListener('change',e=>applyMarketLanguage(e.target.value));
+document.getElementById('marketLanguage').value=(()=>{try{return localStorage.getItem('ia_language')||'pt'}catch(_){return 'pt'}})();
+document.getElementById('marketLanguage').addEventListener('change',e=>applyMarketLanguage(e.target.value));
 let marketTranslationTimer;new MutationObserver(()=>{clearTimeout(marketTranslationTimer);marketTranslationTimer=setTimeout(()=>applyMarketLanguage(marketLanguage),80)}).observe(document.body,{subtree:true,childList:true,characterData:true});
 
 const $=id=>document.getElementById(id);
