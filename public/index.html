@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101d35">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://cebzzqhdhwftoremfyys.supabase.co wss://cebzzqhdhwftoremfyys.supabase.co https://importa-angola-automation-dev.aj6169905.workers.dev; font-src 'self' data: https://cdn.jsdelivr.net; media-src 'self' blob: https://cebzzqhdhwftoremfyys.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://stdlhlgdmoxzrzliownz.supabase.co wss://stdlhlgdmoxzrzliownz.supabase.co https://importa-angola-automation-dev.aj6169905.workers.dev; font-src 'self' data: https://cdn.jsdelivr.net; media-src 'self' blob: https://stdlhlgdmoxzrzliownz.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
 <meta name="description" content="IMPORTA ANGOLA - Aprende, calcula e importa.">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icons/icon-192.svg">
@@ -280,8 +280,8 @@ function applyAppLanguage(lang){
 }
 document.getElementById('appLanguage')?.addEventListener('change',e=>applyAppLanguage(e.target.value));
 let iaTranslationObserverTimer;new MutationObserver(()=>{clearTimeout(iaTranslationObserverTimer);iaTranslationObserverTimer=setTimeout(()=>{let lang='pt';try{lang=localStorage.getItem('ia_language')||'pt';}catch(_){}translateExtraText(document.body,lang);},60);}).observe(document.body,{subtree:true,childList:true,characterData:true});
-const SUPABASE_URL='https://cebzzqhdhwftoremfyys.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY='sb_publishable_PV9_3L9seUsNaGFYlQ_pBg_TpBuAajv';
+const SUPABASE_URL='https://stdlhlgdmoxzrzliownz.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_msJ-KZDZKtpzzPJjvOP4ig_Zp6tmShe';
 const authView=document.getElementById('authView');
 const appView=document.getElementById('appView');
 const bottomNav=document.getElementById('bottomNav');
