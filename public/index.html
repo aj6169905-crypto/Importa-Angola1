@@ -265,7 +265,7 @@ zh:{
 };
 function translateExtraText(root,lang){
  const dict=APP_EXTRA_TRANSLATIONS[lang]||{};
- const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(node){const p=node.parentElement;if(!p||['SCRIPT','STYLE','TEXTAREA','INPUT','OPTION'].includes(p.tagName)||p.closest('[data-no-translate]'))return NodeFilter.FILTER_REJECT;return node.nodeValue.trim()?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;}});
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(node){const p=node.parentElement;if(!p||['SCRIPT','STYLE','TEXTAREA','INPUT','OPTION'].includes(p.tagName)||p.closest('[data-no-translate]')||p.closest('[data-i18n]'))return NodeFilter.FILTER_REJECT;return node.nodeValue.trim()?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;}});
  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
  for(const node of nodes){if(!node.dataset.iaOriginal)node.dataset.iaOriginal=node.nodeValue;const original=node.dataset.iaOriginal;const key=original.trim();if(dict[key]!==undefined){const translated=original.replace(key,dict[key]);if(node.nodeValue!==translated)node.nodeValue=translated;}else if(node.nodeValue!==original)node.nodeValue=original;}
  root.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(el=>{if(!el.dataset.iaPlaceholder)el.dataset.iaPlaceholder=el.placeholder;const value=dict[el.dataset.iaPlaceholder];if(value!==undefined&&el.placeholder!==value)el.placeholder=value;});
